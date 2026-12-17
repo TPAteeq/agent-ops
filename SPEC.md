@@ -135,7 +135,8 @@ Join several with `|`. An entry can set `targets` to limit it to some agents.
 ```
 
 A rule is `<tool>(<pattern>)` with the neutral tool names above, or an MCP tool as
-`mcp__<server>__<tool>` (`*` allowed).
+`mcp__<server>__<tool>` (`*` allowed). `edit` covers any change to a file, creating it included;
+`write` covers only writing a whole file.
 
 ## Rules for tools that apply a profile
 

@@ -17,7 +17,7 @@ export function setYamlBlock(source, key, entries) {
   let text = source.replace(BLOCK, '');
   const isList = Array.isArray(entries);
   const items = isList ? entries.map((v) => [null, v]) : Object.entries(entries);
-  const head = new RegExp(`^(${esc(key)}|"${esc(key)}"|'${esc(key)}'):([^\\n]*)(?:\\n|$)`, 'm').exec(text);
+  const head = new RegExp(`^(${esc(key)}|"${esc(key)}"|'${esc(key)}')[ \\t]*:([^\\n]*)(?:\\n|$)`, 'm').exec(text);
   if (/\t/.test(text.match(/^[ \t]+/m)?.[0] || '')) return { text: source, clashes: ['the file is indented with tabs, which YAML does not allow'] };
   if (!items.length) {
     if (!had) return { text: source, clashes: [] };
@@ -43,7 +43,7 @@ export function setYamlBlock(source, key, entries) {
     const body = /^(?:[ \t]*(?:#[^\n]*)?\n|[ \t]+[^\n]*(?:\n|$)|- [^\n]*(?:\n|$))*/.exec(text.slice(at))[0];
     indent = /^([ \t]*)[^\s#]/m.exec(body)?.[1] ?? '  ';
     for (const [name] of items) {
-      if (name != null && new RegExp(`^${indent}(${esc(name)}|"${esc(name)}"|'${esc(name)}'):`, 'm').test(body)) clashes.push(name);
+      if (name != null && new RegExp(`^${indent}(${esc(name)}|"${esc(name)}"|'${esc(name)}')[ \\t]*:`, 'm').test(body)) clashes.push(name);
     }
   }
   if (clashes.length) return { text: source, clashes: clashes.map((n) => `${key}.${n} already exists and was not written by agentops`) };

@@ -69,6 +69,10 @@ const indentAt = (text, pos) => /^[ \t]*/.exec(text.slice(text.lastIndexOf('\n',
 const unitOf = (text) => /\n([ \t]+)"/.exec(text)?.[1] || '  ';
 const print = (v, indent, unit) => JSON.stringify(v, null, unit).replace(/\n/g, `\n${indent}`);
 
+/** Where each child of a container starts and ends, with a name to tell them apart. */
+const spans = (node) => (node.type === 'object' ? node.props.map((p) => ({ id: p.key, start: p.start, end: p.node.end }))
+  : node.items.map((n) => ({ id: JSON.stringify(n.value), start: n.start, end: n.end })));
+
 /** End of the last thing inside a container, so a comment after the last entry stays with it. */
 function innerEnd(text, node) {
   let e = node.end - 1;
@@ -103,14 +107,14 @@ function insert(text, node, children, entry) {
   return commaAt(text, last.end, node.end - 1) >= 0 ? out : splice(out, last.end, last.end, ',');
 }
 
-function removeProp(text, node, k) {
-  const p = node.props[k];
-  const prev = node.props[k - 1];
-  const comma = commaAt(text, p.node.end, node.end - 1);
+function removeChild(text, node, kids, k) {
+  const p = kids[k];
+  const prev = kids[k - 1];
+  const comma = commaAt(text, p.end, node.end - 1);
   const cuts = comma >= 0 ? [[comma, comma + 1]] : [];
   // Removing the last entry of a list with no trailing comma: the one before it loses its comma.
-  if (comma < 0 && prev) { const c = commaAt(text, prev.node.end, p.start); cuts.push([c, c + 1]); }
-  cuts.push([p.start, p.node.end]);
+  if (comma < 0 && prev) { const c = commaAt(text, prev.end, p.start); cuts.push([c, c + 1]); }
+  cuts.push([p.start, p.end]);
   let out = text;
   for (const [from, to] of cuts.sort((x, y) => y[0] - x[0])) out = splice(out, from, to, '');
   // Drop the line the entry stood on if nothing is left there.
@@ -120,26 +124,79 @@ function removeProp(text, node, k) {
   return from >= 0 && to >= 0 && !out.slice(from, to).trim() ? splice(out, from, to, '') : out;
 }
 
-/** Returns text changed so it parses to `after`, touching only what differs. */
-export function patchJsonc(text, after) {
+/**
+ * Puts the entries of one object or array in a new order, each with its own comments: the
+ * ones on the lines above it, and the one on the rest of its line.
+ */
+function reorder(text, node, want) {
+  const kids = spans(node);
+  const ids = node.type === 'object' ? Object.keys(want) : want.map((v) => JSON.stringify(v));
+  if (same(kids.map((x) => x.id), ids)) return text;
+  let from = node.start + 1;
+  for (const kid of kids) {
+    const comma = commaAt(text, kid.end, node.end - 1);
+    let to = comma >= 0 ? comma + 1 : kid.end;
+    to += /^(?:[ \t]*(?:\/\/[^\n]*|\/\*[^\n]*?\*\/[ \t]*(?=\r?\n)))?/.exec(text.slice(to))[0].length;
+    kid.lead = text.slice(from, kid.start);
+    kid.body = text.slice(kid.start, kid.end);
+    kid.after = comma >= 0 ? text.slice(kid.end, comma) + text.slice(comma + 1, to) : text.slice(kid.end, to);
+    from = to;
+  }
+  const tail = text.slice(from, node.end);
+  const sorted = ids.map((id) => kids.find((x) => x.id === id));
+  return text.slice(0, node.start + 1) + sorted.map((x, i) => `${x.lead}${x.body}${i < sorted.length - 1 ? ',' : ''}${x.after}`).join('') + tail + text.slice(node.end);
+}
+
+/** reorder(), or null if the result would not read back as wanted. */
+function reordered(text, node, want) {
+  try {
+    const next = reorder(text, node, want);
+    return same(tree(next.slice(node.start, next.length - (text.length - node.end))).value, want) ? next : null;
+  } catch { return null; }
+}
+
+/**
+ * Returns text changed so it parses to `after`, touching only what differs. Key order is left
+ * alone except at the paths in `ordered`, where it carries meaning.
+ */
+export function patchJsonc(text, after, ordered = []) {
+  let out = patchData(text, after);
+  for (const keys of ordered) {
+    const node = keys.reduce((n, k) => n?.props?.findLast((p) => p.key === k)?.node, tree(out));
+    const want = keys.reduce((o, k) => o?.[k], after);
+    if (!node || !want || typeof want !== 'object' || same(node.value, want)) continue;
+    out = reordered(out, node, want) ?? splice(out, node.start, node.end, print(want, indentAt(out, node.start), unitOf(out)));
+  }
+  return out;
+}
+
+function patchData(text, after) {
   const step = (t) => {
     const visit = (node, want) => {
       if (same(node.value, want)) return null;
       const plain = (x) => x && typeof x === 'object' && !Array.isArray(x);
       if (node.type === 'object' && plain(want)) {
         const gone = node.props.findIndex((p) => !(p.key in want));
-        if (gone >= 0) return removeProp(t, node, gone);
+        if (gone >= 0) return removeChild(t, node, spans(node), gone);
         for (const [k, v] of Object.entries(want)) {
           const p = node.props.findLast((x) => x.key === k);
-          if (!p) return insert(t, node, node.props.map((x) => ({ start: x.start, end: x.node.end })), (ind, unit) => `${JSON.stringify(k)}: ${print(v, ind, unit)}`);
+          if (!p) return insert(t, node, spans(node), (ind, unit) => `${JSON.stringify(k)}: ${print(v, ind, unit)}`);
           const r = visit(p.node, v);
           if (r != null) return r;
         }
         return null; // only the key order differs
       }
-      if (node.type === 'array' && Array.isArray(want) && want.length > node.items.length
-        && node.items.every((n, k) => same(n.value, want[k]))) {
-        return insert(t, node, node.items, (ind, unit) => print(want[node.items.length], ind, unit));
+      if (node.type === 'array' && Array.isArray(want)) {
+        // One item at a time, so the comments on the others stay.
+        const ids = node.value.map((v) => JSON.stringify(v));
+        const goal = want.map((v) => JSON.stringify(v));
+        if (new Set(ids).size === ids.length && new Set(goal).size === goal.length) {
+          const gone = ids.findIndex((id) => !goal.includes(id));
+          if (gone >= 0 && ids.some((id) => goal.includes(id))) return removeChild(t, node, spans(node), gone);
+          const add = goal.findIndex((id) => !ids.includes(id));
+          if (gone < 0 && add >= 0) return insert(t, node, spans(node), (ind, unit) => print(want[add], ind, unit));
+          if (gone < 0) { const moved = reordered(t, node, want); if (moved != null) return moved; }
+        }
       }
       return splice(t, node.start, node.end, print(want, indentAt(t, node.start), unitOf(t)));
     };

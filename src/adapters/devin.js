@@ -51,6 +51,8 @@ export function toNativePermission(rule, kind) {
   const m = /^(read|edit|write)\((.+)\)$/.exec(rule);
   if (!m) return null;
   const [, tool, pattern] = m;
+  // Write() covers editing too, so a write-only allow would grant more than it says.
+  if (tool === 'write' && kind === 'allow') return null;
   if (pattern.startsWith('/')) return null; // Claude Code and Devin anchor these differently
   return `${tool === 'read' ? 'Read' : 'Write'}(${pattern.replace(/^\.\//, '')})`;
 }
@@ -58,7 +60,7 @@ export function toNativePermission(rule, kind) {
 function fromNativePermission(rule) {
   const m = /^(Exec|Read|Write)\((.+)\)$/.exec(rule);
   if (!m) return rule;
-  return m[1] === 'Exec' ? `shell(${m[2]}:*)` : `${m[1].toLowerCase()}(${m[2]})`;
+  return m[1] === 'Exec' ? `shell(${m[2]}:*)` : `${m[1] === 'Write' ? 'edit' : 'read'}(${m[2]})`;
 }
 
 export function plan(profile, ctx) {

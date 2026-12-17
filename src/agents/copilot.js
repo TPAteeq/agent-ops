@@ -6,11 +6,11 @@ const ALL = {
   PermissionRequest: 'permissionRequest', Stop: 'agentStop', SubagentStart: 'subagentStart', SubagentStop: 'subagentStop', PreCompact: 'preCompact', Notification: 'notification',
 };
 const hooks = (file, names = Object.keys(ALL)) => ({
-  file, style: 'flat', command: 'bash', timeout: 'timeoutSec',
-  wholeFile: (h) => ({ version: 1, hooks: h }),
+  // Every Copilot reads this folder, so each adds its entries to one shared file.
+  file, key: ['hooks'], defaults: { version: 1 }, style: 'flat', command: ['bash', 'powershell'], timeout: 'timeoutSec',
   events: Object.fromEntries(names.map((n) => [n, ALL[n]])),
   // No pattern covers every MCP tool: they are named <server>-<tool>.
-  tools: { shell: 'bash', read: 'view', edit: 'edit', write: 'create', search: 'grep|glob', web: 'web_fetch' },
+  tools: { shell: 'bash|powershell', read: 'view', edit: 'edit', write: 'create', search: 'grep|glob', web: 'web_fetch' },
 });
 const ruleDir = (dir) => ({ dir, ext: '.instructions.md', front: 'applyTo' });
 const mcp = (file) => ({ file, key: ['mcpServers'], type: { stdio: 'stdio', http: 'http', sse: 'sse' }, extra: { tools: ['*'] } });

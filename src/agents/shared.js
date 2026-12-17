@@ -20,6 +20,19 @@ export const claudeRules = {
   mcp: (s, t) => `mcp__${s}__${t}`,
 };
 export const claudeFileRule = (kind, p) => `${CAP[kind]}(${p})`;
+/** For agents whose Edit(...) also covers creating files: a write-only allow would grant more. */
+export const joinedFileRule = (kind, p, effect) => (kind === 'write' && effect === 'allow' ? null : `${kind === 'read' ? 'Read' : 'Edit'}(${p})`);
+
+const rank = { allow: 0, ask: 1, deny: 2 };
+/**
+ * Order for agents where the last matching rule wins: the user's catch-all, our allows, the
+ * user's other rules, then our asks and denies. Nothing we allow can beat a rule of theirs.
+ */
+export const lastWins = (others, ours) => {
+  const all = others.filter(([k]) => k === '*');
+  const strict = ours.filter(([, v]) => rank[v] > 0).sort(([, a], [, b]) => rank[a] - rank[b]);
+  return [...all, ...ours.filter(([, v]) => !rank[v]), ...others.filter(([k]) => k !== '*'), ...strict];
+};
 
 /** { "bash": { "git push *": "deny" }, "server_tool": "ask" }, where the last match wins. */
 export const patternRules = {
@@ -28,7 +41,8 @@ export const patternRules = {
   shellExact: (p) => ({ in: 'bash', key: p }),
   mcp: (s, t) => ({ key: `${s}_${t}` }),
   mcpServer: (s) => ({ key: `${s}_*` }),
-  fileRule: (kind, p) => ({ in: kind === 'read' ? 'read' : 'edit', key: p }),
+  // One "edit" rule covers editing and creating, so a write-only allow would grant more.
+  fileRule: (kind, p, effect) => (kind === 'write' && effect === 'allow' ? null : { in: kind === 'read' ? 'read' : 'edit', key: p }),
   write({ items, file, target }) {
     const maps = {};
     for (const kind of ['allow', 'ask', 'deny']) {
@@ -38,7 +52,7 @@ export const patternRules = {
         m[r.key] = kind;
       }
     }
-    return Object.entries(maps).map(([k, entries]) => ({ kind: 'json-map', target, path: file, keyPath: k ? ['permission', k] : ['permission'], entries }));
+    return Object.entries(maps).map(([k, entries]) => ({ kind: 'json-map', target, path: file, keyPath: k ? ['permission', k] : ['permission'], entries, arrange: lastWins, ...(k ? { promote: (v) => ({ '*': v }) } : {}) }));
   },
 };
 

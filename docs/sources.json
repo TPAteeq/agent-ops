@@ -6390,6 +6390,424 @@
     "path": "~/.agents/skills",
     "source": "https://agentskills.io/client-implementation/adding-skills-support.md"
    }
+  ],
+  "zero": [
+   {
+    "scope": "project",
+    "part": "rules",
+    "path": "AGENTS.md",
+    "source": "https://github.com/Twigpine/zero/blob/main/docs/EXTENDING.md"
+   },
+   {
+    "scope": "project",
+    "part": "mcp",
+    "path": ".zero/config.json",
+    "source": "https://github.com/Twigpine/zero/blob/main/docs/EXTENDING.md"
+   },
+   {
+    "scope": "project",
+    "part": "hooks",
+    "path": ".zero/hooks.json",
+    "source": "https://github.com/Twigpine/zero/blob/main/docs/EXTENDING.md"
+   },
+   {
+    "scope": "user",
+    "part": "rules",
+    "path": "~/.config/zero/ZERO.md",
+    "source": "https://github.com/Twigpine/zero/blob/main/docs/EXTENDING.md"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.local/share/zero/skills",
+    "source": "https://github.com/Twigpine/zero/blob/main/docs/EXTENDING.md"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.agents/skills",
+    "source": "https://github.com/Twigpine/zero/blob/main/docs/EXTENDING.md"
+   },
+   {
+    "scope": "user",
+    "part": "mcp",
+    "path": "~/.config/zero/config.json",
+    "source": "https://github.com/Twigpine/zero/blob/main/internal/config/paths.go"
+   },
+   {
+    "scope": "user",
+    "part": "hooks",
+    "path": "~/.config/zero/hooks.json",
+    "source": "https://github.com/Twigpine/zero/blob/main/internal/hooks/hooks.go"
+   }
+  ],
+  "pool": [
+   {
+    "scope": "project",
+    "part": "rules",
+    "path": "AGENTS.md",
+    "source": "https://docs.poolside.ai/agent-instructions"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".poolside/skills",
+    "source": "https://docs.poolside.ai/skills"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".agents/skills",
+    "source": "https://docs.poolside.ai/skills"
+   },
+   {
+    "scope": "project",
+    "part": "mcp",
+    "path": ".poolside/settings.yaml",
+    "source": "https://docs.poolside.ai/settings-file-reference"
+   },
+   {
+    "scope": "project",
+    "part": "hooks",
+    "path": ".poolside/settings.yaml",
+    "source": "https://docs.poolside.ai/hooks"
+   },
+   {
+    "scope": "project",
+    "part": "permissions",
+    "path": ".poolside/settings.yaml",
+    "source": "https://docs.poolside.ai/permissions"
+   },
+   {
+    "scope": "user",
+    "part": "rules",
+    "path": "~/.config/poolside/AGENTS.md",
+    "source": "https://docs.poolside.ai/agent-instructions"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.config/poolside/skills",
+    "source": "https://docs.poolside.ai/skills"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.agents/skills",
+    "source": "https://docs.poolside.ai/skills"
+   },
+   {
+    "scope": "user",
+    "part": "mcp",
+    "path": "~/.config/poolside/settings.yaml",
+    "source": "https://docs.poolside.ai/mcp-servers"
+   },
+   {
+    "scope": "user",
+    "part": "hooks",
+    "path": "~/.config/poolside/settings.yaml",
+    "source": "https://docs.poolside.ai/hooks"
+   },
+   {
+    "scope": "user",
+    "part": "permissions",
+    "path": "~/.config/poolside/settings.yaml",
+    "source": "https://docs.poolside.ai/permissions"
+   }
+  ],
+  "deepcode": [
+   {
+    "scope": "project",
+    "part": "rules",
+    "path": "AGENTS.md",
+    "source": "https://github.com/lessweb/deepcode-cli/blob/main/docs/agents-md_en.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".deepcode/skills",
+    "source": "https://github.com/lessweb/deepcode-cli/blob/main/docs/agent-skills_en.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".agents/skills",
+    "source": "https://github.com/lessweb/deepcode-cli/blob/main/docs/agent-skills_en.md"
+   },
+   {
+    "scope": "project",
+    "part": "mcp",
+    "path": ".deepcode/settings.json",
+    "source": "https://github.com/lessweb/deepcode-cli/blob/main/docs/configuration_en.md"
+   },
+   {
+    "scope": "project",
+    "part": "permissions",
+    "path": ".deepcode/settings.json",
+    "source": "https://github.com/lessweb/deepcode-cli/blob/main/docs/permission_en.md"
+   },
+   {
+    "scope": "user",
+    "part": "rules",
+    "path": "~/.deepcode/AGENTS.md",
+    "source": "https://github.com/lessweb/deepcode-cli/blob/main/docs/agents-md_en.md"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.deepcode/skills",
+    "source": "https://github.com/lessweb/deepcode-cli/blob/main/docs/agent-skills_en.md"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.agents/skills",
+    "source": "https://github.com/lessweb/deepcode-cli/blob/main/docs/agent-skills_en.md"
+   },
+   {
+    "scope": "user",
+    "part": "mcp",
+    "path": "~/.deepcode/settings.json",
+    "source": "https://github.com/lessweb/deepcode-cli/blob/main/docs/mcp_en.md"
+   },
+   {
+    "scope": "user",
+    "part": "permissions",
+    "path": "~/.deepcode/settings.json",
+    "source": "https://github.com/lessweb/deepcode-cli/blob/main/docs/permission_en.md"
+   }
+  ],
+  "warp-cli": [
+   {
+    "scope": "project",
+    "part": "rules",
+    "path": "AGENTS.md",
+    "source": "https://docs.warp.dev/agents/cli/configuration/"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".agents/skills",
+    "source": "https://docs.warp.dev/agents/capabilities/skills/"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".warp/skills",
+    "source": "https://docs.warp.dev/agents/capabilities/skills/"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".claude/skills",
+    "source": "https://docs.warp.dev/agents/capabilities/skills/"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".codex/skills",
+    "source": "https://docs.warp.dev/agents/capabilities/skills/"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".cursor/skills",
+    "source": "https://docs.warp.dev/agents/capabilities/skills/"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".gemini/skills",
+    "source": "https://docs.warp.dev/agents/capabilities/skills/"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".copilot/skills",
+    "source": "https://docs.warp.dev/agents/capabilities/skills/"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".factory/skills",
+    "source": "https://docs.warp.dev/agents/capabilities/skills/"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".github/skills",
+    "source": "https://docs.warp.dev/agents/capabilities/skills/"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".opencode/skills",
+    "source": "https://docs.warp.dev/agents/capabilities/skills/"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".kiro/skills",
+    "source": "https://docs.warp.dev/agents/capabilities/skills/"
+   },
+   {
+    "scope": "user",
+    "part": "rules",
+    "path": "~/.agents/AGENTS.md",
+    "source": "https://docs.warp.dev/agents/cli/configuration/"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.agents/skills",
+    "source": "https://docs.warp.dev/agents/capabilities/skills/"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.warp/skills",
+    "source": "https://docs.warp.dev/agents/capabilities/skills/"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.claude/skills",
+    "source": "https://docs.warp.dev/agents/capabilities/skills/"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.codex/skills",
+    "source": "https://docs.warp.dev/agents/capabilities/skills/"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.cursor/skills",
+    "source": "https://docs.warp.dev/agents/capabilities/skills/"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.gemini/skills",
+    "source": "https://docs.warp.dev/agents/capabilities/skills/"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.copilot/skills",
+    "source": "https://docs.warp.dev/agents/capabilities/skills/"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.factory/skills",
+    "source": "https://docs.warp.dev/agents/capabilities/skills/"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.github/skills",
+    "source": "https://docs.warp.dev/agents/capabilities/skills/"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.opencode/skills",
+    "source": "https://docs.warp.dev/agents/capabilities/skills/"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.kiro/skills",
+    "source": "https://docs.warp.dev/agents/capabilities/skills/"
+   },
+   {
+    "scope": "user",
+    "part": "mcp",
+    "path": "~/.warp_cli/.mcp.json",
+    "source": "https://docs.warp.dev/agents/cli/configuration/"
+   },
+   {
+    "scope": "user",
+    "part": "permissions",
+    "path": "~/.warp_cli/settings.toml",
+    "source": "https://docs.warp.dev/agents/cli/permissions-and-profiles/"
+   }
+  ],
+  "deepcode-hkuds": [
+   {
+    "scope": "project",
+    "part": "rules",
+    "path": "AGENTS.md",
+    "source": "https://github.com/HKUDS/DeepCode/blob/main/docs/guide/skills-and-memory.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".agents/skills",
+    "source": "https://github.com/HKUDS/DeepCode/blob/main/docs/guide/skills-and-memory.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".deepcode/skills",
+    "source": "https://github.com/HKUDS/DeepCode/blob/main/docs/guide/skills-and-memory.md"
+   },
+   {
+    "scope": "project",
+    "part": "mcp",
+    "path": "deepcode_config.json",
+    "source": "https://github.com/HKUDS/DeepCode/blob/main/docs/integrations/MCP.md"
+   },
+   {
+    "scope": "project",
+    "part": "hooks",
+    "path": ".deepcode/hooks.json",
+    "source": "https://github.com/HKUDS/DeepCode/blob/main/core/harness/hooks/discovery.py"
+   },
+   {
+    "scope": "project",
+    "part": "permissions",
+    "path": "deepcode_config.json",
+    "source": "https://github.com/HKUDS/DeepCode/blob/main/docs/guide/configuration.md"
+   },
+   {
+    "scope": "user",
+    "part": "rules",
+    "path": "~/.deepcode/AGENTS.md",
+    "source": "https://github.com/HKUDS/DeepCode/blob/main/docs/guide/skills-and-memory.md"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.agents/skills",
+    "source": "https://github.com/HKUDS/DeepCode/blob/main/docs/guide/skills-and-memory.md"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.deepcode/skills",
+    "source": "https://github.com/HKUDS/DeepCode/blob/main/core/skills/roots.py"
+   },
+   {
+    "scope": "user",
+    "part": "mcp",
+    "path": "~/.deepcode/deepcode_config.json",
+    "source": "https://github.com/HKUDS/DeepCode/blob/main/docs/integrations/MCP.md"
+   },
+   {
+    "scope": "user",
+    "part": "hooks",
+    "path": "~/.deepcode/hooks.json",
+    "source": "https://github.com/HKUDS/DeepCode/blob/main/docs/guide/security.md"
+   },
+   {
+    "scope": "user",
+    "part": "permissions",
+    "path": "~/.deepcode/deepcode_config.json",
+    "source": "https://github.com/HKUDS/DeepCode/blob/main/docs/guide/configuration.md"
+   }
   ]
  }
 }

@@ -19,38 +19,57 @@ const END = '# <<< agentops managed <<<';
 
 // Keys can hold dots themselves ("amp.mcpServers"), so state stores the path as JSON then.
 const keyOf = (keyPath) => (keyPath.some((k) => k.includes('.')) ? JSON.stringify(keyPath) : keyPath.join('.'));
-const pathOf = (k) => (k.startsWith('[') ? JSON.parse(k) : k.split('.'));
-const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const pathOf = (k) => (k.startsWith('[') ? JSON.parse(k) : k.split('.')); // keys can hold dots ("amp.mcpServers")
+const str = (x) => JSON.stringify(x);
+const same = (a, b) => str(a) === str(b);
+const plain = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
+const uniq = (list) => [...new Set(list)];
 
 function getIn(obj, keyPath) {
   return keyPath.reduce((o, k) => (o && typeof o === 'object' ? o[k] : undefined), obj);
 }
 function setIn(obj, keyPath, value) {
   let o = obj;
-  for (const k of keyPath.slice(0, -1)) o = o[k] && typeof o[k] === 'object' ? o[k] : (o[k] = {});
-  o[keyPath.at(-1)] = value;
+  for (const k of keyPath.slice(0, -1)) o = plain(o[k]) ? o[k] : (o[k] = {});
+  if (keyPath.length) o[keyPath.at(-1)] = value;
+}
+/** The first parent on the way to keyPath that holds something other than an object, if any. */
+function blockedBy(doc, keyPath) {
+  for (let n = 1; n < keyPath.length; n++) {
+    const v = getIn(doc, keyPath.slice(0, n));
+    if (v != null && !plain(v)) return keyPath.slice(0, n).join('.');
+  }
+  return null;
 }
 
-/** Empty versions of what a record says we wrote, leaving out the keys in `ops`. */
-function emptied(rec, file, ops) {
-  const asked = (kind, k) => ops.some((o) => o.kind === kind && (o.key ?? keyOf(o.keyPath)) === k);
-  return [
-    ...Object.keys(rec.maps || {}).filter((k) => !asked('json-map', k)).map((k) => ({ kind: 'json-map', path: file, keyPath: pathOf(k), entries: {} })),
-    ...Object.keys(rec.lists || {}).filter((k) => !asked('json-list', k)).map((k) => ({ kind: 'json-list', path: file, keyPath: pathOf(k), items: [] })),
-    ...[].concat(rec.yaml || []).filter((k) => !asked('yaml-map', k)).map((key) => ({ kind: 'yaml-map', path: file, key, entries: {} })),
-    ...(rec.toml && !ops.length ? [{ kind: 'toml-block', path: file, block: '' }] : []),
-  ];
-}
+const agentsOf = (rec) => rec?.targets || (rec?.target ? [rec.target] : []);
 
 /**
- * ops: [{ kind, path, target, ... }] from every adapter.
- * Returns { changes: [{ path, action, detail, content|null }], conflicts, newState }.
+ * Who owns each entry of a file: { maps: { key: Map(name -> agents) }, lists: { key: Map(json -> agents) } }.
+ * Records from before 0.2.1 list names and items only; every agent of the file owns those.
+ */
+function ownership(rec) {
+  const all = agentsOf(rec);
+  const read = (part, id) => Object.fromEntries(Object.entries(part || {}).map(([k, v]) => [k, new Map(
+    Array.isArray(v) ? v.map((x) => (rec.v === 2 ? [id(x[0]), x[1]] : [id(x), all])) : [],
+  )]));
+  return { maps: read(rec?.maps, (x) => x), lists: read(rec?.lists, str) };
+}
+
+const BLOCK = new RegExp(`${[BEGIN, END].map((m) => m.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('[\\s\\S]*?')}\\n?`);
+
+/**
+ * ops: [{ kind, path, target, ... }] from every adapter. Optional on json-map and json-list:
+ *   defaults   keys the file needs beside ours, such as "version": 1
+ *   arrange    (others, ours) => all, for agents where the order of rules decides
+ *   promote    turns a plain value found where the map belongs into a map of the same meaning
+ * Returns { changes: [{ path, action, detail, content|null }], conflicts, notes, newState }.
  */
 export function plan(ops, state, { force = false, targets = [], owner = null, root = null } = {}) {
   // State covers the whole machine, so every record says which project (or "user") it
   // belongs to. 0.1.0 wrote no owner; such a file counts as ours only inside this root.
   const mine = (file, rec) => (rec.owner ? rec.owner === owner : !!root && file.startsWith(root + path.sep));
-  const agentsOf = (rec) => rec?.targets || (rec?.target ? [rec.target] : []);
+  const outside = (agents) => agents.filter((t) => !targets.includes(t));
   const changes = [];
   const conflicts = [];
   const notes = [];
@@ -60,53 +79,65 @@ export function plan(ops, state, { force = false, targets = [], owner = null, ro
     if (!byPath.has(op.path)) byPath.set(op.path, []);
     byPath.get(op.path).push(op);
   }
+  // Files we wrote before that nothing asks for now still need their old entries taken out.
+  for (const [file, rec] of Object.entries(state.files)) {
+    if (!byPath.has(file) && mine(file, rec) && agentsOf(rec).some((t) => targets.includes(t))) byPath.set(file, []);
+  }
 
   for (const [file, fileOps] of byPath) {
     const current = readText(file);
     const prev = state.files[file] || {};
-    // Several agents can share a file. Agents outside this run keep their claim on it.
-    const tag = { owner, targets: [...new Set([...fileOps.map((o) => o.target), ...agentsOf(prev).filter((t) => !targets.includes(t))])] };
-    const whole = fileOps.find((o) => o.kind === 'file');
-    // Parts written earlier that nothing asks for now (all hooks removed, say) must go too.
-    // With agents outside this run in the file, we cannot tell whose part it is, so it stays.
-    const gone = mine(file, prev) && agentsOf(prev).every((t) => targets.includes(t)) ? emptied(prev, file, fileOps) : [];
+    const ours = !!state.files[file] && mine(file, prev);
+    const others = outside(agentsOf(prev));
+    const tag = { owner, targets: uniq([...fileOps.map((o) => o.target), ...others]) };
+    const write = (content, detail) => changes.push({ path: file, action: current == null ? 'create' : 'update', content, ...(detail ? { detail } : {}) });
+    const forget = () => { delete newState.files[file]; };
+    const kind = fileOps[0]?.kind || (prev.whole ? 'file' : prev.toml ? 'toml-block' : prev.yaml ? 'yaml-map' : 'json');
 
-    if (whole) {
-      const content = whole.content;
-      const desired = Buffer.from(content);
-      const currentBytes = current == null ? null : fs.readFileSync(file);
-      if (currentBytes && currentBytes.equals(desired)) {
-        newState.files[file] = { ...tag, whole: true, hash: sha(desired) };
+    if (kind === 'file') {
+      const bytes = current == null ? null : fs.readFileSync(file);
+      const untouched = prev.whole && bytes && prev.hash === sha(bytes);
+      if (!fileOps.length) {
+        if (others.length) { newState.files[file] = { ...prev, ...tag }; continue; } // another agent still uses it
+        if (untouched) changes.push({ path: file, action: 'delete' });
+        forget();
         continue;
       }
-      const ours = prev.whole && currentBytes && prev.hash === sha(currentBytes);
-      if (current != null && !ours && !force) {
-        conflicts.push({ path: file, reason: prev.whole ? 'edited by hand since agentops wrote it' : 'exists and was not written by agentops' });
-        continue;
+      const desired = Buffer.from(fileOps[0].content);
+      const clash = fileOps.find((o) => !Buffer.from(o.content).equals(desired));
+      if (clash) conflicts.push({ path: file, reason: `${fileOps[0].target} and ${clash.target} need different text in it; kept the one for ${fileOps[0].target}` });
+      if (!bytes?.equals(desired)) {
+        if (bytes && !(ours && untouched) && !force) {
+          conflicts.push({ path: file, reason: prev.whole ? 'edited by hand since agentops wrote it' : 'exists and was not written by agentops' });
+          continue;
+        }
+        write(fileOps[0].content);
       }
-      changes.push({ path: file, action: current == null ? 'create' : 'update', content });
       newState.files[file] = { ...tag, whole: true, hash: sha(desired) };
       continue;
     }
 
-    if (fileOps[0].kind === 'toml-block') {
-      const block = fileOps.map((o) => o.block).join('\n');
+    if (kind === 'toml-block') {
       const base = current || '';
-      const re = new RegExp(`${BEGIN.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}[\\s\\S]*?${END.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\n?`);
-      const outside = base.replace(re, '');
-      const clashes = fileOps.flatMap((o) => o.tables || []).filter((t) => outside.includes(`[${t}]`));
+      const block = fileOps.map((o) => o.block).filter((b) => b.trim()).join('\n\n').trim();
+      if (!block && !BLOCK.test(base)) { forget(); continue; }
+      const rest = base.replace(BLOCK, '');
+      const clashes = fileOps.flatMap((o) => o.tables || []).filter((t) => rest.split(/\r?\n/).some((l) => l.replace(/#.*/, '').replace(/\s/g, '') === `[${t}]`.replace(/\s/g, '')));
       for (const t of clashes) conflicts.push({ path: file, reason: `[${t}] is already defined outside the agentops block` });
       if (clashes.length && !force) continue;
-      const wrapped = block.trim() ? `${BEGIN}\n${block.trim()}\n${END}\n` : '';
-      const next = re.test(base) ? base.replace(re, wrapped) : (base && wrapped ? `${base.replace(/\n*$/, '\n\n')}${wrapped}` : base + wrapped);
-      if (next !== base) changes.push({ path: file, action: current == null ? 'create' : 'update', content: next });
-      newState.files[file] = { ...tag, toml: true };
+      const wrapped = block ? `${BEGIN}\n${block}\n${END}\n` : '';
+      const next = BLOCK.test(base) ? base.replace(BLOCK, () => wrapped) : (base && wrapped ? `${base.replace(/\n*$/, '\n\n')}${wrapped}` : base + wrapped);
+      if (next !== base) write(next);
+      if (wrapped) newState.files[file] = { ...tag, toml: true }; else forget();
       continue;
     }
 
-    if (fileOps[0].kind === 'yaml-map') {
+    if (kind === 'yaml-map') {
       let next = current || '';
       const clashes = [];
+      const asked = fileOps.map((o) => o.key);
+      // Only one agent uses each YAML file, so keys it no longer asks for can go.
+      const gone = ours && !others.length ? [].concat(prev.yaml || []).filter((k) => !asked.includes(k)).map((key) => ({ key, entries: {} })) : [];
       for (const op of [...fileOps, ...gone]) {
         const r = setYamlBlock(next, op.key, op.entries);
         next = r.text;
@@ -114,8 +145,8 @@ export function plan(ops, state, { force = false, targets = [], owner = null, ro
       }
       for (const reason of clashes) conflicts.push({ path: file, reason });
       if (clashes.length) continue;
-      if (next !== (current || '')) changes.push({ path: file, action: current == null ? 'create' : 'update', content: next });
-      if (current != null || next) newState.files[file] = { ...tag, yaml: fileOps.map((o) => o.key) };
+      if (next !== (current || '')) write(next);
+      if (next && asked.length) newState.files[file] = { ...tag, yaml: asked }; else forget();
       continue;
     }
 
@@ -123,107 +154,112 @@ export function plan(ops, state, { force = false, targets = [], owner = null, ro
     let doc;
     try {
       doc = current && current.trim() ? parseJsonc(current) : {};
-      if (!doc || typeof doc !== 'object' || Array.isArray(doc)) throw new Error('not an object');
+      if (!plain(doc)) throw new Error('not an object');
     } catch {
-      conflicts.push({ path: file, reason: 'is not valid JSON; fix it by hand first' });
+      if (fileOps.length) conflicts.push({ path: file, reason: 'is not valid JSON; fix it by hand first' });
       continue;
     }
     const original = structuredClone(doc);
-    const managed = { maps: { ...(prev.maps || {}) }, lists: { ...(prev.lists || {}) } };
+    const had = ours ? ownership(prev) : { maps: {}, lists: {} };
+    const keep = { v: 2, maps: {}, lists: {} };
     const details = [];
+    const ordered = [];
 
-    // Agents that share a file (.mcp.json) each describe the same server; keep every field.
-    const maps = new Map();
-    for (const op of [...fileOps, ...gone].filter((o) => o.kind === 'json-map')) {
-      const had = maps.get(keyOf(op.keyPath));
-      if (!had) { maps.set(keyOf(op.keyPath), { ...op, entries: { ...op.entries } }); continue; }
-      for (const [name, v] of Object.entries(op.entries)) {
-        const plain = (x) => x && typeof x === 'object' && !Array.isArray(x);
-        const first = had.entries[name];
-        const differ = plain(first) && plain(v) ? Object.keys(v).filter((x) => x in first && !same(first[x], v[x])) : [];
-        if (differ.length) notes.push(`${path.basename(file)}: ${had.target} and ${op.target} spell ${differ.map((x) => `"${x}"`).join(', ')} of "${name}" differently in the same file; ${op.target} may not read it`);
-        had.entries[name] = plain(first) && plain(v) ? { ...v, ...first } : first ?? v;
-      }
-      had.defaults = { ...op.defaults, ...had.defaults };
-    }
+    // Put the ops for one place together; agents that share a file often ask for the same thing.
+    const groups = new Map();
+    const group = (type, keyPath) => {
+      const id = `${type} ${keyOf(keyPath)}`;
+      if (!groups.has(id)) groups.set(id, { type, keyPath, k: keyOf(keyPath), ops: [] });
+      return groups.get(id);
+    };
+    for (const op of fileOps) group(op.kind, op.keyPath).ops.push(op);
+    for (const k of Object.keys(had.maps)) group('json-map', pathOf(k));
+    for (const k of Object.keys(had.lists)) group('json-list', pathOf(k));
 
-    for (const op of maps.values()) {
-      for (const [k, v] of Object.entries(op.defaults || {})) if (Object.keys(op.entries).length && !(k in doc)) doc[k] = v;
-      const k = keyOf(op.keyPath);
-      const now = getIn(doc, op.keyPath);
-      if (now != null && (typeof now !== 'object' || Array.isArray(now))) {
-        if (Object.keys(op.entries).length) conflicts.push({ path: file, reason: `${k} is already set to something else` });
+    for (const { type, keyPath, k, ops: asks } of [...groups.values()].sort((a, b) => (a.type === b.type ? 0 : a.type === 'json-map' ? -1 : 1))) {
+      const isMap = type === 'json-map';
+      const owned = (isMap ? had.maps : had.lists)[k] || new Map();
+      const wanted = asks.some((o) => (isMap ? Object.keys(o.entries).length : o.items.length));
+      let now = getIn(doc, keyPath);
+      const promote = asks.find((o) => o.promote)?.promote;
+      if (wanted && typeof now === 'string' && promote) now = promote(now);
+      const bad = blockedBy(doc, keyPath) || (now != null && (isMap ? !plain(now) : !Array.isArray(now)) ? k : null);
+      if (bad) {
+        if (wanted) conflicts.push({ path: file, reason: `"${bad}" is already set to something else` });
         continue;
       }
-      const map = { ...(getIn(doc, op.keyPath) || {}) };
-      const owned = new Set(prev.maps?.[k] || []);
-      const nowOwned = [];
-      for (const [name, value] of Object.entries(op.entries)) {
-        if (name in map && !owned.has(name) && !same(map[name], value) && !force) {
-          conflicts.push({ path: file, reason: `${k}.${name} already exists and was not written by agentops` });
+      if (wanted) for (const o of asks) for (const [dk, dv] of Object.entries(o.defaults || {})) if (!(dk in doc)) doc[dk] = dv;
+
+      // want: id -> { value, by }. Agents may describe the same server; every field is kept.
+      const want = new Map();
+      for (const op of asks) {
+        for (const [id, value] of isMap ? Object.entries(op.entries) : op.items.map((v) => [str(v), v])) {
+          const first = want.get(id);
+          if (!first) { want.set(id, { value, by: [op.target] }); continue; }
+          first.by = uniq([...first.by, op.target]);
+          if (!isMap || !plain(first.value) || !plain(value)) continue;
+          const differ = Object.keys(value).filter((x) => x in first.value && !same(first.value[x], value[x]));
+          if (differ.length) notes.push(`${path.basename(file)}: ${first.by[0]} and ${op.target} spell ${differ.map((x) => `"${x}"`).join(', ')} of "${id}" differently in the same file; ${op.target} may not read it`);
+          first.value = { ...value, ...first.value };
+        }
+      }
+
+      const cur = new Map(isMap ? Object.entries(now || {}) : (now || []).map((v) => [str(v), v]));
+      const record = [];
+      const named = (id, v) => (isMap ? `${k}.${id}` : `${k}: ${short(v)}`);
+      for (const [id, by] of owned) {
+        if (want.has(id) || !cur.has(id)) continue;
+        const left = outside(by);
+        if (left.length) record.push([id, left]); // an agent outside this run still needs it
+        else { details.push(`- ${named(id, cur.get(id))}`); cur.delete(id); }
+      }
+      const fresh = [];
+      for (const [id, w] of want) {
+        const left = outside(owned.get(id) || []);
+        let value = w.value;
+        if (isMap && cur.has(id) && !owned.has(id) && !same(cur.get(id), value) && !force) {
+          conflicts.push({ path: file, reason: `${k}.${id} already exists and was not written by agentops` });
           continue;
         }
-        if (!same(map[name], value)) details.push(`${name in map ? '~' : '+'} ${k}.${name}`);
-        map[name] = value;
-        nowOwned.push(name);
+        // Keep the fields an agent outside this run added to the same entry.
+        if (isMap && left.length && plain(value) && plain(cur.get(id))) {
+          value = { ...value, ...Object.fromEntries(Object.entries(cur.get(id)).filter(([x]) => !(x in value) && !CORE.has(x))) };
+        }
+        if (!cur.has(id)) details.push(`+ ${named(id, value)}`);
+        else if (!equalData(cur.get(id), value)) details.push(`~ ${named(id, value)}`);
+        if (!(cur.has(id) && equalData(cur.get(id), value))) cur.set(id, value);
+        fresh.push(id);
+        record.push([id, uniq([...w.by, ...left])]);
       }
-      for (const name of owned) {
-        if (!(name in op.entries) && name in map) { delete map[name]; details.push(`- ${k}.${name}`); }
+      let all = [...cur];
+      const arrange = asks.find((o) => o.arrange)?.arrange;
+      if (arrange) {
+        const isOurs = new Set(record.map(([id]) => id));
+        const before = all.map(([id]) => id);
+        all = arrange(all.filter(([id]) => !isOurs.has(id)), [...fresh, ...record.map(([id]) => id).filter((id) => !fresh.includes(id))].map((id) => [id, cur.get(id)]));
+        if (!same(before, all.map(([id]) => id)) && !details.some((d) => d.includes(k))) details.push(`~ ${k}: order`);
+        ordered.push(keyPath);
       }
-      if (Object.keys(map).length || getIn(doc, op.keyPath) !== undefined) setIn(doc, op.keyPath, map);
-      managed.maps[k] = nowOwned;
+      if (all.length || getIn(doc, keyPath) !== undefined) setIn(doc, keyPath, isMap ? Object.fromEntries(all) : all.map(([, v]) => v));
+      if (record.length) keep[isMap ? 'maps' : 'lists'][k] = record.map(([id, by]) => [isMap ? id : cur.get(id), by]);
     }
 
-    for (const op of [...fileOps, ...gone].filter((o) => o.kind === 'json-list')) {
-      // Keys the file format needs next to the list, such as Cursor's "version": 1.
-      for (const [k, v] of Object.entries(op.defaults || {})) if (!(k in doc)) doc[k] = v;
-      const k = keyOf(op.keyPath);
-      const owned = new Set((prev.lists?.[k] || []).map((x) => JSON.stringify(x)));
-      const now = getIn(doc, op.keyPath);
-      if (now != null && !Array.isArray(now)) {
-        if (op.items.length) conflicts.push({ path: file, reason: `${k} is already set to something else` });
-        continue;
-      }
-      let list = (getIn(doc, op.keyPath) || []).filter((x) => {
-        const drop = owned.has(JSON.stringify(x)) && !op.items.some((i) => same(i, x));
-        if (drop) details.push(`- ${k}: ${short(x)}`);
-        return !drop;
-      });
-      for (const item of op.items) {
-        if (!list.some((x) => same(x, item))) { list.push(item); details.push(`+ ${k}: ${short(item)}`); }
-      }
-      if (list.length || getIn(doc, op.keyPath) !== undefined) setIn(doc, op.keyPath, list);
-      managed.lists[k] = op.items;
-    }
-
-    if (current == null && !details.length) continue; // nothing to add: don't create an empty file
-    newState.files[file] = { ...tag, ...managed };
-    if (!equalData(doc, original)) {
-      const content = current && current.trim() ? patchJsonc(current, doc) : json(doc);
-      if (!equalData(parseJsonc(content), doc)) throw new Error(`${file}: could not edit it safely, so nothing was written`);
-      changes.push({ path: file, action: current == null ? 'create' : 'update', content, detail: details });
-    }
-  }
-
-  // Files agentops owned before that no profile item asks for any more: remove them,
-  // but only for the targets in this run and only if nobody has edited them.
-  for (const [file, rec] of Object.entries(state.files)) {
-    if (byPath.has(file) || !mine(file, rec) || !agentsOf(rec).some((t) => targets.includes(t))) continue;
-    const still = agentsOf(rec).filter((t) => !targets.includes(t));
-    if (still.length) { newState.files[file] = { ...rec, owner, targets: still }; continue; } // another agent still uses it
-    if (rec.whole) {
-      if (exists(file) && sha(fs.readFileSync(file)) === rec.hash) changes.push({ path: file, action: 'delete' });
-      delete newState.files[file];
-    } else {
-      // Every managed entry dropped: re-run as an empty merge so they are removed.
-      const empty = exists(file) ? emptied(rec, file, []) : [];
-      const sub = plan(empty, { files: { [file]: rec } }, { force });
-      changes.push(...sub.changes);
-      delete newState.files[file];
+    const holds = Object.keys(keep.maps).length + Object.keys(keep.lists).length;
+    if (holds) newState.files[file] = { ...tag, ...keep }; else forget();
+    if (current == null && !holds) continue; // nothing to add: don't create an empty file
+    const reordered = ordered.some((p) => !same(getIn(original, p), getIn(doc, p)));
+    if (!equalData(doc, original) || reordered) {
+      const content = current && current.trim() ? patchJsonc(current, doc, ordered) : json(doc);
+      const got = parseJsonc(content);
+      if (!equalData(got, doc) || ordered.some((p) => !same(Object.keys(getIn(got, p) || {}), Object.keys(getIn(doc, p) || {})))) throw new Error(`${file}: could not edit it safely, so nothing was written`);
+      write(content, details);
     }
   }
   return { changes, conflicts, newState, notes };
 }
+
+// What a server is, as opposed to the extras one agent adds to it.
+const CORE = new Set(['command', 'args', 'env', 'environment', 'url', 'httpUrl', 'serverUrl', 'headers', 'cwd', 'disabled', 'enabled']);
 
 const short = (x) => (typeof x === 'string' ? x : JSON.stringify(x)).slice(0, 80);
 

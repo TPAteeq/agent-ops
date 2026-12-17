@@ -3,6 +3,7 @@ import path from 'node:path';
 import fs from 'node:fs';
 import { exists, readText, readJson, walk, listDirs, frontmatter, withFrontmatter } from '../fsutil.js';
 import { scrubServer } from '../profile.js';
+import { refsIn } from '../secrets.js';
 
 // Canonical tool names used in hook matchers and permission rules.
 export const TOOL_NAMES = {
@@ -39,6 +40,10 @@ export function unmapMatcher(matcher, target, names = TOOL_NAMES[target] || {}) 
   return [...new Set(matcher.replace(/^\^\((.*)\)\$$/, '$1').split('|').map((m) => reverse[m] || m))].join('|');
 }
 
+/** The command as an agent should run it: the profile's folder filled in, secrets as shell variables. */
+export const hookCommand = (command, profileDir) => command?.replaceAll('${AGENTOPS_PROFILE}', profileDir)
+  .replace(/\$\{(?:secret|env):([A-Za-z_][A-Za-z0-9_]*)\}/g, '${$1}');
+
 /** Profile hooks {Event: [{matcher, command, ...}]} -> nested Claude/Devin shape. */
 export function nestedHooks(hooks, target, profileDir, warn, opts) {
   const out = {};
@@ -46,7 +51,11 @@ export function nestedHooks(hooks, target, profileDir, warn, opts) {
     out[event] = entries.map((h) => {
       const { matcher, targets, ...rest } = h;
       const hook = { type: rest.type || 'command', ...rest };
-      if (hook.command) hook.command = hook.command.replaceAll('${AGENTOPS_PROFILE}', profileDir);
+      if (opts?.noShell && hook.command && refsIn(hook.command).size) {
+        warn(`1 ${event} hook skipped; it uses ${[...refsIn(hook.command)].join(', ')}, and this agent runs hooks without a shell to fill that in`);
+        return null;
+      }
+      if (hook.command) hook.command = hookCommand(hook.command, profileDir);
       const entry = { hooks: [hook] };
       if (targets && !targets.includes(target)) return null;
       if (matcher) entry.matcher = mapMatcher(matcher, target, warn, opts);
@@ -82,7 +91,7 @@ export function withoutClaudeHooks(profile, ctx, target, label, alsoHere) {
   for (const [event, list] of Object.entries(profile.hooks)) {
     out[event] = list.flatMap((h) => {
       if (h.targets && !h.targets.includes(target)) return [];
-      const command = h.command?.replaceAll('${AGENTOPS_PROFILE}', profile.dir);
+      const command = hookCommand(h.command, profile.dir);
       const matcher = mapMatcher(h.matcher, 'claude-code', () => {});
       const claudeHas = (ctx.targets.includes('claude-code') && (!h.targets || h.targets.includes('claude-code')))
         || (inClaude[event] || []).some((e) => (e.matcher || '') === (matcher || '') && e.hooks?.some((x) => x.command === command));
