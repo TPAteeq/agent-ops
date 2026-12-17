@@ -1,5 +1,5 @@
 {
-  "name": "agent-ops",
+  "name": "@tpateeq/agent-ops",
   "version": "0.1.0",
   "description": "One portable profile for your coding-agent setup (rules, skills, MCP servers, hooks, permissions, secrets) that applies to Claude Code, Devin, Cursor and Codex.",
   "type": "module",
@@ -30,6 +30,9 @@
     "dotfiles"
   ],
   "author": "tpateeq",
+  "publishConfig": {
+    "access": "public"
+  },
   "license": "MIT",
   "repository": {
     "type": "git",

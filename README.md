@@ -7,9 +7,9 @@ then apply them to Claude Code, Devin, Cursor and Codex. Switching agents, or us
 at once, stops meaning a day of copying config and pasting API keys.
 
 ```bash
-npx agent-ops import --from claude-code   # turn your current setup into a profile
-npx agent-ops plan --to devin             # see exactly what would change
-npx agent-ops apply --to devin            # write it
+npx @tpateeq/agent-ops import --from claude-code   # turn your current setup into a profile
+npx @tpateeq/agent-ops plan --to devin             # see exactly what would change
+npx @tpateeq/agent-ops apply --to devin            # write it
 ```
 
 ## Why
@@ -23,10 +23,11 @@ into more files.
 agent-ops keeps one profile, using the open formats where they exist (AGENTS.md,
 Agent Skills, MCP), and handles the rest itself:
 
-- **Secrets never enter the profile.** Importing finds literal tokens in your MCP config
+- **Secrets stay out of your MCP config.** Importing finds literal tokens in your MCP config
   and replaces them with `${secret:NAME}` references. `secrets.json` says where each one
-  lives (environment, 1Password, macOS Keychain, a file, a command, AWS Secrets Manager), so
-  the profile is safe to push to a public repo.
+  lives (environment, 1Password, macOS Keychain, a file, a command, AWS Secrets Manager).
+  Detection is by pattern and covers MCP config only, not the text of rules, skills, hooks
+  or permissions, so read the profile before you publish it.
 - **It never clobbers your config.** It tracks what it wrote. Files and entries you wrote
   yourself are left alone, hand edits are detected, and anything it can't apply is listed
   as a conflict instead of being overwritten.
@@ -37,6 +38,9 @@ Agent Skills, MCP), and handles the rest itself:
 - **No dependencies.** One Node script, Node 20+.
 
 ## Commands
+
+Install with `npm install -g @tpateeq/agent-ops` to get the `agentops` command, or put
+`npx @tpateeq/agent-ops` in front of any of these.
 
 | Command | What it does |
 |---|---|
