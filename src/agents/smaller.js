@@ -92,11 +92,12 @@ const forge = (rest) => (ctx) => resolvePath(`${exists(resolvePath('~/forge', ct
 const forgeMcp = (file) => ({ file, key: ['mcpServers'], off: ['disable', true] });
 
 const letta = (dir) => ({
-  hooks: { ...claudeLike(`${dir}/settings.json`, { shell: 'Bash', read: 'Read', search: 'Grep' }), ms: true, anchor: false },
+  hooks: { ...claudeLike(`${dir}/settings.json`, { shell: 'Bash', read: 'Read', search: 'Grep' }, Object.keys(CLAUDE_EVENTS).filter((e) => e !== 'SubagentStart')), ms: true, anchor: false },
   permissions: { file: `${dir}/settings.json`, ...claudeRules, kinds: ['allow', 'deny'], mcp: null, fileRule: claudeFileRule },
 });
 
-const minimaxHooks = (file, defaults) => ({ ...claudeLike(file, { shell: 'bash', read: 'read', edit: 'edit', write: 'write', mcp: 'mcp__.*' }), defaults });
+const minimaxHooks = (file, defaults) => ({ ...claudeLike(file, { shell: 'bash', read: 'read', edit: 'edit', write: 'write', mcp: 'mcp__.*' }, Object.keys(CLAUDE_EVENTS).filter((e) => e !== 'Notification')), defaults });
+const KODE_EVENTS = ['PreToolUse', 'PostToolUse', 'PreCompact', 'Stop', 'SubagentStop', 'UserPromptSubmit', 'SessionStart', 'SessionEnd'];
 const posit = (file) => ({
   mcp: { file, key: ['mcpServers'], commandArray: true, type: { stdio: 'local', http: 'remote' }, sse: false, off: ['enabled', false] },
   hooks: claudeLike(file, { shell: 'bash', read: 'read', edit: 'edit', mcp: 'mcp__.*' }, ['SessionStart', 'SessionEnd', 'UserPromptSubmit', 'PreToolUse', 'PostToolUse', 'Stop', 'SubagentStart', 'SubagentStop', 'Notification']),
@@ -231,8 +232,8 @@ export default [
   },
   {
     id: 'mimo-code', label: 'MiMo Code', aliases: ['mimo', 'mcode'], docs: 'https://github.com/XiaomiMiMo/MiMo-Code', ref: '{env:VAR}',
-    project: { rules: 'AGENTS.md', skills: ['.mimocode/skills', '.agents/skills'], mcp: { file: ['.mimocode/mimocode.jsonc', '.mimocode/mimocode.json'], ...opencodeMcp }, permissions: { file: ['.mimocode/mimocode.jsonc', '.mimocode/mimocode.json'], ...patternRules }, hooksWhy: pluginHooks },
-    user: { rules: '~/.config/mimocode/AGENTS.md', skills: ['~/.config/mimocode/skills', '~/.agents/skills'], mcp: { file: ['~/.config/mimocode/mimocode.jsonc', '~/.config/mimocode/mimocode.json'], ...opencodeMcp }, permissions: { file: ['~/.config/mimocode/mimocode.jsonc', '~/.config/mimocode/mimocode.json'], ...patternRules }, hooksWhy: pluginHooks },
+    project: { rules: 'AGENTS.md', skills: ['.mimocode/skills', '.agents/skills'], mcp: { file: ['.mimocode/mimocode.jsonc', '.mimocode/mimocode.json'], ...opencodeMcp, sse: false }, permissions: { file: ['.mimocode/mimocode.jsonc', '.mimocode/mimocode.json'], ...patternRules }, hooksWhy: pluginHooks },
+    user: { rules: '~/.config/mimocode/AGENTS.md', skills: ['~/.config/mimocode/skills', '~/.agents/skills'], mcp: { file: ['~/.config/mimocode/mimocode.jsonc', '~/.config/mimocode/mimocode.json'], ...opencodeMcp, sse: false }, permissions: { file: ['~/.config/mimocode/mimocode.jsonc', '~/.config/mimocode/mimocode.json'], ...patternRules }, hooksWhy: pluginHooks },
   },
   {
     id: 'bb', label: 'bb', docs: 'https://getbb.app',
@@ -247,8 +248,8 @@ export default [
   {
     id: 'codearts', label: 'Huawei CodeArts Agent', aliases: ['codearts-agent'], docs: 'https://support.huaweicloud.com/codeartsdoer',
     note: 'this covers its command-line tool; in the IDE, add servers in Settings > MCP',
-    project: { rules: 'AGENTS.md', skills: ['.codeartsdoer/skills'], mcp: { file: ['.codeartsdoer/codearts_cli.jsonc', '.codeartsdoer/codearts_cli.json'], ...opencodeMcp }, hooksWhy: pluginHooks, permissionsWhy: 'its app manages that file' },
-    user: { rules: '~/.codeartsdoer/AGENTS.md', skills: ['~/.codeartsdoer/skills'], mcp: { file: ['~/.codeartsdoer/codearts_cli.jsonc', '~/.codeartsdoer/codearts_cli.json'], ...opencodeMcp }, hooksWhy: pluginHooks, permissionsWhy: 'its app manages that file' },
+    project: { rules: 'AGENTS.md', skills: ['.codeartsdoer/skills'], mcp: { file: ['.codeartsdoer/codearts_cli.jsonc', '.codeartsdoer/codearts_cli.json'], ...opencodeMcp, sse: false }, hooksWhy: pluginHooks, permissionsWhy: 'its app manages that file' },
+    user: { rules: '~/.codeartsdoer/AGENTS.md', skills: ['~/.codeartsdoer/skills'], mcp: { file: ['~/.codeartsdoer/codearts_cli.jsonc', '~/.codeartsdoer/codearts_cli.json'], ...opencodeMcp, sse: false }, hooksWhy: pluginHooks, permissionsWhy: 'its app manages that file' },
   },
   {
     id: 'codestudio', label: 'BoldCreate (formerly Syncfusion Code Studio)', aliases: ['boldcreate', 'code-studio'], docs: 'https://docs.boldcreate.ai', ref: '${VAR}', refIn: ['env', 'headers'],
@@ -269,8 +270,8 @@ export default [
   },
   {
     id: 'kode', label: 'Kode CLI', docs: 'https://github.com/shareAI-lab/Kode-cli',
-    project: { rules: 'AGENTS.md', skills: ['.kode/skills', '.claude/skills'], mcp: { file: '.mcp.json', key: ['mcpServers'], type: typed }, hooks: claudeLike('.kode/settings.json', { ...CLAUDE_TOOLS, web: 'WebFetch' }), permissions: { file: '.kode/settings.json', ...claudeRules } },
-    user: { rulesWhy: 'it documents no global rules file', skills: ['~/.kode/skills', '~/.claude/skills'], mcp: { file: '~/.kode.json', key: ['mcpServers'], type: typed }, hooks: claudeLike('~/.kode/settings.json', { ...CLAUDE_TOOLS, web: 'WebFetch' }), permissions: { file: '~/.kode/settings.json', ...claudeRules } },
+    project: { rules: 'AGENTS.md', skills: ['.kode/skills', '.claude/skills'], mcp: { file: '.mcp.json', key: ['mcpServers'], type: typed }, hooks: claudeLike('.kode/settings.json', { ...CLAUDE_TOOLS, web: 'WebFetch' }, KODE_EVENTS), permissions: { file: '.kode/settings.json', ...claudeRules } },
+    user: { rulesWhy: 'it documents no global rules file', skills: ['~/.kode/skills', '~/.claude/skills'], mcp: { file: '~/.kode.json', key: ['mcpServers'], type: typed }, hooks: claudeLike('~/.kode/settings.json', { ...CLAUDE_TOOLS, web: 'WebFetch' }, KODE_EVENTS), permissions: { file: '~/.kode/settings.json', ...claudeRules } },
   },
   {
     id: 'jazz', label: 'Jazz', docs: 'https://github.com/lvndry/jazz', note: 'give an agent its MCP servers with "jazz agent edit"',
@@ -283,8 +284,8 @@ export default [
   },
   {
     id: 'minimax-code', label: 'MiniMax Code', aliases: ['minimax'], docs: 'https://agent.minimax.io/docs', ref: '${VAR}',
-    project: { rules: 'AGENTS.md', skills: ['.minimax/skills', '.agents/skills', '.claude/skills'], mcp: { file: '.mcp.json', key: ['mcpServers'], type: { http: 'http', sse: 'sse' }, sse: false, off: ['enabled', false] }, hooks: minimaxHooks('.minimax/hooks.json'), permissionsWhy: 'it has one mode for everything, and no list' },
-    user: { rules: '~/.minimax/AGENTS.md', skills: ['~/.minimax/skills', '~/.agents/skills', '~/.claude/skills'], mcp: { file: '~/.minimax/mcp.json', key: ['mcpServers'], type: { http: 'streamable-http' }, sse: false, off: ['enabled', false] }, hooks: minimaxHooks('~/.minimax/hooks.json', { enabled: true }), permissionsWhy: 'it has one mode for everything, and no list' },
+    project: { rules: 'AGENTS.md', skills: ['.minimax/skills', '.agents/skills', '.claude/skills'], mcp: { file: '.mcp.json', key: ['mcpServers'], type: { http: 'http' }, sse: false, off: ['enabled', false] }, hooks: minimaxHooks('.minimax/hooks.json'), permissionsWhy: 'it has one mode for everything, and no list' },
+    user: { rules: '~/.minimax/AGENTS.md', skills: ['~/.minimax/skills', '~/.agents/skills', '~/.claude/skills'], mcp: { file: '~/.minimax/mcp.json', key: ['mcpServers'], type: { stdio: 'stdio', http: 'streamable-http' }, sse: false, off: ['enabled', false] }, hooks: minimaxHooks('~/.minimax/hooks.json', { enabled: true }), permissionsWhy: 'it has one mode for everything, and no list' },
   },
   {
     id: 'neovate', label: 'Neovate Code', docs: 'https://neovateai.dev', note: 'its last update was in March 2026',
@@ -341,7 +342,7 @@ export default [
   },
   {
     id: 'lm-studio', label: 'LM Studio', aliases: ['lmstudio'], docs: 'https://lmstudio.ai/docs',
-    user: { rulesWhy: 'it is a chat app with no rules file', mcp: { key: ['mcpServers'], missing: 'start LM Studio once first', file: (ctx) => ['~/.lmstudio', '~/.cache/lm-studio'].map((d) => resolvePath(d, ctx)).filter(exists).map((d) => `${d}/mcp.json`)[0] || null } },
+    user: { rulesWhy: 'it is a chat app with no rules file', mcp: { key: ['mcpServers'], sse: false, missing: 'start LM Studio once first', file: (ctx) => ['~/.lmstudio', '~/.cache/lm-studio'].map((d) => resolvePath(d, ctx)).filter(exists).map((d) => `${d}/mcp.json`)[0] || null } },
   },
   {
     id: 'replit', label: 'Replit Agent', docs: 'https://docs.replit.com',
