@@ -117,8 +117,8 @@ export function withoutClaudeHooks(profile, ctx, target, label, alsoHere) {
 export function shellRule(rule) {
   const m = /^shell\((.+)\)$/.exec(rule);
   if (!m) return null;
-  const prefix = m[1].replace(/(:| )\*$/, '').trim();
-  return !prefix || /[*?]/.test(prefix) ? null : { prefix, exact: prefix === m[1].trim() };
+  const prefix = m[1].replace(/(:| )\*$/, ''); // not trimmed: a space at the end can be escaped
+  return !prefix.trim() || /[*?]/.test(prefix) ? null : { prefix, exact: prefix === m[1] };
 }
 
 /** "mcp__github__list_issues" -> { server: 'github', tool: 'list_issues' }; tool "*" for a whole server. */

@@ -256,3 +256,11 @@ test('a deny the user has twice still comes before a broader ask', () => {
   s.apply('augment');
   assert.deepEqual(s.json('.augment/settings.json').toolPermissions, [deny, deny]);
 });
+
+test('an escaped space at the end of a denied command is kept', () => {
+  const s = box({ permissions: { allow: ['shell(rm:*)'], deny: ['shell(rm secret\\ )'] } });
+  s.apply('augment');
+  const rules = s.json('.augment/settings.json').toolPermissions;
+  const first = rules.find((r) => new RegExp(r.shellInputRegex).test('rm secret\\ '));
+  assert.equal(first.permission.type, 'deny');
+});
