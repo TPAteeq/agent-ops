@@ -7,18 +7,22 @@ import { scrubServer } from '../profile.js';
 // Canonical tool names used in hook matchers and permission rules.
 export const TOOL_NAMES = {
   'claude-code': { shell: 'Bash', read: 'Read', edit: 'Edit|MultiEdit', write: 'Write', search: 'Grep|Glob', web: 'WebFetch|WebSearch', mcp: 'mcp__.*' },
-  devin: { shell: 'exec' },
+  devin: { shell: 'exec', read: 'read', edit: 'edit|apply_patch', write: 'write', search: 'grep|glob', web: 'webfetch', mcp: 'mcp__.*' },
 };
+const NEUTRAL = /^(shell|read|edit|write|search|web|mcp)$/;
 
 /** "shell|edit" -> "Bash|Edit|MultiEdit" for a target. Unknown words pass through. */
 export function mapMatcher(matcher, target, warn) {
   if (!matcher) return matcher;
   const names = TOOL_NAMES[target] || {};
-  return matcher.split('|').map((m) => {
+  const words = matcher.split('|');
+  const native = words.map((m) => {
     if (names[m]) return names[m];
-    if (/^(shell|read|edit|write|search|web|mcp)$/.test(m)) warn(`hook matcher "${m}" has no known ${target} tool name; passed through as is`);
+    if (NEUTRAL.test(m)) warn(`hook matcher "${m}" has no known ${target} tool name; passed through as is`);
     return m;
   }).join('|');
+  // Devin matchers are unanchored regexes: a bare "exec" would also hit mcp__db__execute_sql.
+  return target === 'devin' && words.every((m) => NEUTRAL.test(m)) ? `^(${native})$` : native;
 }
 
 export function unmapMatcher(matcher, target) {
@@ -26,7 +30,7 @@ export function unmapMatcher(matcher, target) {
   const names = TOOL_NAMES[target] || {};
   const reverse = {};
   for (const [canon, native] of Object.entries(names)) for (const n of native.split('|')) reverse[n] = canon;
-  return [...new Set(matcher.split('|').map((m) => reverse[m] || m))].join('|');
+  return [...new Set(matcher.replace(/^\^\((.*)\)\$$/, '$1').split('|').map((m) => reverse[m] || m))].join('|');
 }
 
 /** Profile hooks {Event: [{matcher, command, ...}]} -> nested Claude/Devin shape. */
@@ -69,6 +73,31 @@ export function skillOps(profile, dir, target) {
   return profile.skills.flatMap((s) => s.files.map((f) => ({
     kind: 'file', target, path: path.join(dir, s.name, f.rel), content: f.data,
   })));
+}
+
+// Codex, Cursor and Devin all read .agents/skills, so they share one copy of each skill.
+export const sharedSkillsDir = (ctx) => path.join(ctx.scope === 'user' ? ctx.home : ctx.root, '.agents', 'skills');
+
+/**
+ * Skills for an agent that reads both .claude/skills and .agents/skills in place. A skill
+ * Claude Code has (or gets in this run) is not copied, or the agent would list it twice.
+ */
+export function sharedSkillOps(profile, ctx, target, label) {
+  const claudeDir = path.join(ctx.scope === 'user' ? ctx.home : ctx.root, '.claude', 'skills');
+  const there = (s) => {
+    if (ctx.targets.includes('claude-code')) return true;
+    const file = path.join(claudeDir, s.name, 'SKILL.md');
+    return exists(file) && fs.readFileSync(file).equals(s.files.find((f) => f.rel === 'SKILL.md').data);
+  };
+  const readable = profile.skills.filter(there);
+  if (readable.length) ctx.notes.push(`${label}: ${readable.length} skill(s) already readable from .claude/skills; no second copy (${readable.map((s) => s.name).join(', ')})`);
+  return skillOps({ skills: profile.skills.filter((s) => !readable.includes(s)) }, sharedSkillsDir(ctx), target);
+}
+
+/** First folder wins when two hold a skill of the same name. */
+export function readSkillsDirs(dirs, report) {
+  const seen = new Set();
+  return dirs.flatMap((d) => readSkillsDir(d, report)).filter((s) => !seen.has(s.name) && seen.add(s.name));
 }
 
 export function servers(profile, target) {

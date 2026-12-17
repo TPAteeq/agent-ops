@@ -1,7 +1,7 @@
 import path from 'node:path';
 import { readText, walk, frontmatter, withFrontmatter } from '../fsutil.js';
 import { mapRefs } from '../secrets.js';
-import { ruleApply, skillOps, servers, readSkillsDir, importServer, readMcpFile } from './common.js';
+import { ruleApply, sharedSkillOps, sharedSkillsDir, servers, readSkillsDirs, importServer, readMcpFile } from './common.js';
 
 export const id = 'cursor';
 export const label = 'Cursor';
@@ -32,13 +32,13 @@ export function plan(profile, ctx) {
       ops.push({ kind: 'file', target: id, path: path.join(p.rules, `${r.name}.mdc`), content: withFrontmatter(data, r.body) });
     }
   }
-  ops.push(...skillOps(profile, p.skills, id));
+  ops.push(...sharedSkillOps(profile, ctx, id, label));
 
   const entries = {};
   for (const [name, s] of servers(profile, id)) {
     if (s.disabled) continue;
     const e = {};
-    if (s.command) { e.command = s.command; e.args = s.args || []; if (s.env) e.env = s.env; }
+    if (s.command) { e.type = 'stdio'; e.command = s.command; e.args = s.args || []; if (s.env) e.env = s.env; }
     if (s.url) { e.url = s.url; if (s.headers) e.headers = s.headers; }
     entries[name] = mapRefs(e, (n) => `\${env:${n}}`);
   }
@@ -51,7 +51,7 @@ export function plan(profile, ctx) {
 
 export function importFrom(ctx, report) {
   const p = paths(ctx);
-  const out = { skills: readSkillsDir(p.skills, report), scopedRules: [], mcp: { servers: {} }, hooks: {}, permissions: {} };
+  const out = { skills: readSkillsDirs([p.skills, sharedSkillsDir(ctx)], report), scopedRules: [], mcp: { servers: {} }, hooks: {}, permissions: {} };
   if (p.rulesFile) { const r = readText(p.rulesFile); if (r != null) out.rules = r; }
   for (const f of walk(p.rules).filter((f) => /\.mdc?$/.test(f))) {
     const { data, body } = frontmatter(readText(path.join(p.rules, f)));
