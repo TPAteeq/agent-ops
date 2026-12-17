@@ -1,9 +1,8 @@
 // Agents that live in an editor.
 import {
-  CLAUDE_EVENTS, CLAUDE_TOOLS, VSCODE_STORAGE, claudeRules, events, joinedFileRule,
+  CLAUDE_EVENTS, CLAUDE_TOOLS, VSCODE_STORAGE, claudeRules, events, hookName, joinedFileRule,
 } from './shared.js';
 import { globList } from '../adapters/generic.js';
-import { sha } from '../fsutil.js';
 
 const always = ({ apply, globs, description }) => ({ description, globs: apply === 'glob' ? globs : undefined, alwaysApply: apply === 'always' });
 const PART_OF_A_WORD = 'its command lists match part of a word, so a rule would cover more than you wrote';
@@ -42,7 +41,7 @@ const kiroHooks = (file, names) => ({
     items: Object.entries(out).flatMap(([trigger, list]) => list.flatMap(({ matcher, command, timeout }) => {
       const parts = matcher && /^[@\w|]+$/.test(matcher) ? [...new Set(matcher.split('|'))] : [matcher];
       return parts.map((m) => ({ trigger, ...(m ? { matcher: m } : {}), action: { type: 'command', command }, ...(timeout ? { timeout } : {}), enabled: true }));
-    })).map((h) => ({ name: `agentops-${sha(JSON.stringify(h)).slice(0, 8)}`, ...h })),
+    })).map((h) => ({ name: hookName(h), ...h })),
   }],
 });
 const kiroPerms = {

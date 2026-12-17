@@ -5,7 +5,7 @@ import { exists, readText, readJson, walk, frontmatter, withFrontmatter } from '
 import { mapRefs, refsIn } from '../secrets.js';
 import { tomlKey, tomlValue } from '../toml.js';
 import {
-  nestedHooks, flattenHooks, withoutClaudeHooks, shellRule, mcpRule, ruleApply, skillOpsFor,
+  nestedHooks, flattenHooks, withoutClaudeHooks, shellRule, mcpRule, reachesInto, ruleApply, skillOpsFor,
   servers, transportOf, readSkillsDirs, importServer,
 } from './common.js';
 
@@ -160,7 +160,7 @@ function hookOps(profile, ctx, spec, where, warn) {
   const h = where.hooks;
   const file = pickFile(h.file, ctx, h.create);
   const source = spec.readsClaudeHooks ? withoutClaudeHooks(profile, ctx, spec.id, spec.label, ['shell', 'read', 'edit', 'write', 'search', 'web', 'mcp']) : profile.hooks;
-  const nested = nestedHooks(source, spec.id, profile.dir, warn, { names: h.tools, anchor: h.anchor !== false, noShell: h.noShell });
+  const nested = nestedHooks(source, spec.id, profile.dir, warn, { names: h.tools, anchor: h.anchor !== false, noShell: h.noShell, powershell: [].concat(h.command).includes('powershell') });
   const out = {};
   for (const [event, list] of Object.entries(nested)) {
     const name = h.events[event];
@@ -173,7 +173,7 @@ function hookOps(profile, ctx, spec, where, warn) {
     for (const { matcher, hooks: [hook] } of list) {
       if (hook.type !== 'command') { warn(`1 ${event} hook skipped; ${spec.label} runs command hooks only`); continue; }
       const { type, timeout, ...rest } = hook;
-      const one = { ...(h.noType ? {} : { type }), ...Object.fromEntries([].concat(h.command || 'command').map((f) => [f, rest.command])), ...(timeout ? { [h.timeout || 'timeout']: h.ms ? timeout * 1000 : timeout } : {}) };
+      const one = { ...(h.noType ? {} : { type }), ...Object.fromEntries([].concat(h.command || 'command').map((f) => [f, f === 'powershell' ? hook.forPowerShell : rest.command])), ...(timeout ? { [h.timeout || 'timeout']: h.ms ? timeout * 1000 : timeout } : {}) };
       const toolEvent = event === 'PreToolUse' || event === 'PostToolUse' || event === 'PermissionRequest';
       if (h.style === 'flat' || (h.style === 'mixed' && !toolEvent)) items.push({ ...(matcher ? { matcher } : {}), ...one });
       else items.push({ ...(matcher ? { matcher } : h.matcherAlways ? { matcher: h.matcherAlways } : {}), hooks: [one] });
@@ -198,28 +198,34 @@ const KINDS = ['allow', 'ask', 'deny'];
 function permissionItems(profile, spec, q, warn) {
   const names = Object.keys(profile.mcp.servers || {});
   const has = (kind) => q.kinds.includes(kind);
-  const lost = KINDS.filter((k) => k !== 'allow' && !has(k)).flatMap((k) => profile.permissions[k] || []);
-  const shellLimits = lost.filter((r) => /^shell\b/.test(r)).map((r) => shellRule(r)?.prefix ?? '');
-  const mcpLimits = lost.map((r) => mcpRule(r, names)).filter(Boolean);
-  const word = (long, short) => !short || long === short || long.startsWith(`${short} `);
-  const glob = (x, y) => x.includes('*') || y.includes('*') || x === y;
+  const translate = (rule, kind) => {
+    const sh = shellRule(rule);
+    const tool = mcpRule(rule, names);
+    const file = /^(read|edit|write)\((.+)\)$/.exec(rule);
+    if (sh && q.shell) return sh.exact ? (q.shellExact ? q.shellExact(sh.prefix, kind) : kind === 'allow' ? null : q.shell(sh.prefix, kind)) : q.shell(sh.prefix, kind);
+    if (tool && q.mcp !== undefined && tool.server !== '*' && (tool.tool === '*' || !tool.tool.includes('*'))) return tool.tool === '*' ? q.mcpServer?.(tool.server) : q.mcp?.(tool.server, tool.tool);
+    if (file && q.fileRule && !file[2].startsWith('/')) return q.fileRule(file[1], file[2].replace(/^\.\//, ''), kind);
+    return null;
+  };
   const out = { allow: [], ask: [], deny: [] };
-  for (const kind of KINDS.filter(has)) {
+  const lost = [];
+  for (const kind of ['ask', 'deny']) {
     for (const rule of profile.permissions[kind] || []) {
-      const sh = shellRule(rule);
-      const tool = mcpRule(rule, names);
-      const file = /^(read|edit|write)\((.+)\)$/.exec(rule);
-      const clash = kind === 'allow' && (sh ? shellLimits.some((l) => word(l, sh.prefix) || word(sh.prefix, l)) : tool && mcpLimits.some((l) => glob(l.server, tool.server) && glob(l.tool, tool.tool)));
-      if (clash) { warn(`allow rule "${rule}" skipped; it overlaps an ask or deny rule that ${spec.label} cannot hold`); continue; }
-      let native = null;
-      if (sh && q.shell) native = sh.exact ? (q.shellExact ? q.shellExact(sh.prefix, kind) : kind === 'allow' ? null : q.shell(sh.prefix, kind)) : q.shell(sh.prefix, kind);
-      else if (tool && q.mcp && tool.server !== '*' && (tool.tool === '*' || !tool.tool.includes('*'))) native = tool.tool === '*' ? q.mcpServer?.(tool.server) : q.mcp(tool.server, tool.tool);
-      else if (file && q.fileRule && !file[2].startsWith('/')) native = q.fileRule(file[1], file[2].replace(/^\.\//, ''), kind);
-      if (native == null) warn(`${kind} rule "${rule}" skipped; ${spec.label} has no rule that means exactly the same`);
-      else out[kind].push(...[].concat(native));
+      const native = has(kind) ? translate(rule, kind) : null;
+      if (native != null) { out[kind].push(...[].concat(native)); continue; }
+      lost.push(rule);
+      if (has(kind)) warn(`${kind} rule "${rule}" skipped; ${spec.label} has no rule that means exactly the same`);
     }
   }
-  if (lost.length) warn(`${lost.length} ask/deny rule(s) cannot be enforced; ${spec.label} has no list for them`);
+  const tooWide = reachesInto(lost, names);
+  for (const rule of profile.permissions.allow || []) {
+    const native = translate(rule, 'allow');
+    if (native == null) warn(`allow rule "${rule}" skipped; ${spec.label} has no rule that means exactly the same`);
+    else if (tooWide(rule)) warn(`allow rule "${rule}" skipped; it overlaps an ask or deny rule that ${spec.label} cannot hold`);
+    else out.allow.push(...[].concat(native));
+  }
+  const noList = ['ask', 'deny'].filter((k) => !has(k)).reduce((n, k) => n + (profile.permissions[k]?.length || 0), 0);
+  if (noList) warn(`${noList} ask/deny rule(s) cannot be enforced; ${spec.label} has no list for them`);
   return out;
 }
 

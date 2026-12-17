@@ -46,16 +46,23 @@ export const hookCommand = (command, profileDir) => command?.replaceAll('${AGENT
 
 /** Profile hooks {Event: [{matcher, command, ...}]} -> nested Claude/Devin shape. */
 export function nestedHooks(hooks, target, profileDir, warn, opts) {
+  // On Windows the shell, and so the way to read a variable, differs per agent.
+  const noShell = opts?.noShell || (process.platform === 'win32' && !opts?.powershell);
   const out = {};
   for (const [event, entries] of Object.entries(hooks || {})) {
     out[event] = entries.map((h) => {
       const { matcher, targets, ...rest } = h;
       const hook = { type: rest.type || 'command', ...rest };
-      if (opts?.noShell && hook.command && refsIn(hook.command).size) {
-        warn(`1 ${event} hook skipped; it uses ${[...refsIn(hook.command)].join(', ')}, and this agent runs hooks without a shell to fill that in`);
+      if (noShell && hook.command && refsIn(hook.command).size) {
+        warn(`1 ${event} hook skipped; it uses ${[...refsIn(hook.command)].join(', ')}, and this agent may run hooks without a shell to fill that in`);
         return null;
       }
-      if (hook.command) hook.command = hookCommand(hook.command, profileDir);
+      if (hook.command) {
+        // Kept out of the written file; only agents with a PowerShell field read it.
+        const forPowerShell = hook.command.replaceAll('${AGENTOPS_PROFILE}', profileDir).replace(/\$\{secret:(\w+)\}/g, '${env:$1}');
+        Object.defineProperty(hook, 'forPowerShell', { value: forPowerShell, enumerable: false });
+        hook.command = hookCommand(hook.command, profileDir);
+      }
       const entry = { hooks: [hook] };
       if (targets && !targets.includes(target)) return null;
       if (matcher) entry.matcher = mapMatcher(matcher, target, warn, opts);
@@ -123,6 +130,39 @@ export function mcpRule(rule, names) {
   if (server) return { server, tool: rest.slice(server.length + 2) || '*' };
   const i = rest.indexOf('__');
   return i < 0 ? { server: rest, tool: '*' } : { server: rest.slice(0, i), tool: rest.slice(i + 2) || '*' };
+}
+
+/** Whether two patterns with * can match the same thing. Says yes when unsure. */
+function overlap(a, b) {
+  const start = (p) => p.split(/[*?{[]/)[0];
+  const exact = (p) => start(p) === p;
+  if (exact(a) && exact(b)) return a === b;
+  return start(a).startsWith(start(b)) || start(b).startsWith(start(a));
+}
+
+const fileRule = (rule) => /^(read|edit|write)\((.+)\)$/.exec(rule);
+
+/**
+ * Given the ask and deny rules an agent cannot hold, says whether an allow rule reaches into
+ * one of them. Such an allow must be left out: the agent could not stop that part.
+ */
+export function reachesInto(limits, names) {
+  // A limit we cannot parse could cover anything, so it counts as covering everything.
+  const shell = limits.filter((r) => /^shell\b/.test(r)).map((r) => shellRule(r)?.prefix ?? '');
+  const mcp = limits.map((r) => mcpRule(r, names)).filter(Boolean);
+  const files = limits.map(fileRule).filter(Boolean);
+  const word = (long, short) => !short || long === short || long.startsWith(`${short} `);
+  const clean = (p) => p.replace(/^\.\//, '');
+  return (rule) => {
+    if (/^shell\b/.test(rule)) {
+      const p = shellRule(rule)?.prefix ?? '';
+      return shell.some((l) => word(l, p) || word(p, l));
+    }
+    const tool = mcpRule(rule, names);
+    if (tool) return mcp.some((l) => overlap(l.server, tool.server) && overlap(l.tool, tool.tool));
+    const f = fileRule(rule);
+    return !!f && files.some((l) => (l[1] === 'read') === (f[1] === 'read') && overlap(clean(l[2]), clean(f[2])));
+  };
 }
 
 // Canonical rule frontmatter: description, globs, apply (always | glob | agent | manual).

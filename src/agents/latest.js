@@ -1,6 +1,6 @@
 // Agents added last: Zero, Pool, the two DeepCodes, and Warp's command-line agent.
 import { pureRef } from '../secrets.js';
-import { CLAUDE_EVENTS, events, lastWins } from './shared.js';
+import { CLAUDE_EVENTS, events, hookName, lastWins } from './shared.js';
 
 // Zero runs a hook without a shell, for one tool name at a time, and only reads lists.
 const zeroHooks = (file) => ({
@@ -10,9 +10,10 @@ const zeroHooks = (file) => ({
   write: (out, { file: f, target }) => {
     const items = Object.entries(out).flatMap(([event, list]) => list.flatMap(({ matcher, command }) => (matcher ? [...new Set(matcher.split('|'))] : [undefined])
       .map((m) => ({ event, ...(m ? { matcher: m } : {}), command: '/bin/sh', args: ['-c', command], enabled: true }))));
-    return [{ kind: 'json-list', target, path: f, keyPath: ['hooks'], items: items.map((h, i) => ({ id: `agentops-${i + 1}`, ...h })), defaults: { enabled: true } }];
+    return [{ kind: 'json-list', target, path: f, keyPath: ['hooks'], items: items.map((h) => ({ id: hookName(h), ...h })), defaults: { enabled: true } }];
   },
 });
+const zeroHooksHere = (file) => (process.platform === 'win32' ? { hooksWhy: 'it starts them without a shell, which agent-ops supports on macOS and Linux only' } : { hooks: zeroHooks(file) });
 const zeroMcp = (file) => ({ file, key: ['mcp', 'servers'], type: { stdio: 'stdio', http: 'http', sse: 'sse' }, off: ['disabled', true] });
 
 // Pool keeps servers, hooks and tool rules in one YAML file.
@@ -24,7 +25,7 @@ const pool = (file) => ({
   hooks: {
     file, style: 'flat', noType: true, anchor: false, events: events('PreToolUse', 'PostToolUse', 'UserPromptSubmit', 'Stop', 'PreCompact', 'SessionStart'),
     tools: { shell: 'shell', read: 'read', edit: 'edit', write: 'write', web: 'web_fetch|web_search' },
-    write: (out, { file: f, target }) => [{ kind: 'yaml-map', target, path: f, key: 'hooks', entries: Object.fromEntries(Object.entries(out).map(([event, list]) => [event, list.map(({ matcher = '*', ...h }, i) => ({ name: `agentops-${i + 1}`, matcher, ...h }))])) }],
+    write: (out, { file: f, target }) => [{ kind: 'yaml-map', target, path: f, key: 'hooks', entries: Object.fromEntries(Object.entries(out).map(([event, list]) => [event, list.map(({ matcher = '*', ...h }) => ({ name: hookName({ event, matcher, ...h }), matcher, ...h }))])) }],
   },
   permissions: {
     file, kinds: ['allow', 'deny'], shell: (p) => [p, `${p} *`], shellExact: (p) => p,
@@ -64,11 +65,11 @@ export default [
   {
     id: 'zero', label: 'Zero', docs: 'https://github.com/Twigpine/zero',
     note: 'run "zero trust" in the folder, or it skips project hooks',
-    project: { rules: 'AGENTS.md', skillsWhy: 'it reads skills from your home folder only. Use --scope user', mcp: zeroMcp('.zero/config.json'), hooks: zeroHooks('.zero/hooks.json'), permissionsWhy: 'it has no rules you can write' },
+    project: { rules: 'AGENTS.md', skillsWhy: 'it reads skills from your home folder only. Use --scope user', mcp: zeroMcp('.zero/config.json'), ...zeroHooksHere('.zero/hooks.json'), permissionsWhy: 'it has no rules you can write' },
     user: {
       rules: '~/.config/zero/ZERO.md', skills: ['~/.local/share/zero/skills', '~/.agents/skills'], permissionsWhy: 'it has no rules you can write',
       mcp: zeroMcp({ darwin: '~/.config/zero/config.json', linux: '~/.config/zero/config.json', win32: '%APPDATA%\\zero\\config.json' }),
-      hooks: zeroHooks({ darwin: '~/.config/zero/hooks.json', linux: '~/.config/zero/hooks.json', win32: '%APPDATA%\\zero\\hooks.json' }),
+      ...zeroHooksHere('~/.config/zero/hooks.json'),
     },
   },
   {

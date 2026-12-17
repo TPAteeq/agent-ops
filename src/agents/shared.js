@@ -5,10 +5,15 @@
 //   *Why          shown when that part cannot be written
 // Every path and field name comes from the agent's own docs or source (see docs).
 
+import { sha } from '../fsutil.js';
+
 export const CLAUDE_EVENTS = Object.fromEntries(['SessionStart', 'SessionEnd', 'UserPromptSubmit', 'PreToolUse',
   'PostToolUse', 'PreCompact', 'Stop', 'SubagentStart', 'SubagentStop', 'PermissionRequest', 'Notification'].map((e) => [e, e]));
 export const events = (...names) => Object.fromEntries(names.map((n) => [n, CLAUDE_EVENTS[n]]));
 export const CLAUDE_TOOLS = { shell: 'Bash', read: 'Read', edit: 'Edit', write: 'Write', search: 'Grep|Glob', web: 'WebFetch|WebSearch', mcp: 'mcp__.*' };
+
+/** A name that differs per hook: agents that merge by name would let one hook replace another. */
+export const hookName = (h) => `agentops-${sha(JSON.stringify(h)).slice(0, 8)}`;
 
 const CAP = { read: 'Read', edit: 'Edit', write: 'Write' };
 /** Bash(npm test:*), mcp__server__tool: the rule syntax several agents took from Claude Code. */

@@ -3,7 +3,7 @@ import path from 'node:path';
 import { exists, readText, readJson, walk, frontmatter, withFrontmatter } from '../fsutil.js';
 import { mapRefs, refsIn } from '../secrets.js';
 import {
-  nestedHooks, flattenHooks, withoutClaudeHooks, shellRule, ruleApply, skillOpsFor, servers, transportOf,
+  nestedHooks, flattenHooks, withoutClaudeHooks, reachesInto, shellRule, ruleApply, skillOpsFor, servers, transportOf,
   readSkillsDirs, importServer, readMcpFile,
 } from './common.js';
 
@@ -119,12 +119,15 @@ export function plan(profile, ctx) {
     for (const [event, list] of Object.entries(hooks)) ops.push({ kind: 'json-list', target: id, path: p.config, keyPath: ['hooks', event], items: list });
   }
 
+  const lost = ['ask', 'deny'].flatMap((k) => (profile.permissions[k] || []).filter((r) => !toNativePermission(r, k)));
+  const tooWide = reachesInto(lost, Object.keys(profile.mcp.servers || {}));
   for (const kind of ['allow', 'ask', 'deny']) {
     const all = profile.permissions[kind] || [];
     const items = [];
     for (const rule of all) {
       const native = toNativePermission(rule, kind);
-      if (native) items.push(native);
+      if (native && kind === 'allow' && tooWide(rule)) warn(`allow rule "${rule}" skipped; it overlaps an ask or deny rule that Devin cannot hold`);
+      else if (native) items.push(native);
       else warn(`${kind} rule "${rule}" skipped; Devin has no rule that means exactly the same`);
     }
     if (items.length) ops.push({ kind: 'json-list', target: id, path: p.config, keyPath: ['permissions', kind], items: [...new Set(items)] });
