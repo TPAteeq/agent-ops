@@ -3,7 +3,7 @@ import path from 'node:path';
 import { exists, readText, readJson, walk, frontmatter, withFrontmatter } from '../fsutil.js';
 import { mapRefs, refsIn } from '../secrets.js';
 import {
-  nestedHooks, flattenHooks, mapMatcher, ruleApply, sharedSkillOps, sharedSkillsDir, servers, transportOf,
+  nestedHooks, flattenHooks, withoutClaudeHooks, shellRule, ruleApply, sharedSkillOps, sharedSkillsDir, servers, transportOf,
   readSkillsDirs, importServer, readMcpFile,
 } from './common.js';
 
@@ -44,15 +44,12 @@ const APPLY = Object.fromEntries(Object.entries(TRIGGER).map(([k, v]) => [v, k])
  */
 export function toNativePermission(rule, kind) {
   if (rule.startsWith('mcp__') || /^(Exec|Read|Write|Fetch)\(/.test(rule)) return rule;
-  const m = /^(shell|read|edit|write)\((.+)\)$/.exec(rule);
+  const sh = shellRule(rule);
+  // Exec() always matches by prefix, so an exact command can be denied or asked, not allowed.
+  if (sh) return sh.exact && kind === 'allow' ? null : `Exec(${sh.prefix})`;
+  const m = /^(read|edit|write)\((.+)\)$/.exec(rule);
   if (!m) return null;
   const [, tool, pattern] = m;
-  if (tool === 'shell') {
-    const prefix = pattern.replace(/(:| )\*$/, '');
-    if (/[*?]/.test(prefix)) return null;
-    // Exec() always matches by prefix, so an exact command can be denied or asked, not allowed.
-    return prefix === pattern && kind === 'allow' ? null : `Exec(${prefix})`;
-  }
   if (pattern.startsWith('/')) return null; // Claude Code and Devin anchor these differently
   return `${tool === 'read' ? 'Read' : 'Write'}(${pattern.replace(/^\.\//, '')})`;
 }
@@ -61,32 +58,6 @@ function fromNativePermission(rule) {
   const m = /^(Exec|Read|Write)\((.+)\)$/.exec(rule);
   if (!m) return rule;
   return m[1] === 'Exec' ? `shell(${m[2]}:*)` : `${m[1].toLowerCase()}(${m[2]})`;
-}
-
-/**
- * Devin also runs the hooks in .claude/settings.json, with their matchers as written. "Bash"
- * never matches there, but a hook with no matcher, or one on MCP tools, would run twice.
- */
-function withoutClaudeHooks(profile, ctx, base) {
-  const inClaude = readJson(path.join(base, '.claude', 'settings.json'), {}).hooks || {};
-  const out = {};
-  let skipped = 0;
-  for (const [event, list] of Object.entries(profile.hooks)) {
-    out[event] = list.flatMap((h) => {
-      if (h.targets && !h.targets.includes(id)) return [];
-      const command = h.command?.replaceAll('${AGENTOPS_PROFILE}', profile.dir);
-      const matcher = mapMatcher(h.matcher, 'claude-code', () => {});
-      const claudeHas = (ctx.targets.includes('claude-code') && (!h.targets || h.targets.includes('claude-code')))
-        || (inClaude[event] || []).some((e) => (e.matcher || '') === (matcher || '') && e.hooks?.some((x) => x.command === command));
-      if (!claudeHas) return [h];
-      const left = (h.matcher || '').split('|').filter((w) => /^(shell|read|edit|write|search|web)$/.test(w));
-      if (left.length) return [{ ...h, matcher: left.join('|') }];
-      skipped++;
-      return [];
-    });
-  }
-  if (skipped) ctx.notes.push(`Devin: ${skipped} hook(s) already run from .claude/settings.json; not written again`);
-  return out;
 }
 
 export function plan(profile, ctx) {
@@ -138,7 +109,7 @@ export function plan(profile, ctx) {
     ops.at(-1).entries = { ...shared, ...local };
   }
 
-  const hooks = nestedHooks(withoutClaudeHooks(profile, ctx, base), id, profile.dir, warn);
+  const hooks = nestedHooks(withoutClaudeHooks(profile, ctx, id, label, ['shell', 'read', 'edit', 'write', 'search', 'web']), id, profile.dir, warn);
   if (p.hooksFile) {
     if (Object.keys(hooks).length) ops.push({ kind: 'file', target: id, path: p.hooksFile, content: JSON.stringify(hooks, null, 2) + '\n' });
   } else {
