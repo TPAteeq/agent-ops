@@ -2,7 +2,7 @@
 // hooks.json, and command rules in rules/agentops.rules.
 import path from 'node:path';
 import { pureRef, refsIn } from '../secrets.js';
-import { nestedHooks, shellRule, mcpRule, skillOpsFor, servers } from './common.js';
+import { nestedHooks, reachesInto, shellRule, mcpRule, skillOpsFor, servers } from './common.js';
 import { tomlKey, tomlValue } from '../toml.js';
 
 export const id = 'codex';
@@ -33,6 +33,7 @@ function hookOps(profile, file, warn) {
   return ops;
 }
 
+const ODD = /["'\\$`;&|<>(){}]/; // Codex compares plain words only
 const DECISION = { allow: 'allow', ask: 'prompt', deny: 'forbidden' };
 
 /** Splits the profile's permissions into command rules and per-server MCP settings. */
@@ -40,15 +41,22 @@ function permissions(profile, names, warn) {
   const rules = [];
   const mcp = Object.fromEntries(names.map((n) => [n, { tools: {} }]));
   // allow first, so ask and then deny overwrite it: the strictest rule wins, as in the profile
+  const holds = (rule) => {
+    const sh = shellRule(rule);
+    const tool = mcpRule(rule, names);
+    return sh ? !ODD.test(sh.prefix) : !!tool && (tool.tool === '*' || !tool.tool.includes('*'));
+  };
+  const tooWide = reachesInto(['ask', 'deny'].flatMap((k) => (profile.permissions[k] || []).filter((x) => !holds(x))), names);
   for (const kind of ['allow', 'ask', 'deny']) {
     for (const rule of profile.permissions[kind] || []) {
       const skip = (why) => warn(`${kind} rule "${rule}" skipped; ${why}`);
+      if (kind === 'allow' && tooWide(rule)) { skip('it overlaps an ask or deny rule that Codex cannot hold'); continue; }
       const sh = shellRule(rule);
       const tool = mcpRule(rule, names);
       if (sh) {
         // Codex compares whole words, always as a prefix.
         if (sh.exact && kind === 'allow') skip('Codex would also allow longer commands that start with it');
-        else if (/["'\\$`;&|<>(){}]/.test(sh.prefix)) skip('Codex matches plain words only');
+        else if (ODD.test(sh.prefix)) skip('Codex matches plain words only');
         else rules.push(`prefix_rule(pattern = ${JSON.stringify(sh.prefix.trim().split(/\s+/))}, decision = "${DECISION[kind]}")`);
       } else if (tool) {
         const on = tool.server === '*' ? names : names.filter((n) => n === tool.server);

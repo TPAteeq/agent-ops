@@ -3,7 +3,7 @@
 **Your coding-agent setup in one folder, applied to any agent.**
 
 Rules, skills, MCP servers, hooks, permissions, and the secrets they need. Write them once,
-then apply them to any of [AGENT_COUNT agents](docs/AGENTS.md): Claude Code, Cursor, Codex, GitHub Copilot,
+then apply them to any of [115 agents](docs/AGENTS.md): Claude Code, Cursor, Codex, GitHub Copilot,
 Devin, Gemini CLI, Antigravity, OpenCode, Cline, Kiro, Zed, Goose, Amp, and many more. Switching
 agents, or using several at once, stops meaning a day of copying config and pasting API keys.
 
@@ -60,7 +60,7 @@ a profile in `~/.agentops`. Make that a private git repo and every machine gets 
 
 ## What moves where
 
-[docs/AGENTS.md](docs/AGENTS.md) lists all AGENT_COUNT agents, what works in each, and which were checked in
+[docs/AGENTS.md](docs/AGENTS.md) lists all 115 agents, what works in each, and which were checked in
 the running app. The rest were built from each agent's own docs or source code, and
 [docs/sources.json](docs/sources.json) links every path to the page it came from. If one is wrong
 or out of date, please open an issue.

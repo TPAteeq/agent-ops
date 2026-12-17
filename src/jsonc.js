@@ -176,7 +176,7 @@ function patchData(text, after) {
       if (same(node.value, want)) return null;
       const plain = (x) => x && typeof x === 'object' && !Array.isArray(x);
       if (node.type === 'object' && plain(want)) {
-        const gone = node.props.findIndex((p) => !(p.key in want));
+        const gone = node.props.findIndex((p) => !Object.hasOwn(want, p.key));
         if (gone >= 0) return removeChild(t, node, spans(node), gone);
         for (const [k, v] of Object.entries(want)) {
           const p = node.props.findLast((x) => x.key === k);
@@ -190,6 +190,7 @@ function patchData(text, after) {
         // One item at a time, so the comments on the others stay.
         const ids = node.value.map((v) => JSON.stringify(v));
         const goal = want.map((v) => JSON.stringify(v));
+        if (goal.length > ids.length && ids.every((id, n) => id === goal[n])) return insert(t, node, spans(node), (ind, unit) => print(want[ids.length], ind, unit));
         if (new Set(ids).size === ids.length && new Set(goal).size === goal.length) {
           const gone = ids.findIndex((id) => !goal.includes(id));
           if (gone >= 0 && ids.some((id) => goal.includes(id))) return removeChild(t, node, spans(node), gone);

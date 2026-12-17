@@ -152,6 +152,11 @@ test('what was written can be imported back', () => {
 
 test('docs/AGENTS.md matches the code', () => {
   assert.equal(fs.readFileSync(path.resolve(import.meta.dirname, '../docs/AGENTS.md'), 'utf8'), render(), 'run: npm run docs');
+  const n = Object.keys(ADAPTERS).length;
+  for (const f of ['../README.md', '../package.json']) {
+    const counts = fs.readFileSync(path.resolve(import.meta.dirname, f), 'utf8').match(/\d+ agents/g);
+    assert.deepEqual([...new Set(counts)], [`${n} agents`], f);
+  }
 });
 
 test('ids and aliases are unique, and each entry explains its gaps', () => {

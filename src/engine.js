@@ -42,6 +42,17 @@ function blockedBy(doc, keyPath) {
   return null;
 }
 
+/** [id, value] pairs of a list. A repeated item gets an id of its own, so both copies stay. */
+function numbered(list) {
+  const seen = new Map();
+  return list.map((v) => {
+    const id = str(v);
+    const n = seen.get(id) || 0;
+    seen.set(id, n + 1);
+    return [n ? `${id} #${n}` : id, v];
+  });
+}
+
 const agentsOf = (rec) => rec?.targets || (rec?.target ? [rec.target] : []);
 
 /**
@@ -117,6 +128,11 @@ export function plan(ops, state, { force = false, targets = [], owner = null, ro
       continue;
     }
 
+    if ((kind === 'toml-block' || kind === 'yaml-map') && !fileOps.length && others.length) {
+      newState.files[file] = { ...prev, ...tag }; // another agent still uses the block
+      continue;
+    }
+
     if (kind === 'toml-block') {
       const base = current || '';
       const block = fileOps.map((o) => o.block).filter((b) => b.trim()).join('\n\n').trim();
@@ -152,14 +168,17 @@ export function plan(ops, state, { force = false, targets = [], owner = null, ro
 
     // json-map / json-list merges
     let doc;
+    let fresh = false;
     try {
-      doc = current && current.trim() ? parseJsonc(current) : {};
+      // A file we used to own whole, and nobody edited, can simply be written again.
+      fresh = ours && prev.whole && current != null && prev.hash === sha(fs.readFileSync(file));
+      doc = !fresh && current && current.trim() ? parseJsonc(current) : {};
       if (!plain(doc)) throw new Error('not an object');
     } catch {
       if (fileOps.length) conflicts.push({ path: file, reason: 'is not valid JSON; fix it by hand first' });
       continue;
     }
-    const original = structuredClone(doc);
+    const original = fresh ? null : structuredClone(doc);
     const had = ours ? ownership(prev) : { maps: {}, lists: {} };
     const keep = { v: 2, maps: {}, lists: {} };
     const details = [];
@@ -188,7 +207,7 @@ export function plan(ops, state, { force = false, targets = [], owner = null, ro
         if (wanted) conflicts.push({ path: file, reason: `"${bad}" is already set to something else` });
         continue;
       }
-      if (wanted) for (const o of asks) for (const [dk, dv] of Object.entries(o.defaults || {})) if (!(dk in doc)) doc[dk] = dv;
+      if (wanted) for (const o of asks) for (const [dk, dv] of Object.entries(o.defaults || {})) if (!Object.hasOwn(doc, dk)) doc[dk] = dv;
 
       // want: id -> { value, by }. Agents may describe the same server; every field is kept.
       const want = new Map();
@@ -198,13 +217,13 @@ export function plan(ops, state, { force = false, targets = [], owner = null, ro
           if (!first) { want.set(id, { value, by: [op.target] }); continue; }
           first.by = uniq([...first.by, op.target]);
           if (!isMap || !plain(first.value) || !plain(value)) continue;
-          const differ = Object.keys(value).filter((x) => x in first.value && !same(first.value[x], value[x]));
+          const differ = Object.keys(value).filter((x) => Object.hasOwn(first.value, x) && !same(first.value[x], value[x]));
           if (differ.length) notes.push(`${path.basename(file)}: ${first.by[0]} and ${op.target} spell ${differ.map((x) => `"${x}"`).join(', ')} of "${id}" differently in the same file; ${op.target} may not read it`);
           first.value = { ...value, ...first.value };
         }
       }
 
-      const cur = new Map(isMap ? Object.entries(now || {}) : (now || []).map((v) => [str(v), v]));
+      const cur = new Map(isMap ? Object.entries(now || {}) : numbered(now || []));
       const record = [];
       const named = (id, v) => (isMap ? `${k}.${id}` : `${k}: ${short(v)}`);
       for (const [id, by] of owned) {
@@ -213,7 +232,7 @@ export function plan(ops, state, { force = false, targets = [], owner = null, ro
         if (left.length) record.push([id, left]); // an agent outside this run still needs it
         else { details.push(`- ${named(id, cur.get(id))}`); cur.delete(id); }
       }
-      const fresh = [];
+      const asked = [];
       for (const [id, w] of want) {
         const left = outside(owned.get(id) || []);
         let value = w.value;
@@ -223,12 +242,12 @@ export function plan(ops, state, { force = false, targets = [], owner = null, ro
         }
         // Keep the fields an agent outside this run added to the same entry.
         if (isMap && left.length && plain(value) && plain(cur.get(id))) {
-          value = { ...value, ...Object.fromEntries(Object.entries(cur.get(id)).filter(([x]) => !(x in value) && !CORE.has(x))) };
+          value = { ...value, ...Object.fromEntries(Object.entries(cur.get(id)).filter(([x]) => !Object.hasOwn(value, x) && !CORE.has(x))) };
         }
         if (!cur.has(id)) details.push(`+ ${named(id, value)}`);
         else if (!equalData(cur.get(id), value)) details.push(`~ ${named(id, value)}`);
         if (!(cur.has(id) && equalData(cur.get(id), value))) cur.set(id, value);
-        fresh.push(id);
+        asked.push(id);
         record.push([id, uniq([...w.by, ...left])]);
       }
       let all = [...cur];
@@ -236,7 +255,7 @@ export function plan(ops, state, { force = false, targets = [], owner = null, ro
       if (arrange) {
         const isOurs = new Set(record.map(([id]) => id));
         const before = all.map(([id]) => id);
-        all = arrange(all.filter(([id]) => !isOurs.has(id)), [...fresh, ...record.map(([id]) => id).filter((id) => !fresh.includes(id))].map((id) => [id, cur.get(id)]));
+        all = arrange(all.filter(([id]) => !isOurs.has(id)), [...asked, ...record.map(([id]) => id).filter((id) => !asked.includes(id))].map((id) => [id, cur.get(id)]));
         if (!same(before, all.map(([id]) => id)) && !details.some((d) => d.includes(k))) details.push(`~ ${k}: order`);
         ordered.push(keyPath);
       }
@@ -249,7 +268,7 @@ export function plan(ops, state, { force = false, targets = [], owner = null, ro
     if (current == null && !holds) continue; // nothing to add: don't create an empty file
     const reordered = ordered.some((p) => !same(getIn(original, p), getIn(doc, p)));
     if (!equalData(doc, original) || reordered) {
-      const content = current && current.trim() ? patchJsonc(current, doc, ordered) : json(doc);
+      const content = !fresh && current && current.trim() ? patchJsonc(current, doc, ordered) : json(doc);
       const got = parseJsonc(content);
       if (!equalData(got, doc) || ordered.some((p) => !same(Object.keys(getIn(got, p) || {}), Object.keys(getIn(doc, p) || {})))) throw new Error(`${file}: could not edit it safely, so nothing was written`);
       write(content, details);

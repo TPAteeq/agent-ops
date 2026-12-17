@@ -1,7 +1,7 @@
 {
   "name": "@tpateeq/agent-ops",
   "version": "0.2.1",
-  "description": "One portable profile for your coding-agent setup (rules, skills, MCP servers, hooks, permissions, secrets) that applies to 110 agents, from Claude Code, Cursor, Codex and Copilot to Devin, Gemini and OpenCode.",
+  "description": "One portable profile for your coding-agent setup (rules, skills, MCP servers, hooks, permissions, secrets) that applies to 115 agents, from Claude Code, Cursor, Codex and Copilot to Devin, Gemini and OpenCode.",
   "type": "module",
   "bin": {
     "agentops": "src/cli.js"

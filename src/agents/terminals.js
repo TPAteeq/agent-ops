@@ -3,7 +3,7 @@ import { readText } from '../fsutil.js';
 import { tomlValue } from '../toml.js';
 import { pureRef } from '../secrets.js';
 import { globList, resolvePath } from '../adapters/generic.js';
-import { CLAUDE_EVENTS, CLAUDE_TOOLS, claudeFileRule, claudeRules, events, joinedFileRule } from './shared.js';
+import { CLAUDE_EVENTS, CLAUDE_TOOLS, claudeFileRule, claudeRules, events, hookName, joinedFileRule } from './shared.js';
 
 const tables = (name, list) => list.map((t) => `[[${name}]]\n${Object.entries(t).filter(([, v]) => v !== undefined).map(([k, v]) => `${k} = ${tomlValue(v)}`).join('\n')}`).join('\n\n');
 const toml = (target, path, block, names = []) => [{ kind: 'toml-block', target, path, block, tables: names }];
@@ -146,7 +146,7 @@ const vibe = (dir) => ({
     events: { PreToolUse: 'pre_tool', PostToolUse: 'post_tool', UserPromptSubmit: 'pre_agent', Stop: 'post_agent', SessionStart: 'session_start', SessionEnd: 'session_end', Notification: 'notification' },
     tools: { shell: 'bash|process_start', read: 'read_file', edit: 'edit', write: 'write_file', search: 'grep', web: 'web_search|web_fetch', mcp: 'mcp_.*' },
     // "strict" turns a failing guard into a refusal; without it Vibe only prints a warning.
-    write: (out, { file, target }) => toml(target, file, tables('hooks', Object.entries(out).flatMap(([type, list]) => list.map((h) => ({ type, ...h }))).map(({ type, matcher, command, timeout }, i) => ({ name: `agentops-${i + 1}`, type, match: matcher && `re:${matcher}`, command, timeout, strict: type === 'pre_tool' })))),
+    write: (out, { file, target }) => toml(target, file, tables('hooks', Object.entries(out).flatMap(([type, list]) => list.map((h) => ({ type, ...h }))).map(({ type, matcher, command, timeout }) => ({ name: hookName({ type, matcher, command }), type, match: matcher && `re:${matcher}`, command, timeout, strict: type === 'pre_tool' })))),
   },
   permissionsWhy: REPLACES,
 });

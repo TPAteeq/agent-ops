@@ -140,3 +140,68 @@ test('records from 0.2.0 still clean up', () => {
   assert.deepEqual(s.json('.mcp.json').mcpServers, {});
   assert.deepEqual(s.json('.claude/settings.json').permissions.allow, []);
 });
+
+test('YAML: a byte-order mark is fine, several documents are refused', () => {
+  const r = setYamlBlock('\uFEFFextensions:\n  old: {cmd: old}\n', 'extensions', { db: {} });
+  assert.equal(r.text.match(/extensions:/g).length, 1);
+  assert.ok(r.text.startsWith('\uFEFF'));
+  for (const src of ['mode: auto\n...\n', 'a: 1\n---\nb: 2\n', '---\na: 1\n---\nextensions:\n  x: 1\n']) {
+    const no = setYamlBlock(src, 'extensions', { db: {} });
+    assert.ok(no.clashes.length && no.text === src, src);
+  }
+  assert.deepEqual(setYamlBlock('# c\n---\na: 1\n', 'extensions', { db: {} }).clashes, []);
+});
+
+test('two agents on one YAML file: the rules go when the second lets go', () => {
+  const s = box({ permissions: { allow: ['shell(git:*)'] } });
+  const at = ['--scope', 'user', '--profile', '.agentops'];
+  const file = path.join(s.dir, 'home/.kiro/settings/permissions.yaml');
+  s.apply('kiro,kiro-cli', ...at);
+  s.set({ permissions: {} });
+  s.apply('kiro', ...at);
+  assert.match(fs.readFileSync(file, 'utf8'), /git/);
+  s.apply('kiro-cli', ...at);
+  assert.doesNotMatch(fs.readFileSync(file, 'utf8'), /git/);
+});
+
+test('entries the user repeats stay repeated, and odd names can be removed', () => {
+  const mine = { hooks: [{ type: 'command', command: 'mine.sh' }] };
+  const s = box({ hooks: { PreToolUse: [{ command: 'ours.sh' }] } });
+  s.put('.claude/settings.json', { hooks: { PreToolUse: [mine, mine] } });
+  s.apply('claude-code');
+  assert.deepEqual(s.json('.claude/settings.json').hooks.PreToolUse.map((h) => h.hooks[0].command), ['mine.sh', 'mine.sh', 'ours.sh']);
+  s.set({ hooks: {}, mcp: { servers: { constructor: server('x') } } });
+  s.apply('claude-code,opencode');
+  assert.deepEqual(s.json('.claude/settings.json').hooks.PreToolUse, [mine, mine]);
+  s.set({ mcp: { servers: {} } });
+  s.apply('opencode');
+  assert.deepEqual(s.json('opencode.json').mcp, {});
+});
+
+test('an allow that reaches into a rule the agent cannot hold is left out', () => {
+  const s = box({ mcp: { servers: { db: server('x') } }, permissions: { allow: ['mcp__db__*', 'mcp__db__list', 'shell(ls:*)', 'read(**)', 'read(src/**)'], ask: ['read(.env)'], deny: ['mcp__db__delete*'] } });
+  const o = s.apply('opencode');
+  const p = s.json('opencode.json').permission;
+  assert.ok(!('db_*' in p) && p.db_list === 'allow', 'list is clear of delete*');
+  assert.match(o, /allow rule "mcp__db__\*" skipped; it overlaps/);
+  const k = s.apply('kimchi');
+  assert.match(k, /allow rule "read\(\*\*\)" skipped; it overlaps/);
+  assert.ok(s.json('.kimchi/permissions.json').allow.includes('read(src/**)'));
+  s.set({ permissions: { allow: ['shell(git:*)'], deny: ['shell(git p*sh:*)'] } });
+  for (const a of ['codex', 'devin', 'claude-code']) {
+    const out = s.apply(a);
+    if (a !== 'claude-code') assert.match(out, /allow rule "shell\(git:\*\)" skipped; it overlaps/, a);
+  }
+});
+
+test('hooks keep their own names across scopes, and PowerShell gets its own variable syntax', () => {
+  const s = box({ hooks: { PreToolUse: [{ matcher: 'shell', command: 'user.sh ${secret:TOKEN}' }] } });
+  s.apply('pool', '--scope', 'user', '--profile', '.agentops');
+  s.apply('copilot-cli');
+  const [h] = s.json('.github/hooks/agentops.json').hooks.preToolUse;
+  assert.deepEqual([h.bash, h.powershell], ['user.sh ${TOKEN}', 'user.sh ${env:TOKEN}']);
+  s.set({ hooks: { PreToolUse: [{ matcher: 'shell', command: 'project.sh' }] } });
+  s.apply('pool');
+  const name = (text) => /"name":"([^"]+)"/.exec(text)[1];
+  assert.notEqual(name(s.read('.poolside/settings.yaml')), name(fs.readFileSync(path.join(s.dir, 'home/.config/poolside/settings.yaml'), 'utf8')));
+});
