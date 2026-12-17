@@ -223,8 +223,8 @@ function cmdTargets() {
     ['', 'rules', 'scoped rules', 'skills', 'MCP', 'secret refs', 'hooks', 'permissions'],
     ['claude-code', 'yes', 'yes', 'yes', 'yes', '${VAR}', 'yes', 'yes'],
     ['devin', 'yes', 'yes', 'yes', 'yes', '${env:VAR}', 'yes', 'yes'],
-    ['cursor', 'yes', 'yes (.mdc)', 'yes', 'yes', '${env:VAR}', 'no', 'no'],
-    ['codex', 'yes', 'no', 'yes', 'yes', 'env_vars / bearer_token_env_var', 'no', 'no'],
+    ['cursor', 'yes', 'yes (.mdc)', 'yes', 'yes', '${env:VAR}', 'yes', 'allow only'],
+    ['codex', 'yes', 'no', 'yes', 'yes', 'env_vars / bearer_token_env_var', 'yes', 'shell + MCP'],
   ];
   const w = rows[0].map((_, i) => Math.max(...rows.map((r) => r[i].length)));
   for (const r of rows) console.log('  ' + r.map((x, i) => x.padEnd(w[i])).join('  '));

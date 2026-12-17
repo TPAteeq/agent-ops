@@ -1,7 +1,9 @@
 import path from 'node:path';
-import { readText, walk, frontmatter, withFrontmatter } from '../fsutil.js';
+import { exists, readText, readJson, walk, frontmatter, withFrontmatter } from '../fsutil.js';
 import { mapRefs } from '../secrets.js';
-import { ruleApply, sharedSkillOps, sharedSkillsDir, servers, readSkillsDirs, importServer, readMcpFile } from './common.js';
+import {
+  nestedHooks, flattenHooks, withoutClaudeHooks, shellRule, mcpRule, ruleApply, sharedSkillOps, sharedSkillsDir, servers, readSkillsDirs, importServer, readMcpFile,
+} from './common.js';
 
 export const id = 'cursor';
 export const label = 'Cursor';
@@ -13,7 +15,57 @@ function paths(ctx) {
     rules: path.join(base, 'rules'),
     skills: path.join(base, 'skills'),
     mcp: path.join(base, 'mcp.json'),
+    hooks: path.join(base, 'hooks.json'),
+    permissions: path.join(base, 'permissions.json'),
   };
+}
+
+const EVENTS = {
+  SessionStart: 'sessionStart', SessionEnd: 'sessionEnd', UserPromptSubmit: 'beforeSubmitPrompt',
+  PreToolUse: 'preToolUse', PostToolUse: 'postToolUse', PreCompact: 'preCompact',
+  Stop: 'stop', SubagentStart: 'subagentStart', SubagentStop: 'subagentStop',
+};
+
+function hookOps(profile, ctx, file, warn) {
+  // Cursor translates Claude Code's matchers itself, except one for every MCP tool.
+  const hooks = nestedHooks(withoutClaudeHooks(profile, ctx, id, label, ['mcp']), id, profile.dir, warn);
+  return Object.entries(hooks).flatMap(([event, list]) => {
+    if (!EVENTS[event]) { warn(`${list.length} ${event} hook(s) skipped; Cursor has no such event`); return []; }
+    const items = list.map(({ matcher, hooks: [{ type, ...hook }] }) => ({ ...(type === 'command' ? {} : { type }), ...hook, ...(matcher ? { matcher } : {}) }));
+    return [{ kind: 'json-list', target: id, path: file, keyPath: ['hooks', EVENTS[event]], items, defaults: { version: 1 } }];
+  });
+}
+
+/**
+ * Cursor's desktop agent has allowlists only. A rule is left out when it would also allow
+ * something the profile asks about or denies, because Cursor could not stop that part.
+ */
+function permissionOps(profile, file, warn) {
+  const names = Object.keys(profile.mcp.servers || {});
+  const limits = [...(profile.permissions.ask || []), ...(profile.permissions.deny || [])];
+  // A limit we cannot parse could cover anything, so it counts as a clash.
+  const shellLimits = limits.filter((r) => /^shell\b/.test(r)).map((r) => shellRule(r)?.prefix ?? '');
+  const mcpLimits = limits.map((r) => mcpRule(r, names)).filter(Boolean);
+  const word = (long, short) => !short || long === short || long.startsWith(`${short} `);
+  const glob = (x, y) => x.includes('*') || y.includes('*') || x === y;
+  const terminal = [];
+  const mcp = [];
+  for (const rule of profile.permissions.allow || []) {
+    const sh = shellRule(rule);
+    const tool = mcpRule(rule, names);
+    if (sh && !sh.exact && !sh.prefix.includes(':')) {
+      if (shellLimits.some((l) => word(l, sh.prefix) || word(sh.prefix, l))) warn(`allow rule "${rule}" skipped; it overlaps an ask or deny rule, and Cursor has only an allowlist`);
+      else terminal.push(sh.prefix);
+    } else if (tool) {
+      if (mcpLimits.some((l) => glob(l.server, tool.server) && glob(l.tool, tool.tool))) warn(`allow rule "${rule}" skipped; it overlaps an ask or deny rule, and Cursor has only an allowlist`);
+      else mcp.push(`${tool.server}:${tool.tool}`);
+    } else warn(`allow rule "${rule}" skipped; Cursor has no rule that means exactly the same`);
+  }
+  if (limits.length) warn(`${limits.length} ask/deny rule(s) cannot be enforced; Cursor has only an allowlist. Use a PreToolUse hook to block something there`);
+  const ops = [];
+  if (terminal.length) ops.push({ kind: 'json-list', target: id, path: file, keyPath: ['terminalAllowlist'], items: [...new Set(terminal)] });
+  if (mcp.length) ops.push({ kind: 'json-list', target: id, path: file, keyPath: ['mcpAllowlist'], items: [...new Set(mcp)] });
+  return ops;
 }
 
 export function plan(profile, ctx) {
@@ -44,8 +96,10 @@ export function plan(profile, ctx) {
   }
   ops.push({ kind: 'json-map', target: id, path: p.mcp, keyPath: ['mcpServers'], entries });
 
-  if (Object.keys(profile.hooks).length) warn('hooks are not converted yet (Cursor uses different event names)');
-  if (Object.keys(profile.permissions).length) warn('permissions are not converted yet');
+  ops.push(...hookOps(profile, ctx, p.hooks, warn));
+  const perms = permissionOps(profile, p.permissions, warn);
+  if (perms.length) ctx.notes.push('Cursor: the allowlists in .cursor/permissions.json replace the ones in Cursor Settings while they exist');
+  ops.push(...perms);
   return ops;
 }
 
@@ -59,5 +113,21 @@ export function importFrom(ctx, report) {
     out.scopedRules.push({ name: f.replace(/\.mdc?$/, '').replace(/[\\/]/g, '-'), text: withFrontmatter({ description: data.description, globs: data.globs, apply }, body) });
   }
   for (const [name, s] of Object.entries(readMcpFile(p.mcp))) out.mcp.servers[name] = importServer(name, s, report);
+  const back = Object.fromEntries(Object.entries(EVENTS).map(([k, v]) => [v, k]));
+  const nested = {};
+  for (const [event, list] of Object.entries(readJson(p.hooks, {}).hooks || {})) {
+    if (!list.length) continue;
+    if (!back[event]) { report.notes.push(`${list.length} ${event} hook(s) skipped; only Cursor has that event`); continue; }
+    nested[back[event]] = list.map(({ matcher, ...hook }) => ({ ...(matcher ? { matcher } : {}), hooks: [{ type: 'command', ...hook }] }));
+  }
+  out.hooks = flattenHooks(nested, id);
+  if (exists(p.permissions)) {
+    const c = readJson(p.permissions, {});
+    const allow = [
+      ...(c.terminalAllowlist || []).filter((r) => !/[:*]/.test(r)).map((r) => `shell(${r}:*)`),
+      ...(c.mcpAllowlist || []).filter((r) => r.includes(':')).map((r) => (r === '*:*' ? 'mcp__*' : `mcp__${r.replace(':', '__')}`)),
+    ];
+    if (allow.length) out.permissions.allow = allow;
+  }
   return out;
 }
