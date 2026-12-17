@@ -30,5 +30,13 @@
     "dotfiles"
   ],
   "author": "tpateeq",
-  "license": "MIT"
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/TPAteeq/agent-ops.git"
+  },
+  "homepage": "https://github.com/TPAteeq/agent-ops#readme",
+  "bugs": {
+    "url": "https://github.com/TPAteeq/agent-ops/issues"
+  }
 }
