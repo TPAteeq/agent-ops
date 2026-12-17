@@ -69,9 +69,20 @@ const indentAt = (text, pos) => /^[ \t]*/.exec(text.slice(text.lastIndexOf('\n',
 const unitOf = (text) => /\n([ \t]+)"/.exec(text)?.[1] || '  ';
 const print = (v, indent, unit) => JSON.stringify(v, null, unit).replace(/\n/g, `\n${indent}`);
 
+/** Names for list items. A repeated item gets a number, so each copy keeps its own place. */
+function itemIds(list) {
+  const seen = new Map();
+  return list.map((v) => {
+    const id = JSON.stringify(v);
+    const n = seen.get(id) || 0;
+    seen.set(id, n + 1);
+    return n ? `${id} #${n}` : id;
+  });
+}
+
 /** Where each child of a container starts and ends, with a name to tell them apart. */
 const spans = (node) => (node.type === 'object' ? node.props.map((p) => ({ id: p.key, start: p.start, end: p.node.end }))
-  : node.items.map((n) => ({ id: JSON.stringify(n.value), start: n.start, end: n.end })));
+  : itemIds(node.value).map((id, i) => ({ id, start: node.items[i].start, end: node.items[i].end })));
 
 /** End of the last thing inside a container, so a comment after the last entry stays with it. */
 function innerEnd(text, node) {
@@ -130,7 +141,7 @@ function removeChild(text, node, kids, k) {
  */
 function reorder(text, node, want) {
   const kids = spans(node);
-  const ids = node.type === 'object' ? Object.keys(want) : want.map((v) => JSON.stringify(v));
+  const ids = node.type === 'object' ? Object.keys(want) : itemIds(want);
   if (same(kids.map((x) => x.id), ids)) return text;
   let from = node.start + 1;
   for (const kid of kids) {
@@ -188,16 +199,13 @@ function patchData(text, after) {
       }
       if (node.type === 'array' && Array.isArray(want)) {
         // One item at a time, so the comments on the others stay.
-        const ids = node.value.map((v) => JSON.stringify(v));
-        const goal = want.map((v) => JSON.stringify(v));
-        if (goal.length > ids.length && ids.every((id, n) => id === goal[n])) return insert(t, node, spans(node), (ind, unit) => print(want[ids.length], ind, unit));
-        if (new Set(ids).size === ids.length && new Set(goal).size === goal.length) {
-          const gone = ids.findIndex((id) => !goal.includes(id));
-          if (gone >= 0 && ids.some((id) => goal.includes(id))) return removeChild(t, node, spans(node), gone);
-          const add = goal.findIndex((id) => !ids.includes(id));
-          if (gone < 0 && add >= 0) return insert(t, node, spans(node), (ind, unit) => print(want[add], ind, unit));
-          if (gone < 0) { const moved = reordered(t, node, want); if (moved != null) return moved; }
-        }
+        const ids = itemIds(node.value);
+        const goal = itemIds(want);
+        const gone = ids.findIndex((id) => !goal.includes(id));
+        if (gone >= 0 && ids.some((id) => goal.includes(id))) return removeChild(t, node, spans(node), gone);
+        const add = goal.findIndex((id) => !ids.includes(id));
+        if (gone < 0 && add >= 0) return insert(t, node, spans(node), (ind, unit) => print(want[add], ind, unit));
+        if (gone < 0) { const moved = reordered(t, node, want); if (moved != null) return moved; }
       }
       return splice(t, node.start, node.end, print(want, indentAt(t, node.start), unitOf(t)));
     };
