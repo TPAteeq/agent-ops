@@ -31,6 +31,17 @@ function setIn(obj, keyPath, value) {
   o[keyPath.at(-1)] = value;
 }
 
+/** Empty versions of what a record says we wrote, leaving out the keys in `ops`. */
+function emptied(rec, file, ops) {
+  const asked = (kind, k) => ops.some((o) => o.kind === kind && (o.key ?? keyOf(o.keyPath)) === k);
+  return [
+    ...Object.keys(rec.maps || {}).filter((k) => !asked('json-map', k)).map((k) => ({ kind: 'json-map', path: file, keyPath: pathOf(k), entries: {} })),
+    ...Object.keys(rec.lists || {}).filter((k) => !asked('json-list', k)).map((k) => ({ kind: 'json-list', path: file, keyPath: pathOf(k), items: [] })),
+    ...[].concat(rec.yaml || []).filter((k) => !asked('yaml-map', k)).map((key) => ({ kind: 'yaml-map', path: file, key, entries: {} })),
+    ...(rec.toml && !ops.length ? [{ kind: 'toml-block', path: file, block: '' }] : []),
+  ];
+}
+
 /**
  * ops: [{ kind, path, target, ... }] from every adapter.
  * Returns { changes: [{ path, action, detail, content|null }], conflicts, newState }.
@@ -42,6 +53,7 @@ export function plan(ops, state, { force = false, targets = [], owner = null, ro
   const agentsOf = (rec) => rec?.targets || (rec?.target ? [rec.target] : []);
   const changes = [];
   const conflicts = [];
+  const notes = [];
   const newState = structuredClone(state);
   const byPath = new Map();
   for (const op of ops) {
@@ -55,6 +67,9 @@ export function plan(ops, state, { force = false, targets = [], owner = null, ro
     // Several agents can share a file. Agents outside this run keep their claim on it.
     const tag = { owner, targets: [...new Set([...fileOps.map((o) => o.target), ...agentsOf(prev).filter((t) => !targets.includes(t))])] };
     const whole = fileOps.find((o) => o.kind === 'file');
+    // Parts written earlier that nothing asks for now (all hooks removed, say) must go too.
+    // With agents outside this run in the file, we cannot tell whose part it is, so it stays.
+    const gone = mine(file, prev) && agentsOf(prev).every((t) => targets.includes(t)) ? emptied(prev, file, fileOps) : [];
 
     if (whole) {
       const content = whole.content;
@@ -92,7 +107,7 @@ export function plan(ops, state, { force = false, targets = [], owner = null, ro
     if (fileOps[0].kind === 'yaml-map') {
       let next = current || '';
       const clashes = [];
-      for (const op of fileOps) {
+      for (const op of [...fileOps, ...gone]) {
         const r = setYamlBlock(next, op.key, op.entries);
         next = r.text;
         clashes.push(...r.clashes);
@@ -100,7 +115,7 @@ export function plan(ops, state, { force = false, targets = [], owner = null, ro
       for (const reason of clashes) conflicts.push({ path: file, reason });
       if (clashes.length) continue;
       if (next !== (current || '')) changes.push({ path: file, action: current == null ? 'create' : 'update', content: next });
-      if (current != null || next) newState.files[file] = { ...tag, yaml: true };
+      if (current != null || next) newState.files[file] = { ...tag, yaml: fileOps.map((o) => o.key) };
       continue;
     }
 
@@ -119,12 +134,15 @@ export function plan(ops, state, { force = false, targets = [], owner = null, ro
 
     // Agents that share a file (.mcp.json) each describe the same server; keep every field.
     const maps = new Map();
-    for (const op of fileOps.filter((o) => o.kind === 'json-map')) {
+    for (const op of [...fileOps, ...gone].filter((o) => o.kind === 'json-map')) {
       const had = maps.get(keyOf(op.keyPath));
       if (!had) { maps.set(keyOf(op.keyPath), { ...op, entries: { ...op.entries } }); continue; }
       for (const [name, v] of Object.entries(op.entries)) {
         const plain = (x) => x && typeof x === 'object' && !Array.isArray(x);
-        had.entries[name] = plain(had.entries[name]) && plain(v) ? { ...v, ...had.entries[name] } : had.entries[name] ?? v;
+        const first = had.entries[name];
+        const differ = plain(first) && plain(v) ? Object.keys(v).filter((x) => x in first && !same(first[x], v[x])) : [];
+        if (differ.length) notes.push(`${path.basename(file)}: ${had.target} and ${op.target} spell ${differ.map((x) => `"${x}"`).join(', ')} of "${name}" differently in the same file; ${op.target} may not read it`);
+        had.entries[name] = plain(first) && plain(v) ? { ...v, ...first } : first ?? v;
       }
       had.defaults = { ...op.defaults, ...had.defaults };
     }
@@ -156,7 +174,7 @@ export function plan(ops, state, { force = false, targets = [], owner = null, ro
       managed.maps[k] = nowOwned;
     }
 
-    for (const op of fileOps.filter((o) => o.kind === 'json-list')) {
+    for (const op of [...fileOps, ...gone].filter((o) => o.kind === 'json-list')) {
       // Keys the file format needs next to the list, such as Cursor's "version": 1.
       for (const [k, v] of Object.entries(op.defaults || {})) if (!(k in doc)) doc[k] = v;
       const k = keyOf(op.keyPath);
@@ -196,18 +214,15 @@ export function plan(ops, state, { force = false, targets = [], owner = null, ro
     if (rec.whole) {
       if (exists(file) && sha(fs.readFileSync(file)) === rec.hash) changes.push({ path: file, action: 'delete' });
       delete newState.files[file];
-    } else if (rec.maps || rec.lists) {
+    } else {
       // Every managed entry dropped: re-run as an empty merge so they are removed.
-      const empty = [
-        ...Object.keys(rec.maps || {}).map((k) => ({ kind: 'json-map', path: file, keyPath: pathOf(k), entries: {} })),
-        ...Object.keys(rec.lists || {}).map((k) => ({ kind: 'json-list', path: file, keyPath: pathOf(k), items: [] })),
-      ];
+      const empty = exists(file) ? emptied(rec, file, []) : [];
       const sub = plan(empty, { files: { [file]: rec } }, { force });
       changes.push(...sub.changes);
       delete newState.files[file];
     }
   }
-  return { changes, conflicts, newState };
+  return { changes, conflicts, newState, notes };
 }
 
 const short = (x) => (typeof x === 'string' ? x : JSON.stringify(x)).slice(0, 80);

@@ -61,7 +61,7 @@ test('YAML block: add, update, remove, and leave the rest alone', () => {
   const src = 'GOOSE_MODE: auto\nextensions:\n    mine:\n        type: stdio # note\nother: 1\n';
   const a = setYamlBlock(src, 'extensions', { gh: { cmd: 'npx' } });
   assert.deepEqual(a.clashes, []);
-  assert.match(a.text, /extensions:\n {4}# >>> agentops[^\n]*\n {4}gh: \{"cmd":"npx"\}\n {4}# <<< agentops managed <<<\n {4}mine:/);
+  assert.match(a.text, /extensions:\n {4}# >>> agentops[^\n]*\n {4}gh: \{"cmd":"npx"\}\n {4}# <<< agentops extensions <<<\n {4}mine:/);
   assert.equal(setYamlBlock(a.text, 'extensions', { gh: { cmd: 'npx' } }).text, a.text, 'stable');
   assert.equal(setYamlBlock(a.text, 'extensions', {}).text, src, 'removal restores the file');
   assert.match(setYamlBlock(src, 'extensions', { mine: {} }).clashes[0], /already exists/);
@@ -69,5 +69,8 @@ test('YAML block: add, update, remove, and leave the rest alone', () => {
   assert.match(fresh.text, /^extensions:\n  # >>>/);
   assert.equal(setYamlBlock(fresh.text, 'extensions', {}).text, '');
   assert.match(setYamlBlock('extensions: {}\nb: 1\n', 'extensions', { gh: {} }).text, /^extensions:\n  # >>>[\s\S]*<<<\nb: 1\n$/);
+  const two = setYamlBlock(a.text, 'hooks', { pre: [{ c: 1 }] }).text;
+  assert.ok(two.includes('gh: {"cmd":"npx"}') && two.includes('pre: [{"c":1}]'), 'a second key gets its own block');
+  assert.equal(setYamlBlock(two, 'hooks', {}).text, a.text);
   assert.match(setYamlBlock('extensions: {a: 1}\n', 'extensions', { gh: {} }).clashes[0], /one line/);
 });

@@ -365,3 +365,16 @@ test('Cursor hooks and allowlists import back', () => {
   assert.equal(JSON.parse(s.read('.agentops/hooks.json')).PreToolUse[0].matcher, 'shell|edit');
   assert.deepEqual(JSON.parse(s.read('.agentops/permissions.json')).allow, ['shell(git status:*)', 'mcp__gh__*']);
 });
+
+test('removing every hook removes them, even when the file still holds something else', () => {
+  const s = sandbox();
+  s.run(['init']);
+  s.put('.agentops/permissions.json', JSON.stringify({ allow: ['shell(ls:*)'] }));
+  s.put('.agentops/hooks.json', JSON.stringify({ Stop: [{ command: 'old-hook' }] }));
+  s.run(['apply', '--to', 'claude-code']);
+  assert.match(s.read('.claude/settings.json'), /old-hook/);
+  fs.rmSync(path.join(s.proj, '.agentops/hooks.json'));
+  s.run(['apply', '--to', 'claude-code']);
+  assert.doesNotMatch(s.read('.claude/settings.json'), /old-hook/);
+  assert.match(s.read('.claude/settings.json'), /Bash\(ls:\*\)/);
+});

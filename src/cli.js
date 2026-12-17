@@ -137,6 +137,7 @@ function buildPlan(opts) {
   const result = makePlan(ops, state, {
     force: !!opts.force, targets, owner: ctx.scope === 'user' ? 'user' : ctx.root, root: ctx.scope === 'user' ? null : ctx.root,
   });
+  runCtx.warnings.push(...result.notes);
   return { ctx, runCtx, targets, ...result };
 }
 

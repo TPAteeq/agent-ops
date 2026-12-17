@@ -12,8 +12,11 @@ import {
 // How each agent writes a reference to an environment variable.
 const REF = {
   '${VAR}': (n) => `\${${n}}`, '${env:VAR}': (n) => `\${env:${n}}`, '{env:VAR}': (n) => `{env:${n}}`,
-  '$VAR': (n) => `$${n}`, '{{VAR}}': (n) => `{{${n}}}`, '${{VAR}}': (n) => `\${{${n}}}`, '$env:VAR': (n) => `$env:${n}`, '${exec:printenv VAR}': (n) => `\${exec:printenv ${n}}`,
+  '$VAR': (n) => `$${n}`, '{{VAR}}': (n) => `{{${n}}}`, '${{VAR}}': (n) => `\${{${n}}}`, '$env:VAR': (n) => `$env:${n}`, '{{env.VAR}}': (n) => `{{env.${n}}}`, '${exec:printenv VAR}': (n) => `\${exec:printenv ${n}}`,
 };
+
+/** "a/**, b/*.{ts,tsx}" -> ["a/**", "b/*.{ts,tsx}"] */
+export const globList = (globs) => globs.split(/,(?![^{]*\})/).map((g) => g.trim()).filter(Boolean);
 
 // Frontmatter for a rule file, per style. null = the agent cannot express that kind of rule.
 const FRONT = {
@@ -21,7 +24,8 @@ const FRONT = {
   applyTo: ({ apply, globs, description }) => (apply === 'always' ? { description, applyTo: '**' } : apply === 'glob' ? { description, applyTo: globs.replace(/,\s+/g, ',') } : null),
   cursor: ({ apply, globs, description }) => ({ description, globs, alwaysApply: apply === 'always' }),
   paths: ({ apply, globs, description }) => (apply === 'always' ? { description } : apply === 'glob' ? { description, paths: globs } : null),
-  inclusion: ({ apply, globs, description }) => (apply === 'agent' ? { inclusion: 'auto', description } : { inclusion: { always: 'always', glob: 'fileMatch', manual: 'manual' }[apply], fileMatchPattern: apply === 'glob' ? globs : undefined }),
+  pathList: ({ apply, globs, description }) => (apply === 'always' ? { description } : apply === 'glob' ? { description, paths: globList(globs) } : null),
+  inclusion: ({ apply, globs, description, name }) => (apply === 'agent' ? { inclusion: 'auto', name, description } : { inclusion: { always: 'always', glob: 'fileMatch', manual: 'manual' }[apply], fileMatchPattern: apply === 'glob' ? globs : undefined }),
 };
 
 /** "~/x", { darwin, linux, win32 } or a function of ctx -> absolute path, or null. */
@@ -41,12 +45,13 @@ function pickFile(files, ctx, create) {
   return all.find(exists) || (create ? resolvePath(create, ctx) : all[0]) || null;
 }
 
+const safeJson = (f) => { try { return readJson(f, {}); } catch { return {}; } };
 const at = (obj, keys) => keys.reduce((o, k) => (o && typeof o === 'object' ? o[k] : undefined), obj);
 
 // ---- MCP ----
 
 /** Builds one server entry in the agent's spelling. Returns { entry } or { skip: reason }. */
-function buildEntry(s, m) {
+function buildEntry(s, m, name) {
   const kind = transportOf(s); // stdio | http | sse
   const url = typeof m.url === 'object' ? m.url[kind] : m.url || 'url';
   if (kind === 'stdio' && m.stdio === false) return { skip: 'it takes remote servers only' };
@@ -66,7 +71,7 @@ function buildEntry(s, m) {
     if (s.headers && Object.keys(s.headers).length) e[m.headers || 'headers'] = s.headers;
   }
   if (s.disabled) e[m.off[0]] = m.off[1];
-  return { entry: { ...(m.finish ? m.finish(e) : e), ...(m.extra || {}) } };
+  return { entry: { ...(m.finish ? m.finish(e, name) : e), ...(m.extra || {}) } };
 }
 
 function mcpOps(profile, ctx, spec, where, warn) {
@@ -75,11 +80,12 @@ function mcpOps(profile, ctx, spec, where, warn) {
   if (!file) { warn(`no MCP config file found${m.missing ? `; ${m.missing}` : ''}`); return []; }
   const ref = REF[m.ref ?? spec.ref];
   const refIn = m.refIn ?? spec.refIn ?? ['env', 'headers', 'url', 'args'];
-  const fields = { [m.env || 'env']: 'env', [m.headers || 'headers']: 'headers', args: 'args', [m.commandArray ? 'command' : '\0']: 'args' };
+  const fields = { [m.env || 'env']: 'env', [m.headers || 'headers']: 'headers', args: 'args', command: m.commandArray ? 'args' : 'command' };
+  const keyPath = typeof m.key === 'function' ? m.key(file, safeJson(file)) : m.key;
   const entries = {};
   let secretsWritten = false;
   for (const [name, s] of servers(profile, spec.id)) {
-    const { entry, skip } = buildEntry(s, m);
+    const { entry, skip } = buildEntry(s, m, name);
     if (!entry) { if (skip) warn(`server "${name}" skipped; ${skip}`); continue; }
     const stuck = new Set();
     for (const [k, v] of Object.entries(entry)) {
@@ -101,20 +107,23 @@ function mcpOps(profile, ctx, spec, where, warn) {
     warn(`--materialize writes secret values into ${file}; keep that file out of git`);
   }
   if (m.format === 'yaml') {
-    return [{ kind: 'yaml-map', target: spec.id, path: file, key: m.key[0], entries: m.list ? Object.entries(entries).map(([name, e]) => ({ name, ...e })) : entries }];
+    return [{ kind: 'yaml-map', target: spec.id, path: file, key: keyPath[0], entries: m.list ? Object.entries(entries).map(([name, e]) => ({ name, ...e })) : entries }];
   }
   if (m.format === 'toml') {
     const tables = [];
     const blocks = Object.entries(entries).map(([name, e]) => {
-      const table = `${m.key.map(tomlKey).join('.')}${m.list ? '' : `.${tomlKey(name)}`}`;
+      const table = `${keyPath.map(tomlKey).join('.')}${m.list ? '' : `.${tomlKey(name)}`}`;
       if (!m.list) tables.push(table);
       const lines = Object.entries(m.list ? { name, ...e } : e).map(([k, v]) => `${tomlKey(k)} = ${tomlValue(v)}`);
       return `${m.list ? `[[${table}]]` : `[${table}]`}\n${lines.join('\n')}`;
     });
     return [{ kind: 'toml-block', target: spec.id, path: file, block: blocks.join('\n\n'), tables }];
   }
-  return [{ kind: 'json-map', target: spec.id, path: file, keyPath: m.key, entries, defaults: m.defaults }];
+  if (m.list) return [{ kind: 'json-list', target: spec.id, path: file, keyPath, items: Object.entries(entries).map(([name, e]) => ({ name, ...e })), defaults: m.defaults }];
+  return [{ kind: 'json-map', target: spec.id, path: file, keyPath, entries, defaults: m.defaults }];
 }
+
+const entriesOf = (v) => (Array.isArray(v) ? v.filter((x) => x?.name).map(({ name, ...e }) => [name, e]) : Object.entries(v || {}));
 
 /** The reverse of buildEntry, for import. */
 function readEntry(raw, m) {
@@ -149,7 +158,7 @@ function canonicalRefs(v, style) {
 
 function hookOps(profile, ctx, spec, where, warn) {
   const h = where.hooks;
-  const file = pickFile(h.file, ctx);
+  const file = pickFile(h.file, ctx, h.create);
   const source = spec.readsClaudeHooks ? withoutClaudeHooks(profile, ctx, spec.id, spec.label, ['shell', 'read', 'edit', 'write', 'search', 'web', 'mcp']) : profile.hooks;
   const nested = nestedHooks(source, spec.id, profile.dir, warn, { names: h.tools, anchor: h.anchor !== false });
   const out = {};
@@ -160,7 +169,7 @@ function hookOps(profile, ctx, spec, where, warn) {
       warn(`${list.length} PreToolUse hook(s) skipped; ${spec.label} ignores the exit code that blocks a call, so a guard would let everything through`);
       continue;
     }
-    const items = [];
+    let items = [];
     for (const { matcher, hooks: [hook] } of list) {
       if (hook.type !== 'command') { warn(`1 ${event} hook skipped; ${spec.label} runs command hooks only`); continue; }
       const { type, timeout, ...rest } = hook;
@@ -169,11 +178,13 @@ function hookOps(profile, ctx, spec, where, warn) {
       if (h.style === 'flat' || (h.style === 'mixed' && !toolEvent)) items.push({ ...(matcher ? { matcher } : {}), ...one });
       else items.push({ ...(matcher ? { matcher } : h.matcherAlways ? { matcher: h.matcherAlways } : {}), hooks: [one] });
     }
+    if (h.map) items = items.map(h.map);
     if (items.length) (out[name] ||= []).push(...items);
   }
   if (!Object.keys(out).length) return [];
+  if (h.write) return h.write(out, { file, target: spec.id });
   if (h.wholeFile) return [{ kind: 'file', target: spec.id, path: file, content: JSON.stringify(h.wholeFile(out), null, 2) + '\n' }];
-  return Object.entries(out).map(([name, items]) => ({ kind: 'json-list', target: spec.id, path: file, keyPath: [...h.key, name], items, defaults: h.defaults }));
+  return Object.entries(out).map(([name, items]) => ({ kind: 'json-list', target: spec.id, path: file, keyPath: [...(typeof h.key === 'function' ? h.key(file) : h.key), name], items, defaults: h.defaults }));
 }
 
 // ---- permissions ----
@@ -201,11 +212,11 @@ function permissionItems(profile, spec, q, warn) {
       const clash = kind === 'allow' && (sh ? shellLimits.some((l) => word(l, sh.prefix) || word(sh.prefix, l)) : tool && mcpLimits.some((l) => glob(l.server, tool.server) && glob(l.tool, tool.tool)));
       if (clash) { warn(`allow rule "${rule}" skipped; it overlaps an ask or deny rule that ${spec.label} cannot hold`); continue; }
       let native = null;
-      if (sh && q.shell) native = sh.exact ? (q.shellExact ? q.shellExact(sh.prefix) : kind === 'allow' ? null : q.shell(sh.prefix)) : q.shell(sh.prefix);
+      if (sh && q.shell) native = sh.exact ? (q.shellExact ? q.shellExact(sh.prefix, kind) : kind === 'allow' ? null : q.shell(sh.prefix, kind)) : q.shell(sh.prefix, kind);
       else if (tool && q.mcp && tool.server !== '*' && (tool.tool === '*' || !tool.tool.includes('*'))) native = tool.tool === '*' ? q.mcpServer?.(tool.server) : q.mcp(tool.server, tool.tool);
-      else if (file && q.file && !file[2].startsWith('/')) native = q.file(file[1], file[2].replace(/^\.\//, ''));
+      else if (file && q.fileRule && !file[2].startsWith('/')) native = q.fileRule(file[1], file[2].replace(/^\.\//, ''));
       if (native == null) warn(`${kind} rule "${rule}" skipped; ${spec.label} has no rule that means exactly the same`);
-      else out[kind].push(native);
+      else out[kind].push(...[].concat(native));
     }
   }
   if (lost.length) warn(`${lost.length} ask/deny rule(s) cannot be enforced; ${spec.label} has no list for them`);
@@ -242,7 +253,9 @@ export function makeAdapter(spec) {
       else if (where.rulesImport) { file('AGENTS.md', profile.rules); file(where.rules, where.rulesImport); }
       else file(where.rules, where.rulesFront ? withFrontmatter(where.rulesFront, profile.rules) : profile.rules);
     }
-    if (profile.scopedRules.length) {
+    const viaOther = ctx.scope === 'project' && (spec.readsRulesOf || []).find((t) => ctx.targets.includes(t));
+    if (profile.scopedRules.length && viaOther) ctx.notes.push(`${label}: ${profile.scopedRules.length} scoped rule(s) already readable from the ${viaOther} files; no second copy`);
+    else if (profile.scopedRules.length) {
       const d = where.ruleDir;
       if (!d) warn(`${profile.scopedRules.length} scoped rule(s) skipped; it has no rules folder`);
       else for (const r of profile.scopedRules) {
@@ -260,6 +273,7 @@ export function makeAdapter(spec) {
         else file(`${d.dir}/${r.name}${d.ext || '.md'}`, withFrontmatter(data, r.body));
       }
     }
+    if (where.more) ops.push(...where.more({ profile, ctx, target: id, resolve: (p) => resolvePath(p, ctx) }));
     if (profile.skills.length) {
       if (where.skills?.length) ops.push(...skillOpsFor(profile, ctx, spec));
       else warn(`${profile.skills.length} skill(s) not written; it documents no skills folder`);
@@ -300,15 +314,15 @@ export function makeAdapter(spec) {
       const file = pickFile(m.file, ctx, m.create);
       if (file && exists(file)) {
         if (m.format === 'yaml' || m.format === 'toml') report.notes.push(`${label}: MCP servers in ${path.basename(file)} were not imported; reading ${m.format.toUpperCase()} is not supported yet`);
-        else for (const [name, raw] of Object.entries(at(readJson(file, {}), m.key) || {})) {
+        else for (const [name, raw] of entriesOf(at(readJson(file, {}), typeof m.key === 'function' ? m.key(file, safeJson(file)) : m.key))) {
           if (raw && typeof raw === 'object') out.mcp.servers[name] = importServer(name, canonicalRefs(readEntry(raw, m), m.ref ?? spec.ref), report);
         }
       }
     }
     const h = where.hooks;
-    if (h && !h.wholeFile && h.style !== 'flat' && h.style !== 'mixed') {
+    if (h && !h.wholeFile && !h.write && h.style !== 'flat' && h.style !== 'mixed' && !h.map) {
       const file = pickFile(h.file, ctx);
-      const found = at(readJson(file, {}), h.key) || {};
+      const found = at(readJson(file, {}), typeof h.key === 'function' ? h.key(file) : h.key) || {};
       const back = Object.fromEntries(Object.entries(h.events).map(([k, v]) => [v, k]));
       const nested = {};
       for (const [event, list] of Object.entries(found)) {
@@ -326,7 +340,8 @@ export function makeAdapter(spec) {
 
 /** Any agent's rule frontmatter -> description, globs, apply. */
 function readFront(d) {
-  const globs = d.globs || d.paths || d.applyTo || d.fileMatchPattern;
+  let globs = d.globs || d.glob || d.paths || d.applyTo || d.fileMatchPattern;
+  if (/^\[.*\]$/.test(globs || '')) globs = globs.slice(1, -1).split(/,(?![^{]*\})/).map((g) => g.trim().replace(/^["']|["']$/g, '')).join(', ');
   const how = d.trigger || d.inclusion || d.type;
   const apply = globs && globs !== '**' ? 'glob'
     : /^(manual)$/.test(how) ? 'manual'
