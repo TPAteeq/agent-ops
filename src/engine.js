@@ -247,15 +247,16 @@ export function plan(ops, state, { force = false, targets = [], owner = null, ro
         if (!cur.has(id)) details.push(`+ ${named(id, value)}`);
         else if (!equalData(cur.get(id), value)) details.push(`~ ${named(id, value)}`);
         if (!(cur.has(id) && equalData(cur.get(id), value))) cur.set(id, value);
+        const copies = isMap ? [] : [...cur.keys()].filter((x) => x.startsWith(`${id} #`));
+        asked.push(id, ...copies); // every copy takes the place its rule needs
         // The user has this same item more than once; all of those are theirs, so claim none.
-        if (!isMap && !owned.has(id) && cur.has(`${id} #1`)) continue;
-        asked.push(id);
+        if (copies.length && !owned.has(id)) continue;
         record.push([id, uniq([...w.by, ...left])]);
       }
       let all = [...cur];
       const arrange = asks.find((o) => o.arrange)?.arrange;
       if (arrange) {
-        const isOurs = new Set(record.map(([id]) => id));
+        const isOurs = new Set([...asked, ...record.map(([id]) => id)]);
         const before = all.map(([id]) => id);
         all = arrange(all.filter(([id]) => !isOurs.has(id)), [...asked, ...record.map(([id]) => id).filter((id) => !asked.includes(id))].map((id) => [id, cur.get(id)]));
         if (!same(before, all.map(([id]) => id)) && !details.some((d) => d.includes(k))) details.push(`~ ${k}: order`);
