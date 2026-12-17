@@ -29,7 +29,11 @@ function setIn(obj, keyPath, value) {
  * ops: [{ kind, path, target, ... }] from every adapter.
  * Returns { changes: [{ path, action, detail, content|null }], conflicts, newState }.
  */
-export function plan(ops, state, { force = false, targets = [] } = {}) {
+export function plan(ops, state, { force = false, targets = [], owner = null, root = null } = {}) {
+  // State covers the whole machine, so every record says which project (or "user") it
+  // belongs to. 0.1.0 wrote no owner; such a file counts as ours only inside this root.
+  const mine = (file, rec) => (rec.owner ? rec.owner === owner : !!root && file.startsWith(root + path.sep));
+  const agentsOf = (rec) => rec?.targets || (rec?.target ? [rec.target] : []);
   const changes = [];
   const conflicts = [];
   const newState = structuredClone(state);
@@ -42,7 +46,8 @@ export function plan(ops, state, { force = false, targets = [] } = {}) {
   for (const [file, fileOps] of byPath) {
     const current = readText(file);
     const prev = state.files[file] || {};
-    const target = fileOps[0].target;
+    // Several agents can share a file. Agents outside this run keep their claim on it.
+    const tag = { owner, targets: [...new Set([...fileOps.map((o) => o.target), ...agentsOf(prev).filter((t) => !targets.includes(t))])] };
     const whole = fileOps.find((o) => o.kind === 'file');
 
     if (whole) {
@@ -50,7 +55,7 @@ export function plan(ops, state, { force = false, targets = [] } = {}) {
       const desired = Buffer.from(content);
       const currentBytes = current == null ? null : fs.readFileSync(file);
       if (currentBytes && currentBytes.equals(desired)) {
-        newState.files[file] = { target, whole: true, hash: sha(desired) };
+        newState.files[file] = { ...tag, whole: true, hash: sha(desired) };
         continue;
       }
       const ours = prev.whole && currentBytes && prev.hash === sha(currentBytes);
@@ -59,7 +64,7 @@ export function plan(ops, state, { force = false, targets = [] } = {}) {
         continue;
       }
       changes.push({ path: file, action: current == null ? 'create' : 'update', content });
-      newState.files[file] = { target, whole: true, hash: sha(desired) };
+      newState.files[file] = { ...tag, whole: true, hash: sha(desired) };
       continue;
     }
 
@@ -74,7 +79,7 @@ export function plan(ops, state, { force = false, targets = [] } = {}) {
       const wrapped = block.trim() ? `${BEGIN}\n${block.trim()}\n${END}\n` : '';
       const next = re.test(base) ? base.replace(re, wrapped) : (base && wrapped ? `${base.replace(/\n*$/, '\n\n')}${wrapped}` : base + wrapped);
       if (next !== base) changes.push({ path: file, action: current == null ? 'create' : 'update', content: next });
-      newState.files[file] = { target, toml: true };
+      newState.files[file] = { ...tag, toml: true };
       continue;
     }
 
@@ -125,7 +130,7 @@ export function plan(ops, state, { force = false, targets = [] } = {}) {
     }
 
     if (current == null && !details.length) continue; // nothing to add: don't create an empty file
-    newState.files[file] = { target, ...managed };
+    newState.files[file] = { ...tag, ...managed };
     if (JSON.stringify(doc) !== before) {
       changes.push({ path: file, action: current == null ? 'create' : 'update', content: json(doc), detail: details });
     }
@@ -134,15 +139,17 @@ export function plan(ops, state, { force = false, targets = [] } = {}) {
   // Files agentops owned before that no profile item asks for any more: remove them,
   // but only for the targets in this run and only if nobody has edited them.
   for (const [file, rec] of Object.entries(state.files)) {
-    if (byPath.has(file) || !targets.includes(rec.target)) continue;
+    if (byPath.has(file) || !mine(file, rec) || !agentsOf(rec).some((t) => targets.includes(t))) continue;
+    const still = agentsOf(rec).filter((t) => !targets.includes(t));
+    if (still.length) { newState.files[file] = { ...rec, owner, targets: still }; continue; } // another agent still uses it
     if (rec.whole) {
       if (exists(file) && sha(fs.readFileSync(file)) === rec.hash) changes.push({ path: file, action: 'delete' });
       delete newState.files[file];
     } else if (rec.maps || rec.lists) {
       // Every managed entry dropped: re-run as an empty merge so they are removed.
       const empty = [
-        ...Object.keys(rec.maps || {}).map((k) => ({ kind: 'json-map', path: file, target: rec.target, keyPath: k.split('.'), entries: {} })),
-        ...Object.keys(rec.lists || {}).map((k) => ({ kind: 'json-list', path: file, target: rec.target, keyPath: k.split('.'), items: [] })),
+        ...Object.keys(rec.maps || {}).map((k) => ({ kind: 'json-map', path: file, keyPath: k.split('.'), entries: {} })),
+        ...Object.keys(rec.lists || {}).map((k) => ({ kind: 'json-list', path: file, keyPath: k.split('.'), items: [] })),
       ];
       const sub = plan(empty, { files: { [file]: rec } }, { force });
       changes.push(...sub.changes);
