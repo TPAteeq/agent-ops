@@ -37,12 +37,12 @@ export default [
     id: 'costrict-cli', label: 'CoStrict CLI', aliases: ['cs'], docs: 'https://docs.costrict.ai', ref: '{env:VAR}', refIn: ['headers'],
     project: {
       rules: 'AGENTS.md', skills: ['.costrict/skills', '.agents/skills', '.claude/skills'],
-      mcp: { file: ['costrict.jsonc', 'costrict.json'], create: 'costrict.json', ...opencodeMcp },
+      mcp: { file: ['costrict.jsonc', 'costrict.json'], create: 'costrict.json', ...opencodeMcp, sse: false },
       permissionsWhy: 'its docs do not say which rule wins', hooksWhy: 'its hooks are code plugins, not commands',
     },
     user: {
       rules: '~/.config/costrict/AGENTS.md', skills: ['~/.config/costrict/skills', '~/.agents/skills', '~/.claude/skills'],
-      mcp: { file: ['~/.config/costrict/costrict.jsonc', '~/.config/costrict/costrict.json'], create: '~/.config/costrict/costrict.json', ...opencodeMcp },
+      mcp: { file: ['~/.config/costrict/costrict.jsonc', '~/.config/costrict/costrict.json'], create: '~/.config/costrict/costrict.json', ...opencodeMcp, sse: false },
       permissionsWhy: 'its docs do not say which rule wins', hooksWhy: 'its hooks are code plugins, not commands',
     },
   },

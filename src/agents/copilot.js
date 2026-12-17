@@ -52,7 +52,7 @@ export default [
       rules: '~/.config/github-copilot/intellij/global-copilot-instructions.md', skills: ['~/.copilot/skills', '~/.agents/skills'],
       mcp: {
         file: { darwin: '~/.config/github-copilot/intellij/mcp.json', linux: '~/.config/github-copilot/intellij/mcp.json', win32: '%LOCALAPPDATA%\\github-copilot\\intellij\\mcp.json' },
-        key: ['servers'], finish: ({ headers, ...e }) => (headers ? { ...e, requestInit: { headers } } : e),
+        key: ['servers'], sse: false, finish: ({ headers, ...e }) => (headers ? { ...e, requestInit: { headers } } : e),
       },
     },
   },

@@ -249,7 +249,7 @@ export function makeAdapter(spec) {
 
     const file = (p, content) => ops.push({ kind: 'file', target: id, path: resolvePath(p, ctx), content });
     if (profile.rules != null) {
-      if (!where.rules) warn(`rules not written; ${where.rulesWhy || 'it documents no rules file'}`);
+      if (!where.rules) warn(`rules not written; ${where.rulesWhy || 'agent-ops has no rules file for it'}`);
       else if (where.rulesImport) { file('AGENTS.md', profile.rules); file(where.rules, where.rulesImport); }
       else file(where.rules, where.rulesFront ? withFrontmatter(where.rulesFront, profile.rules) : profile.rules);
     }
@@ -257,7 +257,7 @@ export function makeAdapter(spec) {
     if (profile.scopedRules.length && viaOther) ctx.notes.push(`${label}: ${profile.scopedRules.length} scoped rule(s) already readable from the ${viaOther} files; no second copy`);
     else if (profile.scopedRules.length) {
       const d = where.ruleDir;
-      if (!d) warn(`${profile.scopedRules.length} scoped rule(s) skipped; it has no rules folder`);
+      if (!d) warn(`${profile.scopedRules.length} scoped rule(s) skipped; agent-ops knows no rules folder for it`);
       else for (const r of profile.scopedRules) {
         const apply = ruleApply(r.data);
         const { globs, description } = r.data;
@@ -276,17 +276,17 @@ export function makeAdapter(spec) {
     if (where.more) ops.push(...where.more({ profile, ctx, target: id, resolve: (p) => resolvePath(p, ctx) }));
     if (profile.skills.length) {
       if (where.skills?.length) ops.push(...skillOpsFor(profile, ctx, spec));
-      else warn(`${profile.skills.length} skill(s) not written; it documents no skills folder`);
+      else warn(`${profile.skills.length} skill(s) not written; agent-ops knows no skills folder for it`);
     }
     if (where.mcp) ops.push(...mcpOps(profile, ctx, spec, where, warn));
-    else if (servers(profile, id).length) warn(`MCP servers not written; ${where.mcpWhy || `it has no ${ctx.scope === 'user' ? 'home-folder' : 'project'} MCP file`}`);
+    else if (servers(profile, id).length) warn(`MCP servers not written; ${where.mcpWhy || `agent-ops has no ${ctx.scope === 'user' ? 'home-folder' : 'project'} MCP file for it`}`);
     if (Object.keys(profile.hooks).length) {
       if (where.hooks) ops.push(...hookOps(profile, ctx, spec, where, warn));
-      else warn(`hooks not written; ${where.hooksWhy || 'it has no hooks file'}`);
+      else warn(`hooks not written; ${where.hooksWhy || 'agent-ops cannot write them for it'}`);
     }
     if (KINDS.some((k) => profile.permissions[k]?.length)) {
       if (where.permissions) ops.push(...permissionOps(profile, ctx, spec, where, warn));
-      else warn(`permissions not written; ${where.permissionsWhy || 'it documents no permissions file'}`);
+      else warn(`permissions not written; ${where.permissionsWhy || 'agent-ops cannot write them for it'}`);
     }
     return ops;
   }
