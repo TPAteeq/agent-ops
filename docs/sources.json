@@ -1,0 +1,6395 @@
+{
+ "checked": "2026-12-18",
+ "agents": {
+  "gemini-cli": [
+   {
+    "scope": "project",
+    "part": "rules",
+    "path": "GEMINI.md",
+    "source": "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/cli/gemini-md.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".gemini/skills",
+    "source": "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/cli/skills.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".agents/skills",
+    "source": "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/cli/skills.md"
+   },
+   {
+    "scope": "project",
+    "part": "mcp",
+    "path": ".gemini/settings.json",
+    "source": "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/tools/mcp-server.md"
+   },
+   {
+    "scope": "project",
+    "part": "hooks",
+    "path": ".gemini/settings.json",
+    "source": "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/hooks/reference.md"
+   },
+   {
+    "scope": "user",
+    "part": "rules",
+    "path": "~/.gemini/GEMINI.md",
+    "source": "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/cli/gemini-md.md"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.gemini/skills",
+    "source": "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/cli/skills.md"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.agents/skills",
+    "source": "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/cli/skills.md"
+   },
+   {
+    "scope": "user",
+    "part": "mcp",
+    "path": "~/.gemini/settings.json",
+    "source": "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/tools/mcp-server.md"
+   },
+   {
+    "scope": "user",
+    "part": "hooks",
+    "path": "~/.gemini/settings.json",
+    "source": "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/hooks/reference.md"
+   },
+   {
+    "scope": "user",
+    "part": "permissions",
+    "path": "~/.gemini/policies/<any-name>.toml",
+    "source": "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/reference/policy-engine.md"
+   }
+  ],
+  "antigravity": [
+   {
+    "scope": "project",
+    "part": "rules",
+    "path": "AGENTS.md",
+    "source": "https://antigravity.google/docs/rules.md"
+   },
+   {
+    "scope": "project",
+    "part": "file rules",
+    "path": ".agents/rules",
+    "source": "https://antigravity.google/docs/rules.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".agents/skills",
+    "source": "https://antigravity.google/docs/skills.md"
+   },
+   {
+    "scope": "project",
+    "part": "mcp",
+    "path": ".agents/mcp_config.json",
+    "source": "https://antigravity.google/docs/mcp.md"
+   },
+   {
+    "scope": "project",
+    "part": "hooks",
+    "path": ".agents/hooks.json",
+    "source": "https://antigravity.google/docs/hooks.md"
+   },
+   {
+    "scope": "user",
+    "part": "rules",
+    "path": "~/.gemini/AGENTS.md",
+    "source": "https://antigravity.google/docs/rules.md"
+   },
+   {
+    "scope": "user",
+    "part": "file rules",
+    "path": "~/.gemini/config/rules",
+    "source": "https://antigravity.google/docs/rules.md"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.gemini/config/skills",
+    "source": "https://antigravity.google/docs/skills.md"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.agents/skills",
+    "source": "https://antigravity.google/docs/customization-discovery.md"
+   },
+   {
+    "scope": "user",
+    "part": "mcp",
+    "path": "~/.gemini/config/mcp_config.json",
+    "source": "https://antigravity.google/docs/mcp.md"
+   },
+   {
+    "scope": "user",
+    "part": "hooks",
+    "path": "~/.gemini/config/hooks.json",
+    "source": "https://antigravity.google/docs/hooks.md"
+   }
+  ],
+  "antigravity-cli": [
+   {
+    "scope": "project",
+    "part": "rules",
+    "path": "AGENTS.md",
+    "source": "https://antigravity.google/docs/rules.md"
+   },
+   {
+    "scope": "project",
+    "part": "file rules",
+    "path": ".agents/rules",
+    "source": "https://antigravity.google/docs/rules.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".agents/skills",
+    "source": "https://antigravity.google/docs/skills.md"
+   },
+   {
+    "scope": "project",
+    "part": "mcp",
+    "path": ".agents/mcp_config.json",
+    "source": "https://antigravity.google/docs/mcp.md"
+   },
+   {
+    "scope": "project",
+    "part": "hooks",
+    "path": ".agents/hooks.json",
+    "source": "https://antigravity.google/docs/hooks.md"
+   },
+   {
+    "scope": "user",
+    "part": "rules",
+    "path": "~/.gemini/AGENTS.md",
+    "source": "https://antigravity.google/docs/rules.md"
+   },
+   {
+    "scope": "user",
+    "part": "file rules",
+    "path": "~/.gemini/config/rules",
+    "source": "https://antigravity.google/docs/rules.md"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.gemini/config/skills",
+    "source": "https://antigravity.google/docs/skills.md"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.agents/skills",
+    "source": "https://antigravity.google/docs/customization-discovery.md"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.gemini/skills",
+    "source": "https://antigravity.google/docs/customization-discovery.md"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.gemini/antigravity-cli/skills",
+    "source": "https://antigravity.google/docs/customization-discovery.md"
+   },
+   {
+    "scope": "user",
+    "part": "mcp",
+    "path": "~/.gemini/config/mcp_config.json",
+    "source": "https://antigravity.google/docs/mcp.md"
+   },
+   {
+    "scope": "user",
+    "part": "hooks",
+    "path": "~/.gemini/config/hooks.json",
+    "source": "https://antigravity.google/docs/hooks.md"
+   },
+   {
+    "scope": "user",
+    "part": "permissions",
+    "path": "~/.gemini/antigravity-cli/settings.json",
+    "source": "https://antigravity.google/docs/permissions.md"
+   }
+  ],
+  "vscode-copilot": [
+   {
+    "scope": "project",
+    "part": "rules",
+    "path": ".github/copilot-instructions.md",
+    "source": "https://raw.githubusercontent.com/microsoft/vscode-docs/main/docs/agents/reference/custom-instructions-reference.md"
+   },
+   {
+    "scope": "project",
+    "part": "file rules",
+    "path": ".github/instructions",
+    "source": "https://raw.githubusercontent.com/microsoft/vscode-docs/main/docs/agents/reference/custom-instructions-reference.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".github/skills",
+    "source": "https://raw.githubusercontent.com/microsoft/vscode-docs/main/docs/agents/reference/agent-skills-reference.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".agents/skills",
+    "source": "https://raw.githubusercontent.com/microsoft/vscode-docs/main/docs/agents/reference/agent-skills-reference.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".claude/skills",
+    "source": "https://raw.githubusercontent.com/microsoft/vscode-docs/main/docs/agents/reference/agent-skills-reference.md"
+   },
+   {
+    "scope": "project",
+    "part": "mcp",
+    "path": ".mcp.json",
+    "source": "https://raw.githubusercontent.com/microsoft/vscode-docs/main/docs/agents/reference/mcp-configuration.md"
+   },
+   {
+    "scope": "project",
+    "part": "hooks",
+    "path": ".github/hooks/<name>.json",
+    "source": "https://raw.githubusercontent.com/microsoft/vscode-docs/main/docs/agent-customization/hooks.md"
+   },
+   {
+    "scope": "user",
+    "part": "rules",
+    "path": "~/.copilot/copilot-instructions.md",
+    "source": "https://raw.githubusercontent.com/github/docs/main/content/copilot/how-tos/copilot-cli/customize-copilot/add-custom-instructions.md"
+   },
+   {
+    "scope": "user",
+    "part": "file rules",
+    "path": "~/.copilot/instructions",
+    "source": "https://raw.githubusercontent.com/github/docs/main/content/copilot/how-tos/copilot-cli/customize-copilot/add-custom-instructions.md"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.copilot/skills",
+    "source": "https://raw.githubusercontent.com/microsoft/vscode-docs/main/docs/agents/reference/agent-skills-reference.md"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.agents/skills",
+    "source": "https://raw.githubusercontent.com/microsoft/vscode-docs/main/docs/agents/reference/agent-skills-reference.md"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.claude/skills",
+    "source": "https://raw.githubusercontent.com/microsoft/vscode-docs/main/docs/agents/reference/agent-skills-reference.md"
+   },
+   {
+    "scope": "user",
+    "part": "mcp",
+    "path": "~/.copilot/mcp-config.json",
+    "source": "https://raw.githubusercontent.com/microsoft/vscode-docs/main/docs/agents/reference/mcp-configuration.md"
+   },
+   {
+    "scope": "user",
+    "part": "hooks",
+    "path": "~/.copilot/hooks/<name>.json",
+    "source": "https://raw.githubusercontent.com/github/docs/main/content/copilot/reference/hooks-reference.md"
+   },
+   {
+    "scope": "user",
+    "part": "permissions",
+    "path": "~/Library/Application Support/Code/User/settings.json",
+    "source": "https://raw.githubusercontent.com/microsoft/vscode-docs/main/docs/agents/run/approvals.md"
+   }
+  ],
+  "copilot-cli": [
+   {
+    "scope": "project",
+    "part": "rules",
+    "path": ".github/copilot-instructions.md",
+    "source": "https://raw.githubusercontent.com/github/docs/main/content/copilot/how-tos/copilot-cli/customize-copilot/add-custom-instructions.md"
+   },
+   {
+    "scope": "project",
+    "part": "file rules",
+    "path": ".github/instructions",
+    "source": "https://raw.githubusercontent.com/github/docs/main/content/copilot/how-tos/copilot-cli/customize-copilot/add-custom-instructions.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".github/skills",
+    "source": "https://raw.githubusercontent.com/github/docs/main/content/copilot/reference/copilot-cli-reference/cli-command-reference.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".agents/skills",
+    "source": "https://raw.githubusercontent.com/github/docs/main/content/copilot/reference/copilot-cli-reference/cli-command-reference.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".claude/skills",
+    "source": "https://raw.githubusercontent.com/github/docs/main/content/copilot/reference/copilot-cli-reference/cli-command-reference.md"
+   },
+   {
+    "scope": "project",
+    "part": "mcp",
+    "path": ".mcp.json",
+    "source": "https://raw.githubusercontent.com/github/docs/main/content/copilot/how-tos/copilot-cli/customize-copilot/add-mcp-servers.md"
+   },
+   {
+    "scope": "project",
+    "part": "hooks",
+    "path": ".github/hooks/<name>.json",
+    "source": "https://raw.githubusercontent.com/github/docs/main/content/copilot/reference/hooks-reference.md"
+   },
+   {
+    "scope": "user",
+    "part": "rules",
+    "path": "~/.copilot/copilot-instructions.md",
+    "source": "https://raw.githubusercontent.com/github/docs/main/content/copilot/how-tos/copilot-cli/customize-copilot/add-custom-instructions.md"
+   },
+   {
+    "scope": "user",
+    "part": "file rules",
+    "path": "~/.copilot/instructions",
+    "source": "https://raw.githubusercontent.com/github/docs/main/content/copilot/how-tos/copilot-cli/customize-copilot/add-custom-instructions.md"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.copilot/skills",
+    "source": "https://raw.githubusercontent.com/github/docs/main/content/copilot/reference/copilot-cli-reference/cli-command-reference.md"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.agents/skills",
+    "source": "https://raw.githubusercontent.com/github/docs/main/content/copilot/reference/copilot-cli-reference/cli-command-reference.md"
+   },
+   {
+    "scope": "user",
+    "part": "mcp",
+    "path": "~/.copilot/mcp-config.json",
+    "source": "https://raw.githubusercontent.com/github/docs/main/content/copilot/how-tos/copilot-cli/customize-copilot/add-mcp-servers.md"
+   },
+   {
+    "scope": "user",
+    "part": "hooks",
+    "path": "~/.copilot/hooks/<name>.json",
+    "source": "https://raw.githubusercontent.com/github/docs/main/content/copilot/reference/hooks-reference.md"
+   },
+   {
+    "scope": "user",
+    "part": "permissions",
+    "path": "~/.copilot/permissions-config.json",
+    "source": "https://raw.githubusercontent.com/github/docs/main/content/copilot/reference/copilot-cli-reference/cli-config-dir-reference.md"
+   }
+  ],
+  "copilot-cloud": [
+   {
+    "scope": "project",
+    "part": "rules",
+    "path": ".github/copilot-instructions.md",
+    "source": "https://raw.githubusercontent.com/github/docs/main/content/copilot/how-tos/copilot-on-github/customize-copilot/add-custom-instructions/add-repository-instructions.md"
+   },
+   {
+    "scope": "project",
+    "part": "file rules",
+    "path": ".github/instructions",
+    "source": "https://raw.githubusercontent.com/github/docs/main/content/copilot/how-tos/copilot-on-github/customize-copilot/add-custom-instructions/add-repository-instructions.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".github/skills",
+    "source": "https://raw.githubusercontent.com/github/docs/main/content/copilot/concepts/customizations/agent-skills.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".claude/skills",
+    "source": "https://raw.githubusercontent.com/github/docs/main/content/copilot/concepts/customizations/agent-skills.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".agents/skills",
+    "source": "https://raw.githubusercontent.com/github/docs/main/content/copilot/concepts/customizations/agent-skills.md"
+   },
+   {
+    "scope": "project",
+    "part": "hooks",
+    "path": ".github/hooks/<name>.json",
+    "source": "https://raw.githubusercontent.com/github/docs/main/content/copilot/reference/hooks-reference.md"
+   }
+  ],
+  "opencode": [
+   {
+    "scope": "project",
+    "part": "rules",
+    "path": "AGENTS.md",
+    "source": "https://opencode.ai/docs/instructions.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".opencode/skills",
+    "source": "https://opencode.ai/docs/skills.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".claude/skills",
+    "source": "https://opencode.ai/docs/skills.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".agents/skills",
+    "source": "https://opencode.ai/docs/skills.md"
+   },
+   {
+    "scope": "project",
+    "part": "mcp",
+    "path": "opencode.json",
+    "source": "https://opencode.ai/docs/mcp-servers.md"
+   },
+   {
+    "scope": "project",
+    "part": "permissions",
+    "path": "opencode.json",
+    "source": "https://opencode.ai/docs/permissions.md"
+   },
+   {
+    "scope": "user",
+    "part": "rules",
+    "path": "~/.config/opencode/AGENTS.md",
+    "source": "https://opencode.ai/docs/instructions.md"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.config/opencode/skills",
+    "source": "https://opencode.ai/docs/skills.md"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.claude/skills",
+    "source": "https://opencode.ai/docs/skills.md"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.agents/skills",
+    "source": "https://opencode.ai/docs/skills.md"
+   },
+   {
+    "scope": "user",
+    "part": "mcp",
+    "path": "~/.config/opencode/opencode.json",
+    "source": "https://opencode.ai/docs/mcp-servers.md"
+   },
+   {
+    "scope": "user",
+    "part": "permissions",
+    "path": "~/.config/opencode/opencode.json",
+    "source": "https://opencode.ai/docs/permissions.md"
+   }
+  ],
+  "kilo": [
+   {
+    "scope": "project",
+    "part": "rules",
+    "path": "AGENTS.md",
+    "source": "https://raw.githubusercontent.com/Kilo-Org/kilocode/main/packages/kilo-docs/pages/customize/agents-md.md"
+   },
+   {
+    "scope": "project",
+    "part": "file rules",
+    "path": ".kilo/rules",
+    "source": "https://raw.githubusercontent.com/Kilo-Org/kilocode/main/packages/opencode/src/kilocode/rules-migrator.ts"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".kilo/skills",
+    "source": "https://raw.githubusercontent.com/Kilo-Org/kilocode/main/packages/kilo-docs/pages/customize/skills.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".agents/skills",
+    "source": "https://raw.githubusercontent.com/Kilo-Org/kilocode/main/packages/kilo-docs/pages/customize/skills.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".claude/skills",
+    "source": "https://raw.githubusercontent.com/Kilo-Org/kilocode/main/packages/kilo-docs/pages/customize/skills.md"
+   },
+   {
+    "scope": "project",
+    "part": "mcp",
+    "path": ".kilo/kilo.json",
+    "source": "https://raw.githubusercontent.com/Kilo-Org/kilocode/main/packages/kilo-docs/pages/automate/mcp/using-in-cli.md"
+   },
+   {
+    "scope": "project",
+    "part": "permissions",
+    "path": ".kilo/kilo.json",
+    "source": "https://raw.githubusercontent.com/Kilo-Org/kilocode/main/packages/kilo-docs/pages/getting-started/settings/auto-approving-actions.md"
+   },
+   {
+    "scope": "user",
+    "part": "rules",
+    "path": "~/.config/kilo/AGENTS.md",
+    "source": "https://raw.githubusercontent.com/Kilo-Org/kilocode/main/packages/opencode/src/session/instruction.ts"
+   },
+   {
+    "scope": "user",
+    "part": "file rules",
+    "path": "~/.kilo/rules",
+    "source": "https://raw.githubusercontent.com/Kilo-Org/kilocode/main/packages/opencode/src/kilocode/rules-migrator.ts"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.kilo/skills",
+    "source": "https://raw.githubusercontent.com/Kilo-Org/kilocode/main/packages/kilo-docs/pages/customize/skills.md"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.agents/skills",
+    "source": "https://raw.githubusercontent.com/Kilo-Org/kilocode/main/packages/kilo-docs/pages/customize/skills.md"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.claude/skills",
+    "source": "https://raw.githubusercontent.com/Kilo-Org/kilocode/main/packages/kilo-docs/pages/customize/skills.md"
+   },
+   {
+    "scope": "user",
+    "part": "mcp",
+    "path": "~/.config/kilo/kilo.json",
+    "source": "https://raw.githubusercontent.com/Kilo-Org/kilocode/main/packages/kilo-docs/pages/automate/mcp/using-in-cli.md"
+   },
+   {
+    "scope": "user",
+    "part": "permissions",
+    "path": "~/.config/kilo/kilo.json",
+    "source": "https://raw.githubusercontent.com/Kilo-Org/kilocode/main/packages/kilo-docs/pages/getting-started/settings/auto-approving-actions.md"
+   }
+  ],
+  "amp": [
+   {
+    "scope": "project",
+    "part": "rules",
+    "path": "AGENTS.md",
+    "source": "https://ampcode.com/docs/markdown/customize/agents-md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".agents/skills",
+    "source": "https://ampcode.com/docs/markdown/customize/skills"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".claude/skills",
+    "source": "https://ampcode.com/docs/markdown/customize/skills"
+   },
+   {
+    "scope": "project",
+    "part": "mcp",
+    "path": ".amp/settings.json",
+    "source": "https://ampcode.com/docs/markdown/customize/mcp"
+   },
+   {
+    "scope": "user",
+    "part": "rules",
+    "path": "~/.config/amp/AGENTS.md",
+    "source": "https://ampcode.com/docs/markdown/customize/agents-md"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.config/agents/skills",
+    "source": "https://ampcode.com/docs/markdown/customize/skills"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.agents/skills",
+    "source": "https://ampcode.com/docs/markdown/customize/skills"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.config/amp/skills",
+    "source": "https://ampcode.com/docs/markdown/customize/skills"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.claude/skills",
+    "source": "https://ampcode.com/docs/markdown/customize/skills"
+   },
+   {
+    "scope": "user",
+    "part": "mcp",
+    "path": "~/.config/amp/settings.json",
+    "source": "https://ampcode.com/docs/markdown/customize/mcp"
+   }
+  ],
+  "firebase-studio": [
+   {
+    "scope": "project",
+    "part": "rules",
+    "path": ".idx/airules.md",
+    "source": "https://firebase.google.com/docs/studio/set-up-gemini.md.txt"
+   },
+   {
+    "scope": "project",
+    "part": "mcp",
+    "path": ".idx/mcp.json",
+    "source": "https://firebase.google.com/docs/studio/mcp-servers.md.txt"
+   }
+  ],
+  "android-studio": [
+   {
+    "scope": "project",
+    "part": "rules",
+    "path": "AGENTS.md",
+    "source": "https://developer.android.com/studio/gemini/agent-files.md.txt"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".agents/skills",
+    "source": "https://developer.android.com/studio/gemini/skills.md.txt"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".android-studio/skills",
+    "source": "https://developer.android.com/studio/gemini/skills.md.txt"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.agents/skills",
+    "source": "https://developer.android.com/studio/gemini/skills.md.txt"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.android-studio/skills",
+    "source": "https://developer.android.com/studio/gemini/skills.md.txt"
+   },
+   {
+    "scope": "user",
+    "part": "mcp",
+    "path": "~/Library/Application Support/Google/AndroidStudio<VERSION>/mcp.json",
+    "source": "https://developer.android.com/studio/gemini/add-mcp-server.md.txt"
+   }
+  ],
+  "windsurf": [
+   {
+    "scope": "project",
+    "part": "rules",
+    "path": "AGENTS.md",
+    "source": "https://docs.devin.ai/desktop/devin-local/customizations.md"
+   },
+   {
+    "scope": "project",
+    "part": "file rules",
+    "path": ".windsurf/rules",
+    "source": "https://docs.devin.ai/desktop/devin-local/customizations.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".windsurf/skills",
+    "source": "https://docs.devin.ai/desktop/devin-local/customizations.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".agents/skills",
+    "source": "https://docs.devin.ai/desktop/devin-local/customizations.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".devin/skills",
+    "source": "https://docs.devin.ai/cli/extensibility/skills/overview.md"
+   },
+   {
+    "scope": "project",
+    "part": "mcp",
+    "path": ".devin/mcp_config.json",
+    "source": "https://docs.devin.ai/desktop/devin-local/customizations.md"
+   },
+   {
+    "scope": "project",
+    "part": "hooks",
+    "path": ".devin/hooks.v1.json",
+    "source": "https://docs.devin.ai/cli/extensibility/hooks/overview.md"
+   },
+   {
+    "scope": "project",
+    "part": "permissions",
+    "path": ".devin/config.json",
+    "source": "https://docs.devin.ai/cli/reference/permissions.md"
+   },
+   {
+    "scope": "user",
+    "part": "rules",
+    "path": "~/.config/devin/AGENTS.md",
+    "source": "https://docs.devin.ai/cli/extensibility/rules.md"
+   },
+   {
+    "scope": "user",
+    "part": "file rules",
+    "path": "~/.devin/rules",
+    "source": "https://docs.devin.ai/desktop/devin-local/customizations.md"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.codeium/windsurf/skills",
+    "source": "https://docs.devin.ai/cli/reference/configuration/read-config-from.md"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.config/devin/skills",
+    "source": "https://docs.devin.ai/desktop/devin-local/customizations.md"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.agents/skills",
+    "source": "https://docs.devin.ai/desktop/devin-local/customizations.md"
+   },
+   {
+    "scope": "user",
+    "part": "mcp",
+    "path": "~/.config/devin/mcp_config.json",
+    "source": "https://docs.devin.ai/desktop/devin-local/customizations.md"
+   },
+   {
+    "scope": "user",
+    "part": "hooks",
+    "path": "~/.config/devin/config.json",
+    "source": "https://docs.devin.ai/desktop/devin-local/customizations.md"
+   },
+   {
+    "scope": "user",
+    "part": "permissions",
+    "path": "~/.config/devin/config.json",
+    "source": "https://docs.devin.ai/cli/reference/permissions.md"
+   }
+  ],
+  "cline": [
+   {
+    "scope": "project",
+    "part": "rules",
+    "path": "AGENTS.md",
+    "source": "https://docs.cline.bot/getting-started/config.md"
+   },
+   {
+    "scope": "project",
+    "part": "file rules",
+    "path": ".clinerules",
+    "source": "https://docs.cline.bot/customization/cline-rules.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".cline/skills",
+    "source": "https://docs.cline.bot/customization/skills.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".clinerules/skills",
+    "source": "https://docs.cline.bot/customization/skills.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".claude/skills",
+    "source": "https://docs.cline.bot/customization/skills.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".agents/skills",
+    "source": "https://github.com/cline/cline/blob/main/apps/vscode/src/core/storage/skill-directories.ts"
+   },
+   {
+    "scope": "project",
+    "part": "hooks",
+    "path": ".clinerules/hooks/PreToolUse",
+    "source": "https://docs.cline.bot/customization/clineignore.md"
+   },
+   {
+    "scope": "user",
+    "part": "rules",
+    "path": "~/.agents/AGENTS.md",
+    "source": "https://docs.cline.bot/customization/cline-rules.md"
+   },
+   {
+    "scope": "user",
+    "part": "file rules",
+    "path": "~/.cline/rules",
+    "source": "https://docs.cline.bot/customization/cline-rules.md"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.cline/skills",
+    "source": "https://docs.cline.bot/customization/skills.md"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.agents/skills",
+    "source": "https://docs.cline.bot/getting-started/config.md"
+   },
+   {
+    "scope": "user",
+    "part": "mcp",
+    "path": "~/.cline/data/settings/cline_mcp_settings.json",
+    "source": "https://github.com/cline/cline/blob/main/apps/vscode/src/sdk/SdkController.ts"
+   },
+   {
+    "scope": "user",
+    "part": "hooks",
+    "path": "~/Documents/Cline/Hooks/PreToolUse",
+    "source": "https://docs.cline.bot/customization/clineignore.md"
+   }
+  ],
+  "cline-cli": [
+   {
+    "scope": "project",
+    "part": "rules",
+    "path": "AGENTS.md",
+    "source": "https://docs.cline.bot/getting-started/config.md"
+   },
+   {
+    "scope": "project",
+    "part": "file rules",
+    "path": ".cline/rules",
+    "source": "https://docs.cline.bot/customization/cline-rules.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".cline/skills",
+    "source": "https://docs.cline.bot/customization/skills.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".clinerules/skills",
+    "source": "https://docs.cline.bot/customization/skills.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".claude/skills",
+    "source": "https://docs.cline.bot/customization/skills.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".agents/skills",
+    "source": "https://github.com/cline/cline/blob/main/apps/vscode/src/core/storage/skill-directories.ts"
+   },
+   {
+    "scope": "project",
+    "part": "hooks",
+    "path": ".cline/hooks/PreToolUse.sh",
+    "source": "https://docs.cline.bot/customization/clineignore.md"
+   },
+   {
+    "scope": "user",
+    "part": "rules",
+    "path": "~/.agents/AGENTS.md",
+    "source": "https://docs.cline.bot/customization/cline-rules.md"
+   },
+   {
+    "scope": "user",
+    "part": "file rules",
+    "path": "~/.cline/rules",
+    "source": "https://docs.cline.bot/customization/cline-rules.md"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.cline/skills",
+    "source": "https://docs.cline.bot/customization/skills.md"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.agents/skills",
+    "source": "https://docs.cline.bot/getting-started/config.md"
+   },
+   {
+    "scope": "user",
+    "part": "mcp",
+    "path": "~/.cline/data/settings/cline_mcp_settings.json",
+    "source": "https://docs.cline.bot/mcp/mcp-overview.md"
+   },
+   {
+    "scope": "user",
+    "part": "hooks",
+    "path": "~/.cline/hooks/PreToolUse.sh",
+    "source": "https://docs.cline.bot/customization/clineignore.md"
+   }
+  ],
+  "roo": [
+   {
+    "scope": "project",
+    "part": "rules",
+    "path": "AGENTS.md",
+    "source": "https://github.com/RooCodeInc/Roo-Code/blob/main/src/core/prompts/sections/custom-instructions.ts"
+   },
+   {
+    "scope": "project",
+    "part": "file rules",
+    "path": ".roo/rules",
+    "source": "https://github.com/RooCodeInc/Roo-Code/blob/main/src/core/prompts/sections/custom-instructions.ts"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".roo/skills",
+    "source": "https://github.com/RooCodeInc/Roo-Code/blob/main/src/services/skills/SkillsManager.ts"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".agents/skills",
+    "source": "https://github.com/RooCodeInc/Roo-Code/blob/main/src/services/skills/SkillsManager.ts"
+   },
+   {
+    "scope": "project",
+    "part": "mcp",
+    "path": ".roo/mcp.json",
+    "source": "https://roocodeinc.github.io/Roo-Code/features/mcp/using-mcp-in-roo"
+   },
+   {
+    "scope": "user",
+    "part": "file rules",
+    "path": "~/.roo/rules",
+    "source": "https://github.com/RooCodeInc/Roo-Code/blob/main/src/services/roo-config/index.ts"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.roo/skills",
+    "source": "https://github.com/RooCodeInc/Roo-Code/blob/main/src/services/skills/SkillsManager.ts"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.agents/skills",
+    "source": "https://github.com/RooCodeInc/Roo-Code/blob/main/src/services/skills/SkillsManager.ts"
+   },
+   {
+    "scope": "user",
+    "part": "mcp",
+    "path": "~/Library/Application Support/Code/User/globalStorage/rooveterinaryinc.roo-cline/settings/mcp_settings.json",
+    "source": "https://github.com/RooCodeInc/Roo-Code/blob/main/src/utils/storage.ts"
+   },
+   {
+    "scope": "user",
+    "part": "permissions",
+    "path": "~/Library/Application Support/Code/User/settings.json",
+    "source": "https://github.com/RooCodeInc/Roo-Code/blob/main/src/package.json"
+   }
+  ],
+  "zoo": [
+   {
+    "scope": "project",
+    "part": "rules",
+    "path": "AGENTS.md",
+    "source": "https://github.com/Zoo-Code-Org/Zoo-Code/blob/main/src/core/prompts/sections/custom-instructions.ts"
+   },
+   {
+    "scope": "project",
+    "part": "file rules",
+    "path": ".roo/rules",
+    "source": "https://github.com/Zoo-Code-Org/Zoo-Code/blob/main/src/core/prompts/sections/custom-instructions.ts"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".roo/skills",
+    "source": "https://github.com/Zoo-Code-Org/Zoo-Code/blob/main/src/services/skills/SkillsManager.ts"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".agents/skills",
+    "source": "https://github.com/Zoo-Code-Org/Zoo-Code/blob/main/src/services/skills/SkillsManager.ts"
+   },
+   {
+    "scope": "project",
+    "part": "mcp",
+    "path": ".roo/mcp.json",
+    "source": "https://docs.zoocode.dev/features/mcp/using-mcp-in-roo"
+   },
+   {
+    "scope": "project",
+    "part": "permissions",
+    "path": ".vscode/settings.json",
+    "source": "https://github.com/Zoo-Code-Org/Zoo-Code/blob/main/src/package.nls.json"
+   },
+   {
+    "scope": "user",
+    "part": "file rules",
+    "path": "~/.roo/rules",
+    "source": "https://github.com/Zoo-Code-Org/Zoo-Code/blob/main/src/services/roo-config/index.ts"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.roo/skills",
+    "source": "https://github.com/Zoo-Code-Org/Zoo-Code/blob/main/src/services/skills/SkillsManager.ts"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.agents/skills",
+    "source": "https://github.com/Zoo-Code-Org/Zoo-Code/blob/main/src/services/skills/SkillsManager.ts"
+   },
+   {
+    "scope": "user",
+    "part": "mcp",
+    "path": "~/Library/Application Support/Code/User/globalStorage/zoocodeorganization.zoo-code/settings/mcp_settings.json",
+    "source": "https://github.com/Zoo-Code-Org/Zoo-Code/blob/main/src/utils/storage.ts"
+   },
+   {
+    "scope": "user",
+    "part": "permissions",
+    "path": "~/Library/Application Support/Code/User/settings.json",
+    "source": "https://github.com/Zoo-Code-Org/Zoo-Code/blob/main/src/package.json"
+   }
+  ],
+  "continue": [
+   {
+    "scope": "project",
+    "part": "rules",
+    "path": "AGENTS.md",
+    "source": "https://github.com/continuedev/continue/blob/main/core/config/markdown/loadMarkdownRules.ts"
+   },
+   {
+    "scope": "project",
+    "part": "file rules",
+    "path": ".continue/rules",
+    "source": "https://github.com/continuedev/continue/blob/main/docs/customize/deep-dives/rules.mdx"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".continue/skills",
+    "source": "https://github.com/continuedev/continue/blob/main/extensions/cli/src/util/loadMarkdownSkills.ts"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".claude/skills",
+    "source": "https://github.com/continuedev/continue/blob/main/extensions/cli/src/util/loadMarkdownSkills.ts"
+   },
+   {
+    "scope": "project",
+    "part": "mcp",
+    "path": ".continue/mcpServers/mcp.json",
+    "source": "https://github.com/continuedev/continue/blob/main/docs/customize/deep-dives/mcp.mdx"
+   },
+   {
+    "scope": "project",
+    "part": "hooks",
+    "path": ".continue/settings.json",
+    "source": "https://github.com/continuedev/continue/blob/main/extensions/cli/src/hooks/hookConfig.ts"
+   },
+   {
+    "scope": "user",
+    "part": "file rules",
+    "path": "~/.continue/rules",
+    "source": "https://github.com/continuedev/continue/blob/main/core/config/markdown/loadMarkdownRules.ts"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.continue/skills",
+    "source": "https://github.com/continuedev/continue/blob/main/extensions/cli/src/util/loadMarkdownSkills.ts"
+   },
+   {
+    "scope": "user",
+    "part": "mcp",
+    "path": "~/.continue/config.yaml",
+    "source": "https://github.com/continuedev/continue/blob/main/docs/customize/deep-dives/mcp.mdx"
+   },
+   {
+    "scope": "user",
+    "part": "hooks",
+    "path": "~/.continue/settings.json",
+    "source": "https://github.com/continuedev/continue/blob/main/extensions/cli/src/hooks/hookConfig.ts"
+   },
+   {
+    "scope": "user",
+    "part": "permissions",
+    "path": "~/.continue/permissions.yaml",
+    "source": "https://github.com/continuedev/continue/blob/main/docs/cli/tool-permissions.mdx"
+   }
+  ],
+  "kiro": [
+   {
+    "scope": "project",
+    "part": "rules",
+    "path": "AGENTS.md",
+    "source": "https://kiro.dev/docs/steering.md"
+   },
+   {
+    "scope": "project",
+    "part": "file rules",
+    "path": ".kiro/steering",
+    "source": "https://kiro.dev/docs/steering.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".kiro/skills",
+    "source": "https://kiro.dev/docs/skills.md"
+   },
+   {
+    "scope": "project",
+    "part": "mcp",
+    "path": ".kiro/settings/mcp.json",
+    "source": "https://kiro.dev/docs/mcp/configuration.md"
+   },
+   {
+    "scope": "project",
+    "part": "hooks",
+    "path": ".kiro/hooks/<name>.json",
+    "source": "https://kiro.dev/docs/hooks.md"
+   },
+   {
+    "scope": "user",
+    "part": "rules",
+    "path": "~/.kiro/steering/AGENTS.md",
+    "source": "https://kiro.dev/docs/steering.md"
+   },
+   {
+    "scope": "user",
+    "part": "file rules",
+    "path": "~/.kiro/steering",
+    "source": "https://kiro.dev/docs/steering.md"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.kiro/skills",
+    "source": "https://kiro.dev/docs/skills.md"
+   },
+   {
+    "scope": "user",
+    "part": "mcp",
+    "path": "~/.kiro/settings/mcp.json",
+    "source": "https://kiro.dev/docs/mcp/configuration.md"
+   },
+   {
+    "scope": "user",
+    "part": "permissions",
+    "path": "~/.kiro/settings/permissions.yaml",
+    "source": "https://kiro.dev/docs/permissions.md"
+   }
+  ],
+  "kiro-cli": [
+   {
+    "scope": "project",
+    "part": "rules",
+    "path": "AGENTS.md",
+    "source": "https://kiro.dev/docs/steering.md"
+   },
+   {
+    "scope": "project",
+    "part": "file rules",
+    "path": ".kiro/steering",
+    "source": "https://kiro.dev/docs/steering.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".kiro/skills",
+    "source": "https://kiro.dev/docs/skills.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".agents/skills",
+    "source": "https://kiro.dev/docs/skills.md"
+   },
+   {
+    "scope": "project",
+    "part": "mcp",
+    "path": ".kiro/settings/mcp.json",
+    "source": "https://kiro.dev/docs/mcp/configuration.md"
+   },
+   {
+    "scope": "project",
+    "part": "hooks",
+    "path": ".kiro/hooks/<name>.json",
+    "source": "https://kiro.dev/docs/hooks.md"
+   },
+   {
+    "scope": "user",
+    "part": "rules",
+    "path": "~/.kiro/steering/AGENTS.md",
+    "source": "https://kiro.dev/docs/steering.md"
+   },
+   {
+    "scope": "user",
+    "part": "file rules",
+    "path": "~/.kiro/steering",
+    "source": "https://kiro.dev/docs/steering.md"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.kiro/skills",
+    "source": "https://kiro.dev/docs/skills.md"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.agents/skills",
+    "source": "https://kiro.dev/docs/skills.md"
+   },
+   {
+    "scope": "user",
+    "part": "mcp",
+    "path": "~/.kiro/settings/mcp.json",
+    "source": "https://kiro.dev/docs/mcp/configuration.md"
+   },
+   {
+    "scope": "user",
+    "part": "hooks",
+    "path": "~/.kiro/hooks/<name>.json",
+    "source": "https://kiro.dev/docs/hooks.md"
+   },
+   {
+    "scope": "user",
+    "part": "permissions",
+    "path": "~/.kiro/settings/permissions.yaml",
+    "source": "https://kiro.dev/docs/permissions.md"
+   }
+  ],
+  "amazon-q": [
+   {
+    "scope": "project",
+    "part": "rules",
+    "path": "AGENTS.md",
+    "source": "https://github.com/aws/amazon-q-developer-cli/blob/main/crates/chat-cli/src/util/paths.rs"
+   },
+   {
+    "scope": "project",
+    "part": "file rules",
+    "path": ".amazonq/rules",
+    "source": "https://docs.aws.amazon.com/amazonq/latest/qdeveloper-ug/context-project-rules.md"
+   },
+   {
+    "scope": "project",
+    "part": "mcp",
+    "path": ".amazonq/mcp.json",
+    "source": "https://docs.aws.amazon.com/amazonq/latest/qdeveloper-ug/mcp-ide.md"
+   },
+   {
+    "scope": "project",
+    "part": "hooks",
+    "path": ".amazonq/cli-agents/<agent>.json",
+    "source": "https://github.com/aws/amazon-q-developer-cli/blob/main/docs/hooks.md"
+   },
+   {
+    "scope": "project",
+    "part": "permissions",
+    "path": ".amazonq/cli-agents/<agent>.json",
+    "source": "https://github.com/aws/amazon-q-developer-cli/blob/main/docs/built-in-tools.md"
+   },
+   {
+    "scope": "user",
+    "part": "mcp",
+    "path": "~/.aws/amazonq/mcp.json",
+    "source": "https://docs.aws.amazon.com/amazonq/latest/qdeveloper-ug/mcp-ide.md"
+   },
+   {
+    "scope": "user",
+    "part": "hooks",
+    "path": "~/.aws/amazonq/cli-agents/<agent>.json",
+    "source": "https://github.com/aws/amazon-q-developer-cli/blob/main/docs/agent-file-locations.md"
+   },
+   {
+    "scope": "user",
+    "part": "permissions",
+    "path": "~/.aws/amazonq/cli-agents/<agent>.json",
+    "source": "https://github.com/aws/amazon-q-developer-cli/blob/main/docs/agent-file-locations.md"
+   }
+  ],
+  "goose": [
+   {
+    "scope": "project",
+    "part": "rules",
+    "path": "AGENTS.md",
+    "source": "https://github.com/aaif-goose/goose/blob/main/documentation/docs/guides/context-engineering/using-goosehints.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".agents/skills",
+    "source": "https://github.com/aaif-goose/goose/blob/main/documentation/docs/guides/context-engineering/using-skills.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".goose/skills",
+    "source": "https://github.com/aaif-goose/goose/blob/main/documentation/docs/guides/context-engineering/using-skills.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".claude/skills",
+    "source": "https://github.com/aaif-goose/goose/blob/main/crates/goose/src/skills/mod.rs"
+   },
+   {
+    "scope": "project",
+    "part": "hooks",
+    "path": ".agents/plugins/<plugin-name>/hooks/hooks.json",
+    "source": "https://github.com/aaif-goose/goose/blob/main/documentation/docs/guides/context-engineering/hooks.md"
+   },
+   {
+    "scope": "user",
+    "part": "rules",
+    "path": "~/.config/goose/.goosehints",
+    "source": "https://github.com/aaif-goose/goose/blob/main/documentation/docs/guides/context-engineering/using-goosehints.md"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.agents/skills",
+    "source": "https://github.com/aaif-goose/goose/blob/main/documentation/docs/guides/context-engineering/using-skills.md"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.claude/skills",
+    "source": "https://github.com/aaif-goose/goose/blob/main/documentation/docs/guides/context-engineering/using-skills.md"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.config/goose/skills",
+    "source": "https://github.com/aaif-goose/goose/blob/main/crates/goose/src/skills/mod.rs"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.config/agents/skills",
+    "source": "https://github.com/aaif-goose/goose/blob/main/crates/goose/src/skills/mod.rs"
+   },
+   {
+    "scope": "user",
+    "part": "mcp",
+    "path": "~/.config/goose/config.yaml",
+    "source": "https://github.com/aaif-goose/goose/blob/main/documentation/docs/guides/config-files.md"
+   },
+   {
+    "scope": "user",
+    "part": "hooks",
+    "path": "~/.agents/plugins/<plugin-name>/hooks/hooks.json",
+    "source": "https://github.com/aaif-goose/goose/blob/main/documentation/docs/guides/context-engineering/hooks.md"
+   },
+   {
+    "scope": "user",
+    "part": "permissions",
+    "path": "~/.config/goose/permission.yaml",
+    "source": "https://github.com/aaif-goose/goose/blob/main/crates/goose/src/config/permission.rs"
+   }
+  ],
+  "crush": [
+   {
+    "scope": "project",
+    "part": "rules",
+    "path": "AGENTS.md",
+    "source": "https://github.com/charmbracelet/crush/blob/main/docs/advanced/03-global-context.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".agents/skills",
+    "source": "https://github.com/charmbracelet/crush/blob/main/docs/integrations/03-skills.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".crush/skills",
+    "source": "https://github.com/charmbracelet/crush/blob/main/docs/integrations/03-skills.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".claude/skills",
+    "source": "https://github.com/charmbracelet/crush/blob/main/docs/integrations/03-skills.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".cursor/skills",
+    "source": "https://github.com/charmbracelet/crush/blob/main/docs/integrations/03-skills.md"
+   },
+   {
+    "scope": "project",
+    "part": "mcp",
+    "path": "crush.json",
+    "source": "https://github.com/charmbracelet/crush/blob/main/docs/configuration/index.md"
+   },
+   {
+    "scope": "project",
+    "part": "hooks",
+    "path": "crush.json",
+    "source": "https://github.com/charmbracelet/crush/blob/main/docs/integrations/hooks/05-reference.md"
+   },
+   {
+    "scope": "project",
+    "part": "permissions",
+    "path": "crush.json",
+    "source": "https://github.com/charmbracelet/crush/blob/main/docs/configuration/03-permissions.md"
+   },
+   {
+    "scope": "user",
+    "part": "rules",
+    "path": "~/.config/crush/CRUSH.md",
+    "source": "https://github.com/charmbracelet/crush/blob/main/docs/advanced/03-global-context.md"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.config/crush/skills",
+    "source": "https://github.com/charmbracelet/crush/blob/main/docs/integrations/03-skills.md"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.config/agents/skills",
+    "source": "https://github.com/charmbracelet/crush/blob/main/docs/integrations/03-skills.md"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.agents/skills",
+    "source": "https://github.com/charmbracelet/crush/blob/main/docs/integrations/03-skills.md"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.claude/skills",
+    "source": "https://github.com/charmbracelet/crush/blob/main/docs/integrations/03-skills.md"
+   },
+   {
+    "scope": "user",
+    "part": "mcp",
+    "path": "~/.config/crush/crush.json",
+    "source": "https://github.com/charmbracelet/crush/blob/main/docs/configuration/index.md"
+   },
+   {
+    "scope": "user",
+    "part": "hooks",
+    "path": "~/.config/crush/crush.json",
+    "source": "https://github.com/charmbracelet/crush/blob/main/docs/integrations/hooks/02-execution.md"
+   },
+   {
+    "scope": "user",
+    "part": "permissions",
+    "path": "~/.config/crush/crush.json",
+    "source": "https://github.com/charmbracelet/crush/blob/main/docs/configuration/03-permissions.md"
+   }
+  ],
+  "droid": [
+   {
+    "scope": "project",
+    "part": "rules",
+    "path": "AGENTS.md",
+    "source": "https://docs.factory.com/harness/agents-md.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".factory/skills",
+    "source": "https://docs.factory.com/harness/skills.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".agents/skills",
+    "source": "https://docs.factory.com/harness/skills.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".agent/skills",
+    "source": "https://docs.factory.com/harness/skills.md"
+   },
+   {
+    "scope": "project",
+    "part": "mcp",
+    "path": ".factory/mcp.json",
+    "source": "https://docs.factory.com/harness/mcp.md"
+   },
+   {
+    "scope": "project",
+    "part": "hooks",
+    "path": ".factory/hooks.json",
+    "source": "https://docs.factory.com/harness/hooks.md"
+   },
+   {
+    "scope": "project",
+    "part": "permissions",
+    "path": ".factory/settings.json",
+    "source": "https://docs.factory.com/autonomy-and-safety/permission-rules.md"
+   },
+   {
+    "scope": "user",
+    "part": "rules",
+    "path": "~/.factory/AGENTS.md",
+    "source": "https://docs.factory.com/harness/agents-md.md"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.factory/skills",
+    "source": "https://docs.factory.com/harness/skills.md"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.agents/skills",
+    "source": "https://docs.factory.com/harness/skills.md"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.agent/skills",
+    "source": "https://docs.factory.com/harness/skills.md"
+   },
+   {
+    "scope": "user",
+    "part": "mcp",
+    "path": "~/.factory/mcp.json",
+    "source": "https://docs.factory.com/harness/mcp.md"
+   },
+   {
+    "scope": "user",
+    "part": "hooks",
+    "path": "~/.factory/hooks.json",
+    "source": "https://docs.factory.com/harness/hooks.md"
+   },
+   {
+    "scope": "user",
+    "part": "permissions",
+    "path": "~/.factory/settings.json",
+    "source": "https://docs.factory.com/autonomy-and-safety/permission-rules.md"
+   }
+  ],
+  "claude-desktop": [
+   {
+    "scope": "user",
+    "part": "mcp",
+    "path": "~/Library/Application Support/Claude/claude_desktop_config.json",
+    "source": "https://modelcontextprotocol.io/docs/develop/connect-local-servers.md"
+   }
+  ],
+  "augment": [
+   {
+    "scope": "project",
+    "part": "rules",
+    "path": "AGENTS.md",
+    "source": "https://docs.augmentcode.com/cli/rules.md"
+   },
+   {
+    "scope": "project",
+    "part": "file rules",
+    "path": ".augment/rules",
+    "source": "https://docs.augmentcode.com/cli/rules.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".augment/skills",
+    "source": "https://docs.augmentcode.com/cli/skills.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".claude/skills",
+    "source": "https://docs.augmentcode.com/cli/skills.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".agents/skills",
+    "source": "https://docs.augmentcode.com/cli/skills.md"
+   },
+   {
+    "scope": "project",
+    "part": "mcp",
+    "path": ".augment/settings.json",
+    "source": "https://docs.augmentcode.com/cli/integrations.md"
+   },
+   {
+    "scope": "project",
+    "part": "hooks",
+    "path": ".augment/settings.json",
+    "source": "https://docs.augmentcode.com/cli/hooks.md"
+   },
+   {
+    "scope": "project",
+    "part": "permissions",
+    "path": ".augment/settings.json",
+    "source": "https://docs.augmentcode.com/cli/permissions.md"
+   },
+   {
+    "scope": "user",
+    "part": "file rules",
+    "path": "~/.augment/rules",
+    "source": "https://docs.augmentcode.com/cli/rules.md"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.augment/skills",
+    "source": "https://docs.augmentcode.com/cli/skills.md"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.claude/skills",
+    "source": "https://docs.augmentcode.com/cli/skills.md"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.agents/skills",
+    "source": "https://docs.augmentcode.com/cli/skills.md"
+   },
+   {
+    "scope": "user",
+    "part": "mcp",
+    "path": "~/.augment/settings.json",
+    "source": "https://docs.augmentcode.com/cli/integrations.md"
+   },
+   {
+    "scope": "user",
+    "part": "hooks",
+    "path": "~/.augment/settings.json",
+    "source": "https://docs.augmentcode.com/cli/hooks.md"
+   },
+   {
+    "scope": "user",
+    "part": "permissions",
+    "path": "~/.augment/settings.json",
+    "source": "https://docs.augmentcode.com/cli/permissions.md"
+   }
+  ],
+  "junie": [
+   {
+    "scope": "project",
+    "part": "rules",
+    "path": "AGENTS.md",
+    "source": "https://junie.jetbrains.com/docs/guidelines-and-memory.html"
+   },
+   {
+    "scope": "project",
+    "part": "file rules",
+    "path": ".junie/rules",
+    "source": "https://junie.jetbrains.com/docs/guidelines-and-memory.html"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".junie/skills",
+    "source": "https://junie.jetbrains.com/docs/agent-skills.html"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".agents/skills",
+    "source": "https://junie.jetbrains.com/docs/agent-skills.html"
+   },
+   {
+    "scope": "project",
+    "part": "mcp",
+    "path": ".junie/mcp/mcp.json",
+    "source": "https://junie.jetbrains.com/docs/junie-cli-mcp-configuration.html"
+   },
+   {
+    "scope": "user",
+    "part": "rules",
+    "path": "~/.junie/AGENTS.md",
+    "source": "https://junie.jetbrains.com/docs/guidelines-and-memory.html"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.junie/skills",
+    "source": "https://junie.jetbrains.com/docs/agent-skills.html"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.agents/skills",
+    "source": "https://junie.jetbrains.com/docs/agent-skills.html"
+   },
+   {
+    "scope": "user",
+    "part": "mcp",
+    "path": "~/.junie/mcp/mcp.json",
+    "source": "https://junie.jetbrains.com/docs/junie-cli-mcp-configuration.html"
+   },
+   {
+    "scope": "user",
+    "part": "hooks",
+    "path": "~/.junie/config.json",
+    "source": "https://junie.jetbrains.com/docs/junie-cli-hooks.html"
+   },
+   {
+    "scope": "user",
+    "part": "permissions",
+    "path": "~/.junie/allowlist.json",
+    "source": "https://junie.jetbrains.com/docs/action-allowlist-junie-cli.html"
+   }
+  ],
+  "jetbrains-ai": [
+   {
+    "scope": "project",
+    "part": "file rules",
+    "path": ".aiassistant/rules",
+    "source": "https://www.jetbrains.com/help/ai-assistant/configure-project-rules.html"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".agents/skills",
+    "source": "https://www.jetbrains.com/help/ai-assistant/agent-skills.html"
+   }
+  ],
+  "zed": [
+   {
+    "scope": "project",
+    "part": "rules",
+    "path": "AGENTS.md",
+    "source": "https://raw.githubusercontent.com/zed-industries/zed/main/docs/src/ai/instructions.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".agents/skills",
+    "source": "https://raw.githubusercontent.com/zed-industries/zed/main/docs/src/ai/skills.md"
+   },
+   {
+    "scope": "project",
+    "part": "mcp",
+    "path": ".zed/settings.json",
+    "source": "https://raw.githubusercontent.com/zed-industries/zed/main/crates/settings_content/src/project.rs"
+   },
+   {
+    "scope": "user",
+    "part": "rules",
+    "path": "~/.config/zed/AGENTS.md",
+    "source": "https://raw.githubusercontent.com/zed-industries/zed/main/docs/src/ai/instructions.md"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.agents/skills",
+    "source": "https://raw.githubusercontent.com/zed-industries/zed/main/docs/src/ai/skills.md"
+   },
+   {
+    "scope": "user",
+    "part": "mcp",
+    "path": "~/.config/zed/settings.json",
+    "source": "https://raw.githubusercontent.com/zed-industries/zed/main/docs/src/ai/mcp.md"
+   },
+   {
+    "scope": "user",
+    "part": "permissions",
+    "path": "~/.config/zed/settings.json",
+    "source": "https://raw.githubusercontent.com/zed-industries/zed/main/docs/src/ai/tool-permissions.md"
+   }
+  ],
+  "warp": [
+   {
+    "scope": "project",
+    "part": "rules",
+    "path": "AGENTS.md",
+    "source": "https://docs.warp.dev/agents/capabilities/rules/"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".agents/skills",
+    "source": "https://docs.warp.dev/agents/capabilities/skills/"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".warp/skills",
+    "source": "https://docs.warp.dev/agents/capabilities/skills/"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".claude/skills",
+    "source": "https://docs.warp.dev/agents/capabilities/skills/"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".codex/skills",
+    "source": "https://docs.warp.dev/agents/capabilities/skills/"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".cursor/skills",
+    "source": "https://docs.warp.dev/agents/capabilities/skills/"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".gemini/skills",
+    "source": "https://docs.warp.dev/agents/capabilities/skills/"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".copilot/skills",
+    "source": "https://docs.warp.dev/agents/capabilities/skills/"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".factory/skills",
+    "source": "https://docs.warp.dev/agents/capabilities/skills/"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".github/skills",
+    "source": "https://docs.warp.dev/agents/capabilities/skills/"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".opencode/skills",
+    "source": "https://docs.warp.dev/agents/capabilities/skills/"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".kiro/skills",
+    "source": "https://docs.warp.dev/agents/capabilities/skills/"
+   },
+   {
+    "scope": "project",
+    "part": "mcp",
+    "path": ".warp/.mcp.json",
+    "source": "https://docs.warp.dev/agents/capabilities/mcp/"
+   },
+   {
+    "scope": "user",
+    "part": "rules",
+    "path": "~/.agents/AGENTS.md",
+    "source": "https://docs.warp.dev/agents/capabilities/rules/"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.agents/skills",
+    "source": "https://docs.warp.dev/agents/capabilities/skills/"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.warp/skills",
+    "source": "https://docs.warp.dev/agents/capabilities/skills/"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.claude/skills",
+    "source": "https://docs.warp.dev/agents/capabilities/skills/"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.codex/skills",
+    "source": "https://docs.warp.dev/agents/capabilities/skills/"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.cursor/skills",
+    "source": "https://docs.warp.dev/agents/capabilities/skills/"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.gemini/skills",
+    "source": "https://docs.warp.dev/agents/capabilities/skills/"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.copilot/skills",
+    "source": "https://docs.warp.dev/agents/capabilities/skills/"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.factory/skills",
+    "source": "https://docs.warp.dev/agents/capabilities/skills/"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.github/skills",
+    "source": "https://docs.warp.dev/agents/capabilities/skills/"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.opencode/skills",
+    "source": "https://docs.warp.dev/agents/capabilities/skills/"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.kiro/skills",
+    "source": "https://docs.warp.dev/agents/capabilities/skills/"
+   },
+   {
+    "scope": "user",
+    "part": "mcp",
+    "path": "~/.warp/.mcp.json",
+    "source": "https://docs.warp.dev/agents/capabilities/mcp/"
+   },
+   {
+    "scope": "user",
+    "part": "permissions",
+    "path": "~/.warp_cli/settings.toml",
+    "source": "https://docs.warp.dev/agents/cli/permissions-and-profiles/"
+   }
+  ],
+  "trae": [
+   {
+    "scope": "project",
+    "part": "rules",
+    "path": "AGENTS.md",
+    "source": "https://docs.trae.ai/ide/rules?_lang=en"
+   },
+   {
+    "scope": "project",
+    "part": "file rules",
+    "path": ".trae/rules",
+    "source": "https://docs.trae.ai/ide/rules?_lang=en"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".trae/skills",
+    "source": "https://docs.trae.ai/ide/skills?_lang=en"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".agents/skills",
+    "source": "https://docs.trae.ai/ide/skills?_lang=en"
+   },
+   {
+    "scope": "project",
+    "part": "mcp",
+    "path": ".trae/mcp.json",
+    "source": "https://docs.trae.ai/ide/add-mcp-servers?_lang=en"
+   },
+   {
+    "scope": "project",
+    "part": "hooks",
+    "path": ".trae/hooks.json",
+    "source": "https://docs.trae.ai/ide/hook-configuration-reference?_lang=en"
+   },
+   {
+    "scope": "user",
+    "part": "file rules",
+    "path": "~/.trae/user_rules",
+    "source": "https://docs.trae.ai/ide/rules?_lang=en"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.trae/skills",
+    "source": "https://docs.trae.ai/ide/skills?_lang=en"
+   },
+   {
+    "scope": "user",
+    "part": "hooks",
+    "path": "~/.trae/hooks.json",
+    "source": "https://docs.trae.ai/ide/hook-configuration-reference?_lang=en"
+   },
+   {
+    "scope": "user",
+    "part": "permissions",
+    "path": "~/.trae/permission/global.json",
+    "source": "https://docs.trae.ai/ide/permission-and-approval?_lang=en"
+   }
+  ],
+  "trae-cn": [
+   {
+    "scope": "project",
+    "part": "rules",
+    "path": "AGENTS.md",
+    "source": "https://docs.trae.cn/ide_rules.md"
+   },
+   {
+    "scope": "project",
+    "part": "file rules",
+    "path": ".trae/rules",
+    "source": "https://docs.trae.cn/ide_rules.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".trae/skills",
+    "source": "https://docs.trae.cn/ide_skills.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".agents/skills",
+    "source": "https://docs.trae.cn/ide_skills.md"
+   },
+   {
+    "scope": "project",
+    "part": "mcp",
+    "path": ".trae/mcp.json",
+    "source": "https://docs.trae.cn/ide_add-mcp-servers.md"
+   },
+   {
+    "scope": "project",
+    "part": "hooks",
+    "path": ".trae/hooks.json",
+    "source": "https://docs.trae.cn/ide_hook-configuration-reference.md"
+   },
+   {
+    "scope": "user",
+    "part": "file rules",
+    "path": "~/.trae-cn/user_rules",
+    "source": "https://docs.trae.cn/ide_rules.md"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.trae-cn/skills",
+    "source": "https://docs.trae.cn/ide_skills.md"
+   },
+   {
+    "scope": "user",
+    "part": "hooks",
+    "path": "~/.trae-cn/hooks.json",
+    "source": "https://docs.trae.cn/ide_hook-configuration-reference.md"
+   }
+  ],
+  "qoder": [
+   {
+    "scope": "project",
+    "part": "rules",
+    "path": "AGENTS.md",
+    "source": "https://docs.qoder.com/cli/memory.md"
+   },
+   {
+    "scope": "project",
+    "part": "file rules",
+    "path": ".qoder/rules",
+    "source": "https://docs.qoder.com/cli/memory.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".qoder/skills",
+    "source": "https://docs.qoder.com/cli/Skills.md"
+   },
+   {
+    "scope": "project",
+    "part": "mcp",
+    "path": ".mcp.json",
+    "source": "https://docs.qoder.com/cli/mcp-reference.md"
+   },
+   {
+    "scope": "project",
+    "part": "hooks",
+    "path": ".qoder/settings.json",
+    "source": "https://docs.qoder.com/cli/hooks-reference.md"
+   },
+   {
+    "scope": "project",
+    "part": "permissions",
+    "path": ".qoder/settings.json",
+    "source": "https://docs.qoder.com/cli/permissions.md"
+   },
+   {
+    "scope": "user",
+    "part": "rules",
+    "path": "~/.qoder/AGENTS.md",
+    "source": "https://docs.qoder.com/cli/memory.md"
+   },
+   {
+    "scope": "user",
+    "part": "file rules",
+    "path": "~/.qoder/rules",
+    "source": "https://docs.qoder.com/cli/memory.md"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.qoder/skills",
+    "source": "https://docs.qoder.com/cli/Skills.md"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.agents/skills",
+    "source": "https://docs.qoder.com/qoder/skills.md"
+   },
+   {
+    "scope": "user",
+    "part": "mcp",
+    "path": "~/.qoder/settings.json",
+    "source": "https://docs.qoder.com/cli/mcp-reference.md"
+   },
+   {
+    "scope": "user",
+    "part": "hooks",
+    "path": "~/.qoder/settings.json",
+    "source": "https://docs.qoder.com/cli/hooks-reference.md"
+   },
+   {
+    "scope": "user",
+    "part": "permissions",
+    "path": "~/.qoder/settings.json",
+    "source": "https://docs.qoder.com/cli/permissions.md"
+   }
+  ],
+  "qoder-cn": [
+   {
+    "scope": "project",
+    "part": "rules",
+    "path": "AGENTS.md",
+    "source": "https://docs.qoder.cn/cli/memory.md"
+   },
+   {
+    "scope": "project",
+    "part": "file rules",
+    "path": ".qoder/rules",
+    "source": "https://docs.qoder.cn/cli/memory.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".qoder/skills",
+    "source": "https://docs.qoder.cn/user-guide/skills.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".agents/skills",
+    "source": "https://docs.qoder.cn/user-guide/skills.md"
+   },
+   {
+    "scope": "project",
+    "part": "mcp",
+    "path": ".mcp.json",
+    "source": "https://docs.qoder.cn/cli/mcp-reference.md"
+   },
+   {
+    "scope": "project",
+    "part": "hooks",
+    "path": ".qoder/settings.json",
+    "source": "https://docs.qoder.cn/cli/hooks-reference.md"
+   },
+   {
+    "scope": "project",
+    "part": "permissions",
+    "path": ".qoder/settings.json",
+    "source": "https://docs.qoder.cn/cli/permissions.md"
+   },
+   {
+    "scope": "user",
+    "part": "rules",
+    "path": "~/.qoder-cn/AGENTS.md",
+    "source": "https://docs.qoder.cn/cli/memory.md"
+   },
+   {
+    "scope": "user",
+    "part": "file rules",
+    "path": "~/.qoder-cn/rules",
+    "source": "https://docs.qoder.cn/cli/memory.md"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.qoder-cn/skills",
+    "source": "https://docs.qoder.cn/user-guide/skills.md"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.agents/skills",
+    "source": "https://docs.qoder.cn/qoder/skills.md"
+   },
+   {
+    "scope": "user",
+    "part": "mcp",
+    "path": "~/.qoder-cn/settings.json",
+    "source": "https://docs.qoder.cn/cli/mcp-reference.md"
+   },
+   {
+    "scope": "user",
+    "part": "hooks",
+    "path": "~/.qoder-cn/settings.json",
+    "source": "https://docs.qoder.cn/cli/hooks-reference.md"
+   },
+   {
+    "scope": "user",
+    "part": "permissions",
+    "path": "~/.qoder-cn/settings.json",
+    "source": "https://docs.qoder.cn/cli/permissions.md"
+   },
+   {
+    "scope": "project",
+    "part": "file rules",
+    "path": ".lingma/rules",
+    "source": "https://help.aliyun.com/zh/lingma/user-guide/rules"
+   }
+  ],
+  "qwen-code": [
+   {
+    "scope": "project",
+    "part": "rules",
+    "path": "QWEN.md",
+    "source": "https://raw.githubusercontent.com/QwenLM/qwen-code/main/docs/users/features/memory.md"
+   },
+   {
+    "scope": "project",
+    "part": "file rules",
+    "path": ".qwen/rules",
+    "source": "https://raw.githubusercontent.com/QwenLM/qwen-code/main/docs/users/features/rules.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".qwen/skills",
+    "source": "https://raw.githubusercontent.com/QwenLM/qwen-code/main/docs/users/features/skills.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".agents/skills",
+    "source": "https://raw.githubusercontent.com/QwenLM/qwen-code/main/docs/users/features/skills.md"
+   },
+   {
+    "scope": "project",
+    "part": "mcp",
+    "path": ".qwen/settings.json",
+    "source": "https://raw.githubusercontent.com/QwenLM/qwen-code/main/docs/users/features/mcp.md"
+   },
+   {
+    "scope": "project",
+    "part": "hooks",
+    "path": ".qwen/settings.json",
+    "source": "https://raw.githubusercontent.com/QwenLM/qwen-code/main/docs/users/features/hooks.md"
+   },
+   {
+    "scope": "project",
+    "part": "permissions",
+    "path": ".qwen/settings.json",
+    "source": "https://raw.githubusercontent.com/QwenLM/qwen-code/main/docs/users/configuration/settings.md"
+   },
+   {
+    "scope": "user",
+    "part": "rules",
+    "path": "~/.qwen/QWEN.md",
+    "source": "https://raw.githubusercontent.com/QwenLM/qwen-code/main/docs/users/features/memory.md"
+   },
+   {
+    "scope": "user",
+    "part": "file rules",
+    "path": "~/.qwen/rules",
+    "source": "https://raw.githubusercontent.com/QwenLM/qwen-code/main/docs/users/features/rules.md"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.qwen/skills",
+    "source": "https://raw.githubusercontent.com/QwenLM/qwen-code/main/docs/users/features/skills.md"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.agents/skills",
+    "source": "https://raw.githubusercontent.com/QwenLM/qwen-code/main/docs/users/features/skills.md"
+   },
+   {
+    "scope": "user",
+    "part": "mcp",
+    "path": "~/.qwen/settings.json",
+    "source": "https://raw.githubusercontent.com/QwenLM/qwen-code/main/docs/users/features/mcp.md"
+   },
+   {
+    "scope": "user",
+    "part": "hooks",
+    "path": "~/.qwen/settings.json",
+    "source": "https://raw.githubusercontent.com/QwenLM/qwen-code/main/docs/users/features/hooks.md"
+   },
+   {
+    "scope": "user",
+    "part": "permissions",
+    "path": "~/.qwen/settings.json",
+    "source": "https://raw.githubusercontent.com/QwenLM/qwen-code/main/docs/users/configuration/settings.md"
+   }
+  ],
+  "kimi-code": [
+   {
+    "scope": "project",
+    "part": "rules",
+    "path": "AGENTS.md",
+    "source": "https://moonshotai.github.io/kimi-code/en/customization/agents.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".kimi-code/skills",
+    "source": "https://moonshotai.github.io/kimi-code/en/customization/skills.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".agents/skills",
+    "source": "https://moonshotai.github.io/kimi-code/en/customization/skills.md"
+   },
+   {
+    "scope": "project",
+    "part": "mcp",
+    "path": ".kimi-code/mcp.json",
+    "source": "https://moonshotai.github.io/kimi-code/en/customization/mcp.md"
+   },
+   {
+    "scope": "project",
+    "part": "permissions",
+    "path": ".kimi-code/local.toml",
+    "source": "https://moonshotai.github.io/kimi-code/en/configuration/config-files.md"
+   },
+   {
+    "scope": "user",
+    "part": "rules",
+    "path": "~/.kimi-code/AGENTS.md",
+    "source": "https://moonshotai.github.io/kimi-code/en/customization/agents.md"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.kimi-code/skills",
+    "source": "https://moonshotai.github.io/kimi-code/en/customization/skills.md"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.agents/skills",
+    "source": "https://moonshotai.github.io/kimi-code/en/customization/skills.md"
+   },
+   {
+    "scope": "user",
+    "part": "mcp",
+    "path": "~/.kimi-code/mcp.json",
+    "source": "https://moonshotai.github.io/kimi-code/en/customization/mcp.md"
+   },
+   {
+    "scope": "user",
+    "part": "hooks",
+    "path": "~/.kimi-code/config.toml",
+    "source": "https://moonshotai.github.io/kimi-code/en/customization/hooks.md"
+   },
+   {
+    "scope": "user",
+    "part": "permissions",
+    "path": "~/.kimi-code/config.toml",
+    "source": "https://moonshotai.github.io/kimi-code/en/configuration/config-files.md"
+   }
+  ],
+  "codebuddy": [
+   {
+    "scope": "project",
+    "part": "rules",
+    "path": "CODEBUDDY.md",
+    "source": "https://www.codebuddy.cn/docs/cli/memory"
+   },
+   {
+    "scope": "project",
+    "part": "file rules",
+    "path": ".codebuddy/rules",
+    "source": "https://www.codebuddy.cn/docs/cli/memory"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".codebuddy/skills",
+    "source": "https://www.codebuddy.cn/docs/cli/skills"
+   },
+   {
+    "scope": "project",
+    "part": "mcp",
+    "path": ".mcp.json",
+    "source": "https://www.codebuddy.cn/docs/cli/mcp"
+   },
+   {
+    "scope": "project",
+    "part": "hooks",
+    "path": ".codebuddy/settings.json",
+    "source": "https://www.codebuddy.cn/docs/cli/hooks"
+   },
+   {
+    "scope": "project",
+    "part": "permissions",
+    "path": ".codebuddy/settings.json",
+    "source": "https://www.codebuddy.cn/docs/cli/permissions"
+   },
+   {
+    "scope": "user",
+    "part": "rules",
+    "path": "~/.codebuddy/CODEBUDDY.md",
+    "source": "https://www.codebuddy.cn/docs/cli/memory"
+   },
+   {
+    "scope": "user",
+    "part": "file rules",
+    "path": "~/.codebuddy/rules",
+    "source": "https://www.codebuddy.cn/docs/cli/memory"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.codebuddy/skills",
+    "source": "https://www.codebuddy.cn/docs/cli/skills"
+   },
+   {
+    "scope": "user",
+    "part": "mcp",
+    "path": "~/.codebuddy/.mcp.json",
+    "source": "https://www.codebuddy.cn/docs/cli/mcp"
+   },
+   {
+    "scope": "user",
+    "part": "hooks",
+    "path": "~/.codebuddy/settings.json",
+    "source": "https://www.codebuddy.cn/docs/cli/hooks"
+   },
+   {
+    "scope": "user",
+    "part": "permissions",
+    "path": "~/.codebuddy/settings.json",
+    "source": "https://www.codebuddy.cn/docs/cli/permissions"
+   },
+   {
+    "scope": "project",
+    "part": "rules",
+    "path": ".codebuddy/CODEBUDDY.md",
+    "source": "https://www.codebuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Project"
+   },
+   {
+    "scope": "project",
+    "part": "file rules",
+    "path": ".codebuddy/rules",
+    "source": "https://www.codebuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Project"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".codebuddy/skills",
+    "source": "https://www.codebuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Project"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.workbuddy/skills",
+    "source": "https://www.codebuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/FAQ"
+   }
+  ],
+  "grok-build": [
+   {
+    "scope": "project",
+    "part": "rules",
+    "path": "AGENTS.md",
+    "source": "https://raw.githubusercontent.com/xai-org/grok-build/main/crates/codegen/xai-grok-pager/docs/user-guide/12-project-rules.md"
+   },
+   {
+    "scope": "project",
+    "part": "file rules",
+    "path": ".grok/rules",
+    "source": "https://raw.githubusercontent.com/xai-org/grok-build/main/crates/codegen/xai-grok-pager/docs/user-guide/12-project-rules.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".grok/skills",
+    "source": "https://raw.githubusercontent.com/xai-org/grok-build/main/crates/codegen/xai-grok-pager/docs/user-guide/08-skills.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".agents/skills",
+    "source": "https://raw.githubusercontent.com/xai-org/grok-build/main/crates/codegen/xai-grok-pager/docs/user-guide/08-skills.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".claude/skills",
+    "source": "https://raw.githubusercontent.com/xai-org/grok-build/main/crates/codegen/xai-grok-pager/docs/user-guide/08-skills.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".cursor/skills",
+    "source": "https://raw.githubusercontent.com/xai-org/grok-build/main/crates/codegen/xai-grok-pager/docs/user-guide/08-skills.md"
+   },
+   {
+    "scope": "project",
+    "part": "mcp",
+    "path": ".grok/config.toml",
+    "source": "https://raw.githubusercontent.com/xai-org/grok-build/main/crates/codegen/xai-grok-pager/docs/user-guide/07-mcp-servers.md"
+   },
+   {
+    "scope": "project",
+    "part": "hooks",
+    "path": ".grok/hooks/<any-name>.json",
+    "source": "https://raw.githubusercontent.com/xai-org/grok-build/main/crates/codegen/xai-grok-pager/docs/user-guide/10-hooks.md"
+   },
+   {
+    "scope": "project",
+    "part": "permissions",
+    "path": ".grok/config.toml",
+    "source": "https://raw.githubusercontent.com/xai-org/grok-build/main/crates/codegen/xai-grok-pager/docs/user-guide/22-permissions-and-safety.md"
+   },
+   {
+    "scope": "user",
+    "part": "rules",
+    "path": "~/.grok/AGENTS.md",
+    "source": "https://raw.githubusercontent.com/xai-org/grok-build/main/crates/codegen/xai-grok-pager/docs/user-guide/12-project-rules.md"
+   },
+   {
+    "scope": "user",
+    "part": "file rules",
+    "path": "~/.grok/rules",
+    "source": "https://raw.githubusercontent.com/xai-org/grok-build/main/crates/codegen/xai-grok-pager/docs/user-guide/12-project-rules.md"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.grok/skills",
+    "source": "https://raw.githubusercontent.com/xai-org/grok-build/main/crates/codegen/xai-grok-pager/docs/user-guide/08-skills.md"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.agents/skills",
+    "source": "https://raw.githubusercontent.com/xai-org/grok-build/main/crates/codegen/xai-grok-pager/docs/user-guide/08-skills.md"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.claude/skills",
+    "source": "https://raw.githubusercontent.com/xai-org/grok-build/main/crates/codegen/xai-grok-pager/docs/user-guide/08-skills.md"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.cursor/skills",
+    "source": "https://raw.githubusercontent.com/xai-org/grok-build/main/crates/codegen/xai-grok-pager/docs/user-guide/08-skills.md"
+   },
+   {
+    "scope": "user",
+    "part": "mcp",
+    "path": "~/.grok/config.toml",
+    "source": "https://raw.githubusercontent.com/xai-org/grok-build/main/crates/codegen/xai-grok-pager/docs/user-guide/26-config-reference.md"
+   },
+   {
+    "scope": "user",
+    "part": "hooks",
+    "path": "~/.grok/hooks/<any-name>.json",
+    "source": "https://raw.githubusercontent.com/xai-org/grok-build/main/crates/codegen/xai-grok-pager/docs/user-guide/10-hooks.md"
+   },
+   {
+    "scope": "user",
+    "part": "permissions",
+    "path": "~/.grok/config.toml",
+    "source": "https://raw.githubusercontent.com/xai-org/grok-build/main/crates/codegen/xai-grok-pager/docs/user-guide/22-permissions-and-safety.md"
+   }
+  ],
+  "command-code": [
+   {
+    "scope": "project",
+    "part": "rules",
+    "path": "AGENTS.md",
+    "source": "https://commandcode.ai/docs/core-concepts/memory"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".commandcode/skills",
+    "source": "https://commandcode.ai/docs/skills"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".agents/skills",
+    "source": "https://commandcode.ai/docs/skills"
+   },
+   {
+    "scope": "project",
+    "part": "mcp",
+    "path": ".mcp.json",
+    "source": "https://commandcode.ai/docs/mcp"
+   },
+   {
+    "scope": "project",
+    "part": "hooks",
+    "path": ".commandcode/settings.json",
+    "source": "https://commandcode.ai/docs/hooks"
+   },
+   {
+    "scope": "project",
+    "part": "permissions",
+    "path": ".commandcode/settings.json",
+    "source": "https://commandcode.ai/docs/permissions"
+   },
+   {
+    "scope": "user",
+    "part": "rules",
+    "path": "~/.commandcode/AGENTS.md",
+    "source": "https://commandcode.ai/docs/core-concepts/memory"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.commandcode/skills",
+    "source": "https://commandcode.ai/docs/skills"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.agents/skills",
+    "source": "https://commandcode.ai/docs/skills"
+   },
+   {
+    "scope": "user",
+    "part": "mcp",
+    "path": "~/.commandcode/mcp.json",
+    "source": "https://commandcode.ai/docs/mcp"
+   },
+   {
+    "scope": "user",
+    "part": "hooks",
+    "path": "~/.commandcode/settings.json",
+    "source": "https://commandcode.ai/docs/hooks"
+   },
+   {
+    "scope": "user",
+    "part": "permissions",
+    "path": "~/.commandcode/settings.json",
+    "source": "https://commandcode.ai/docs/settings"
+   }
+  ],
+  "hermes": [
+   {
+    "scope": "project",
+    "part": "rules",
+    "path": "AGENTS.md",
+    "source": "https://hermesagent.com/docs/user-guide/features/context-files.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".hermes/skills",
+    "source": "https://hermesagent.com/docs/user-guide/features/skills.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".agents/skills",
+    "source": "https://hermesagent.com/docs/user-guide/features/skills.md"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.hermes/skills",
+    "source": "https://hermesagent.com/docs/user-guide/features/skills.md"
+   },
+   {
+    "scope": "user",
+    "part": "mcp",
+    "path": "~/.hermes/config.yaml",
+    "source": "https://hermesagent.com/docs/reference/mcp-config-reference.md"
+   },
+   {
+    "scope": "user",
+    "part": "hooks",
+    "path": "~/.hermes/config.yaml",
+    "source": "https://hermesagent.com/docs/user-guide/features/hooks.md"
+   },
+   {
+    "scope": "user",
+    "part": "permissions",
+    "path": "~/.hermes/config.yaml",
+    "source": "https://hermesagent.com/docs/user-guide/security.md"
+   }
+  ],
+  "openclaw": [
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".agents/skills",
+    "source": "https://docs.openclaw.ai/tools/skills.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": "skills",
+    "source": "https://docs.openclaw.ai/tools/skills.md"
+   },
+   {
+    "scope": "user",
+    "part": "rules",
+    "path": "~/.openclaw/workspace/AGENTS.md",
+    "source": "https://docs.openclaw.ai/concepts/agent-workspace.md"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.openclaw/skills",
+    "source": "https://docs.openclaw.ai/tools/skills.md"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.agents/skills",
+    "source": "https://docs.openclaw.ai/tools/skills.md"
+   },
+   {
+    "scope": "user",
+    "part": "mcp",
+    "path": "~/.openclaw/openclaw.json",
+    "source": "https://docs.openclaw.ai/cli/mcp/transports.md"
+   }
+  ],
+  "openhands": [
+   {
+    "scope": "project",
+    "part": "rules",
+    "path": "AGENTS.md",
+    "source": "https://docs.openhands.dev/overview/skills.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".agents/skills",
+    "source": "https://docs.openhands.dev/overview/skills.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".openhands/skills",
+    "source": "https://docs.openhands.dev/overview/skills.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".openhands/microagents",
+    "source": "https://docs.openhands.dev/overview/skills.md"
+   },
+   {
+    "scope": "project",
+    "part": "hooks",
+    "path": ".openhands/hooks.json",
+    "source": "https://docs.openhands.dev/openhands/usage/customization/hooks.md"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.agents/skills",
+    "source": "https://docs.openhands.dev/overview/skills.md"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.openhands/skills",
+    "source": "https://raw.githubusercontent.com/OpenHands/software-agent-sdk/main/openhands-sdk/openhands/sdk/skills/skill.py"
+   },
+   {
+    "scope": "user",
+    "part": "mcp",
+    "path": "~/.openhands/mcp.json",
+    "source": "https://docs.openhands.dev/openhands/usage/cli/mcp-servers.md"
+   },
+   {
+    "scope": "user",
+    "part": "hooks",
+    "path": "~/.openhands/hooks.json",
+    "source": "https://raw.githubusercontent.com/OpenHands/software-agent-sdk/main/openhands-sdk/openhands/sdk/hooks/config.py"
+   }
+  ],
+  "mistral-vibe": [
+   {
+    "scope": "project",
+    "part": "rules",
+    "path": "AGENTS.md",
+    "source": "https://docs.mistral.ai/llms/vibe/code/safety-approvals-permissions/llms.txt"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".vibe/skills",
+    "source": "https://docs.mistral.ai/llms/vibe/code/cli/skills/llms.txt"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".agents/skills",
+    "source": "https://docs.mistral.ai/llms/vibe/code/cli/skills/llms.txt"
+   },
+   {
+    "scope": "project",
+    "part": "mcp",
+    "path": ".vibe/config.toml",
+    "source": "https://docs.mistral.ai/llms/vibe/code/cli/configuration/llms.txt"
+   },
+   {
+    "scope": "project",
+    "part": "hooks",
+    "path": ".vibe/hooks.toml",
+    "source": "https://docs.mistral.ai/llms/vibe/code/cli/hooks/llms.txt"
+   },
+   {
+    "scope": "project",
+    "part": "permissions",
+    "path": ".vibe/config.toml",
+    "source": "https://docs.mistral.ai/llms/vibe/code/safety-approvals-permissions/llms.txt"
+   },
+   {
+    "scope": "user",
+    "part": "rules",
+    "path": "~/.vibe/AGENTS.md",
+    "source": "https://raw.githubusercontent.com/mistralai/mistral-vibe/main/vibe/core/config/harness_files/_harness_manager.py"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.vibe/skills",
+    "source": "https://docs.mistral.ai/llms/vibe/code/cli/skills/llms.txt"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.agents/skills",
+    "source": "https://docs.mistral.ai/llms/vibe/code/cli/skills/llms.txt"
+   },
+   {
+    "scope": "user",
+    "part": "mcp",
+    "path": "~/.vibe/config.toml",
+    "source": "https://docs.mistral.ai/llms/vibe/code/cli/mcp-servers/llms.txt"
+   },
+   {
+    "scope": "user",
+    "part": "hooks",
+    "path": "~/.vibe/hooks.toml",
+    "source": "https://docs.mistral.ai/llms/vibe/code/cli/hooks/llms.txt"
+   },
+   {
+    "scope": "user",
+    "part": "permissions",
+    "path": "~/.vibe/config.toml",
+    "source": "https://docs.mistral.ai/llms/vibe/code/cli/configuration/llms.txt"
+   }
+  ],
+  "rovodev": [
+   {
+    "scope": "project",
+    "part": "rules",
+    "path": "AGENTS.md",
+    "source": "https://support.atlassian.com/rovo/docs/use-memory-in-rovo-dev-cli/"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".rovodev/skills",
+    "source": "https://support.atlassian.com/rovo/docs/extend-rovo-dev-cli-with-agent-skills/"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".agents/skills",
+    "source": "https://support.atlassian.com/rovo/docs/extend-rovo-dev-cli-with-agent-skills/"
+   },
+   {
+    "scope": "user",
+    "part": "rules",
+    "path": "~/.rovodev/AGENTS.md",
+    "source": "https://support.atlassian.com/rovo/docs/use-memory-in-rovo-dev-cli/"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.rovodev/skills",
+    "source": "https://support.atlassian.com/rovo/docs/extend-rovo-dev-cli-with-agent-skills/"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.agents/skills",
+    "source": "https://support.atlassian.com/rovo/docs/extend-rovo-dev-cli-with-agent-skills/"
+   },
+   {
+    "scope": "user",
+    "part": "mcp",
+    "path": "~/.rovodev/mcp.json",
+    "source": "https://support.atlassian.com/rovo/docs/connect-to-an-mcp-server-in-rovo-dev-cli/"
+   },
+   {
+    "scope": "user",
+    "part": "permissions",
+    "path": "~/.rovodev/config.yml",
+    "source": "https://support.atlassian.com/rovo/docs/manage-rovo-dev-cli-settings/"
+   }
+  ],
+  "pi": [
+   {
+    "scope": "project",
+    "part": "rules",
+    "path": "AGENTS.md",
+    "source": "https://raw.githubusercontent.com/earendil-works/pi/main/packages/coding-agent/docs/configuration.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".pi/skills",
+    "source": "https://raw.githubusercontent.com/earendil-works/pi/main/packages/coding-agent/docs/configuration.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".agents/skills",
+    "source": "https://raw.githubusercontent.com/earendil-works/pi/main/packages/coding-agent/docs/skills.md"
+   },
+   {
+    "scope": "project",
+    "part": "mcp",
+    "path": ".pi/mcp.json",
+    "source": "https://raw.githubusercontent.com/earendil-works/pi/main/packages/coding-agent/docs/mcp.md"
+   },
+   {
+    "scope": "user",
+    "part": "rules",
+    "path": "~/.pi/agent/AGENTS.md",
+    "source": "https://raw.githubusercontent.com/earendil-works/pi/main/packages/coding-agent/docs/configuration.md"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.pi/agent/skills",
+    "source": "https://raw.githubusercontent.com/earendil-works/pi/main/packages/coding-agent/docs/configuration.md"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.agents/skills",
+    "source": "https://raw.githubusercontent.com/earendil-works/pi/main/packages/coding-agent/docs/skills.md"
+   },
+   {
+    "scope": "user",
+    "part": "mcp",
+    "path": "~/.pi/agent/mcp.json",
+    "source": "https://raw.githubusercontent.com/earendil-works/pi/main/packages/coding-agent/docs/mcp.md"
+   }
+  ],
+  "oh-my-pi": [
+   {
+    "scope": "project",
+    "part": "rules",
+    "path": "AGENTS.md",
+    "source": "https://omp.sh/docs/context-files.md"
+   },
+   {
+    "scope": "project",
+    "part": "file rules",
+    "path": ".omp/rules",
+    "source": "https://raw.githubusercontent.com/can1357/oh-my-pi/main/docs/rulebook-matching-pipeline.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".omp/skills",
+    "source": "https://omp.sh/docs/skills.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".claude/skills",
+    "source": "https://omp.sh/docs/skills.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".agents/skills",
+    "source": "https://omp.sh/docs/skills.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".codex/skills",
+    "source": "https://omp.sh/docs/skills.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".opencode/skills",
+    "source": "https://omp.sh/docs/skills.md"
+   },
+   {
+    "scope": "project",
+    "part": "mcp",
+    "path": ".omp/mcp.json",
+    "source": "https://omp.sh/docs/mcp.md"
+   },
+   {
+    "scope": "project",
+    "part": "permissions",
+    "path": ".omp/config.yml",
+    "source": "https://omp.sh/docs/settings.md"
+   },
+   {
+    "scope": "user",
+    "part": "rules",
+    "path": "~/.omp/agent/AGENTS.md",
+    "source": "https://omp.sh/docs/context-files.md"
+   },
+   {
+    "scope": "user",
+    "part": "file rules",
+    "path": "~/.omp/agent/rules",
+    "source": "https://raw.githubusercontent.com/can1357/oh-my-pi/main/docs/rulebook-matching-pipeline.md"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.omp/agent/skills",
+    "source": "https://omp.sh/docs/skills.md"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.agents/skills",
+    "source": "https://omp.sh/docs/skills.md"
+   },
+   {
+    "scope": "user",
+    "part": "mcp",
+    "path": "~/.omp/agent/mcp.json",
+    "source": "https://omp.sh/docs/mcp.md"
+   },
+   {
+    "scope": "user",
+    "part": "permissions",
+    "path": "~/.omp/agent/config.yml",
+    "source": "https://omp.sh/docs/approvals.md"
+   }
+  ],
+  "mastracode": [
+   {
+    "scope": "project",
+    "part": "rules",
+    "path": "AGENTS.md",
+    "source": "https://code.mastra.ai/configuration.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".mastracode/skills",
+    "source": "https://code.mastra.ai/configuration.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".claude/skills",
+    "source": "https://code.mastra.ai/configuration.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".agents/skills",
+    "source": "https://code.mastra.ai/configuration.md"
+   },
+   {
+    "scope": "project",
+    "part": "mcp",
+    "path": ".mastracode/mcp.json",
+    "source": "https://code.mastra.ai/configuration.md"
+   },
+   {
+    "scope": "project",
+    "part": "hooks",
+    "path": ".mastracode/hooks.json",
+    "source": "https://code.mastra.ai/configuration.md"
+   },
+   {
+    "scope": "user",
+    "part": "rules",
+    "path": "~/.mastracode/AGENTS.md",
+    "source": "https://code.mastra.ai/configuration.md"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.mastracode/skills",
+    "source": "https://code.mastra.ai/configuration.md"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.claude/skills",
+    "source": "https://code.mastra.ai/configuration.md"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.agents/skills",
+    "source": "https://code.mastra.ai/configuration.md"
+   },
+   {
+    "scope": "user",
+    "part": "mcp",
+    "path": "~/.mastracode/mcp.json",
+    "source": "https://code.mastra.ai/configuration.md"
+   },
+   {
+    "scope": "user",
+    "part": "hooks",
+    "path": "~/.mastracode/hooks.json",
+    "source": "https://code.mastra.ai/configuration.md"
+   }
+  ],
+  "mcporter": [
+   {
+    "scope": "project",
+    "part": "mcp",
+    "path": "config/mcporter.json",
+    "source": "https://raw.githubusercontent.com/openclaw/mcporter/main/docs/config.md"
+   },
+   {
+    "scope": "user",
+    "part": "mcp",
+    "path": "~/.mcporter/mcporter.json",
+    "source": "https://raw.githubusercontent.com/openclaw/mcporter/main/docs/config.md"
+   }
+  ],
+  "deepagents": [
+   {
+    "scope": "project",
+    "part": "rules",
+    "path": "AGENTS.md",
+    "source": "https://docs.langchain.com/oss/deepagents/code/configuration.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".deepagents/skills",
+    "source": "https://docs.langchain.com/oss/deepagents/code/configuration.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".agents/skills",
+    "source": "https://docs.langchain.com/oss/deepagents/code/configuration.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".claude/skills",
+    "source": "https://docs.langchain.com/oss/deepagents/code/memory-and-skills.md"
+   },
+   {
+    "scope": "project",
+    "part": "mcp",
+    "path": ".mcp.json",
+    "source": "https://docs.langchain.com/oss/deepagents/code/mcp-tools.md"
+   },
+   {
+    "scope": "project",
+    "part": "hooks",
+    "path": ".deepagents/hooks.json",
+    "source": "https://docs.langchain.com/oss/deepagents/code/hooks.md"
+   },
+   {
+    "scope": "user",
+    "part": "rules",
+    "path": "~/.deepagents/agent/AGENTS.md",
+    "source": "https://docs.langchain.com/oss/deepagents/code/memory-and-skills.md"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.deepagents/agent/skills",
+    "source": "https://docs.langchain.com/oss/deepagents/code/memory-and-skills.md"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.agents/skills",
+    "source": "https://docs.langchain.com/oss/deepagents/code/configuration.md"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.claude/skills",
+    "source": "https://docs.langchain.com/oss/deepagents/code/memory-and-skills.md"
+   },
+   {
+    "scope": "user",
+    "part": "mcp",
+    "path": "~/.deepagents/.mcp.json",
+    "source": "https://docs.langchain.com/oss/deepagents/code/mcp-tools.md"
+   },
+   {
+    "scope": "user",
+    "part": "hooks",
+    "path": "~/.deepagents/hooks.json",
+    "source": "https://docs.langchain.com/oss/deepagents/code/hooks.md"
+   }
+  ],
+  "cortex-code": [
+   {
+    "scope": "project",
+    "part": "rules",
+    "path": "AGENTS.md",
+    "source": "https://docs.snowflake.com/en/user-guide/cortex-code/changelog.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".cortex/skills",
+    "source": "https://docs.snowflake.com/en/user-guide/cortex-code/extensibility.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".claude/skills",
+    "source": "https://docs.snowflake.com/en/user-guide/cortex-code/extensibility.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".agents/skills",
+    "source": "https://docs.snowflake.com/en/user-guide/cortex-code/changelog.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".snowflake/cortex/skills",
+    "source": "https://docs.snowflake.com/en/user-guide/cortex-code/changelog.md"
+   },
+   {
+    "scope": "project",
+    "part": "hooks",
+    "path": ".cortex/settings.json",
+    "source": "https://docs.snowflake.com/en/user-guide/cortex-code/security.md"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.snowflake/cortex/skills",
+    "source": "https://docs.snowflake.com/en/user-guide/cortex-code/extensibility.md"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.claude/skills",
+    "source": "https://docs.snowflake.com/en/user-guide/cortex-code/extensibility.md"
+   },
+   {
+    "scope": "user",
+    "part": "mcp",
+    "path": "~/.snowflake/cortex/mcp.json",
+    "source": "https://docs.snowflake.com/en/user-guide/cortex-code/cortex-code-mcp.md"
+   },
+   {
+    "scope": "user",
+    "part": "hooks",
+    "path": "~/.snowflake/cortex/hooks.json",
+    "source": "https://docs.snowflake.com/en/user-guide/cortex-code/extensibility.md"
+   },
+   {
+    "scope": "user",
+    "part": "permissions",
+    "path": "~/.snowflake/cortex/permissions.json",
+    "source": "https://docs.snowflake.com/en/user-guide/cortex-code/cortex-code-mcp.md"
+   }
+  ],
+  "muse-code": [
+   {
+    "scope": "project",
+    "part": "rules",
+    "path": "AGENTS.md",
+    "source": "https://dev.meta.ai/docs/muse-code/configuration.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".agents/skills",
+    "source": "https://dev.meta.ai/docs/muse-code/extending.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".codex/skills",
+    "source": "https://dev.meta.ai/docs/muse-code/extending.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".claude/skills",
+    "source": "https://dev.meta.ai/docs/muse-code/extending.md"
+   },
+   {
+    "scope": "project",
+    "part": "mcp",
+    "path": ".mcp.json",
+    "source": "https://dev.meta.ai/docs/muse-code/changelog.md"
+   },
+   {
+    "scope": "project",
+    "part": "hooks",
+    "path": ".muse/hooks.json",
+    "source": "https://dev.meta.ai/docs/muse-code/extending.md"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.agents/skills",
+    "source": "https://dev.meta.ai/docs/muse-code/extending.md"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.config/muse/skills",
+    "source": "https://dev.meta.ai/docs/muse-code/extending.md"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.claude/skills",
+    "source": "https://dev.meta.ai/docs/muse-code/extending.md"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.codex/skills",
+    "source": "https://dev.meta.ai/docs/muse-code/extending.md"
+   },
+   {
+    "scope": "user",
+    "part": "mcp",
+    "path": "~/.config/muse/settings.json",
+    "source": "https://dev.meta.ai/docs/muse-code/extending.md"
+   },
+   {
+    "scope": "user",
+    "part": "hooks",
+    "path": "~/.config/muse/settings.json",
+    "source": "https://dev.meta.ai/docs/muse-code/configuration.md"
+   }
+  ],
+  "bob": [
+   {
+    "scope": "project",
+    "part": "rules",
+    "path": "AGENTS.md",
+    "source": "https://bob.ibm.com/docs/ide/configuration/rules"
+   },
+   {
+    "scope": "project",
+    "part": "file rules",
+    "path": ".bob/rules",
+    "source": "https://bob.ibm.com/docs/ide/configuration/rules"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".bob/skills",
+    "source": "https://bob.ibm.com/docs/ide/features/skills"
+   },
+   {
+    "scope": "project",
+    "part": "mcp",
+    "path": ".bob/mcp.json",
+    "source": "https://bob.ibm.com/docs/ide/configuration/mcp/mcp-in-bob"
+   },
+   {
+    "scope": "project",
+    "part": "hooks",
+    "path": ".bob/settings.json",
+    "source": "https://bob.ibm.com/docs/ide/configuration/lifecycle-hooks"
+   },
+   {
+    "scope": "user",
+    "part": "rules",
+    "path": "~/.bob/AGENTS.md",
+    "source": "https://bob.ibm.com/docs/shell/configuration/configuring"
+   },
+   {
+    "scope": "user",
+    "part": "file rules",
+    "path": "~/.bob/rules",
+    "source": "https://bob.ibm.com/docs/ide/configuration/rules"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.bob/skills",
+    "source": "https://bob.ibm.com/docs/ide/features/skills"
+   },
+   {
+    "scope": "user",
+    "part": "mcp",
+    "path": "~/.bob/settings/mcp.json",
+    "source": "https://bob.ibm.com/docs/ide/configuration/mcp/mcp-in-bob"
+   },
+   {
+    "scope": "user",
+    "part": "hooks",
+    "path": "~/.bob/settings/settings.json",
+    "source": "https://bob.ibm.com/docs/ide/configuration/lifecycle-hooks"
+   },
+   {
+    "scope": "user",
+    "part": "permissions",
+    "path": "~/.bob/settings/settings.json",
+    "source": "https://bob.ibm.com/docs/shell/configuration/approval-settings"
+   }
+  ],
+  "aiderdesk": [
+   {
+    "scope": "project",
+    "part": "rules",
+    "path": "AGENTS.md",
+    "source": "https://github.com/magiksoft/aider-desk/blob/main/docs-site/docs/agent-mode/init.md"
+   },
+   {
+    "scope": "project",
+    "part": "file rules",
+    "path": ".aider-desk/rules",
+    "source": "https://github.com/magiksoft/aider-desk/blob/main/docs-site/docs/configuration/project-specific-rules.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".aider-desk/skills",
+    "source": "https://github.com/magiksoft/aider-desk/blob/main/docs-site/docs/agent-mode/skills.md"
+   },
+   {
+    "scope": "project",
+    "part": "mcp",
+    "path": ".aider-desk/mcp-servers.json",
+    "source": "https://github.com/magiksoft/aider-desk/blob/main/docs-site/docs/agent-mode/mcp-servers.md"
+   },
+   {
+    "scope": "user",
+    "part": "file rules",
+    "path": "~/.aider-desk/rules",
+    "source": "https://github.com/magiksoft/aider-desk/blob/main/src/main/task/task.ts"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.aider-desk/skills",
+    "source": "https://github.com/magiksoft/aider-desk/blob/main/docs-site/docs/agent-mode/skills.md"
+   },
+   {
+    "scope": "user",
+    "part": "mcp",
+    "path": "~/.aider-desk/mcp-servers.json",
+    "source": "https://github.com/magiksoft/aider-desk/blob/main/docs-site/docs/agent-mode/mcp-servers.md"
+   }
+  ],
+  "tabnine": [
+   {
+    "scope": "project",
+    "part": "rules",
+    "path": "TABNINE.md",
+    "source": "https://docs.tabnine.com/main/getting-started/tabnine-cli/getting-started/quickstart"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".tabnine/agent/skills",
+    "source": "https://docs.tabnine.com/main/getting-started/tabnine-cli/features/agent-skills"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".agents/skills",
+    "source": "https://docs.tabnine.com/main/getting-started/tabnine-cli/features/agent-skills"
+   },
+   {
+    "scope": "project",
+    "part": "mcp",
+    "path": ".tabnine/agent/settings.json",
+    "source": "https://docs.tabnine.com/main/getting-started/tabnine-agent/mcp-intro-and-setup/mcp-server-config"
+   },
+   {
+    "scope": "project",
+    "part": "hooks",
+    "path": ".tabnine/agent/settings.json",
+    "source": "https://docs.tabnine.com/main/getting-started/tabnine-cli/features/hooks/configuration"
+   },
+   {
+    "scope": "project",
+    "part": "permissions",
+    "path": ".tabnine/agent/settings.json",
+    "source": "https://docs.tabnine.com/main/getting-started/tabnine-cli/features/settings/settings-reference"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.tabnine/agent/skills",
+    "source": "https://docs.tabnine.com/main/getting-started/tabnine-cli/features/agent-skills"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.agents/skills",
+    "source": "https://docs.tabnine.com/main/getting-started/tabnine-cli/features/agent-skills"
+   },
+   {
+    "scope": "user",
+    "part": "mcp",
+    "path": "~/.tabnine/agent/settings.json",
+    "source": "https://docs.tabnine.com/main/getting-started/tabnine-agent/mcp-intro-and-setup/mcp-server-config"
+   },
+   {
+    "scope": "user",
+    "part": "hooks",
+    "path": "~/.tabnine/agent/settings.json",
+    "source": "https://docs.tabnine.com/main/getting-started/tabnine-cli/features/hooks/configuration"
+   },
+   {
+    "scope": "user",
+    "part": "permissions",
+    "path": "~/.tabnine/agent/settings.json",
+    "source": "https://docs.tabnine.com/main/getting-started/tabnine-cli/features/settings/settings-reference"
+   }
+  ],
+  "forgecode": [
+   {
+    "scope": "project",
+    "part": "rules",
+    "path": "AGENTS.md",
+    "source": "https://github.com/tailcallhq/forgecode/blob/main/crates/forge_services/src/instructions.rs"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".forge/skills",
+    "source": "https://github.com/tailcallhq/forgecode/blob/main/README.md"
+   },
+   {
+    "scope": "project",
+    "part": "mcp",
+    "path": ".mcp.json",
+    "source": "https://github.com/tailcallhq/forgecode/blob/main/README.md"
+   },
+   {
+    "scope": "user",
+    "part": "rules",
+    "path": "~/.forge/AGENTS.md",
+    "source": "https://github.com/tailcallhq/forgecode/blob/main/crates/forge_domain/src/env.rs"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.forge/skills",
+    "source": "https://github.com/tailcallhq/forgecode/blob/main/crates/forge_domain/src/env.rs"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.agents/skills",
+    "source": "https://github.com/tailcallhq/forgecode/blob/main/crates/forge_repo/src/skill.rs"
+   },
+   {
+    "scope": "user",
+    "part": "mcp",
+    "path": "~/.forge/.mcp.json",
+    "source": "https://github.com/tailcallhq/forgecode/blob/main/crates/forge_domain/src/env.rs"
+   },
+   {
+    "scope": "user",
+    "part": "permissions",
+    "path": "~/.forge/permissions.yaml",
+    "source": "https://github.com/tailcallhq/forgecode/blob/main/crates/forge_services/src/policy.rs"
+   }
+  ],
+  "letta-code": [
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".agents/skills",
+    "source": "https://docs.letta.com/configuration/skills/index.md"
+   },
+   {
+    "scope": "project",
+    "part": "hooks",
+    "path": ".letta/settings.json",
+    "source": "https://github.com/letta-ai/letta-code/blob/main/src/hooks/loader.ts"
+   },
+   {
+    "scope": "project",
+    "part": "permissions",
+    "path": ".letta/settings.json",
+    "source": "https://docs.letta.com/configuration/permissions/index.md"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.letta/skills",
+    "source": "https://docs.letta.com/configuration/skills/index.md"
+   },
+   {
+    "scope": "user",
+    "part": "hooks",
+    "path": "~/.letta/settings.json",
+    "source": "https://github.com/letta-ai/letta-code/blob/main/src/hooks/loader.ts"
+   },
+   {
+    "scope": "user",
+    "part": "permissions",
+    "path": "~/.letta/settings.json",
+    "source": "https://github.com/letta-ai/letta-code/blob/main/src/permissions/loader.ts"
+   }
+  ],
+  "replit": [
+   {
+    "scope": "project",
+    "part": "rules",
+    "path": "replit.md",
+    "source": "https://docs.replit.com/features/project-setup/replit-dot-md.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".agents/skills",
+    "source": "https://docs.replit.com/features/agent/skills.md"
+   }
+  ],
+  "xum": [
+   {
+    "scope": "project",
+    "part": "rules",
+    "path": "AGENTS.md",
+    "source": "https://github.com/coder/xum/blob/main/docs/agents/instruction-files.mdx"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".xum/skills",
+    "source": "https://github.com/coder/xum/blob/main/docs/agents/agent-skills.mdx"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".agents/skills",
+    "source": "https://github.com/coder/xum/blob/main/docs/agents/agent-skills.mdx"
+   },
+   {
+    "scope": "project",
+    "part": "mcp",
+    "path": ".xum/mcp.jsonc",
+    "source": "https://github.com/coder/xum/blob/main/docs/config/mcp-servers.mdx"
+   },
+   {
+    "scope": "project",
+    "part": "hooks",
+    "path": ".xum/tool_pre, .xum/tool_post, .xum/tool_env",
+    "source": "https://github.com/coder/xum/blob/main/docs/hooks/tools.mdx"
+   },
+   {
+    "scope": "user",
+    "part": "rules",
+    "path": "~/.xum/AGENTS.md",
+    "source": "https://github.com/coder/xum/blob/main/docs/agents/instruction-files.mdx"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.xum/skills",
+    "source": "https://github.com/coder/xum/blob/main/docs/agents/agent-skills.mdx"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.agents/skills",
+    "source": "https://github.com/coder/xum/blob/main/docs/agents/agent-skills.mdx"
+   },
+   {
+    "scope": "user",
+    "part": "mcp",
+    "path": "~/.xum/mcp.jsonc",
+    "source": "https://github.com/coder/xum/blob/main/docs/config/mcp-servers.mdx"
+   },
+   {
+    "scope": "user",
+    "part": "hooks",
+    "path": "~/.xum/tool_pre, ~/.xum/tool_post, ~/.xum/tool_env",
+    "source": "https://github.com/coder/xum/blob/main/docs/hooks/tools.mdx"
+   },
+   {
+    "scope": "project",
+    "part": "rules",
+    "path": "AGENTS.md",
+    "source": "https://xum.coder.com/agents/instruction-files.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".xum/skills",
+    "source": "https://xum.coder.com/agents/agent-skills.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".agents/skills",
+    "source": "https://xum.coder.com/agents/agent-skills.md"
+   },
+   {
+    "scope": "project",
+    "part": "mcp",
+    "path": ".xum/mcp.jsonc",
+    "source": "https://xum.coder.com/config/mcp-servers.md"
+   },
+   {
+    "scope": "project",
+    "part": "hooks",
+    "path": ".xum/tool_pre",
+    "source": "https://xum.coder.com/hooks/tools.md"
+   },
+   {
+    "scope": "user",
+    "part": "rules",
+    "path": "~/.xum/AGENTS.md",
+    "source": "https://xum.coder.com/agents/instruction-files.md"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.xum/skills",
+    "source": "https://xum.coder.com/agents/agent-skills.md"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.agents/skills",
+    "source": "https://xum.coder.com/agents/agent-skills.md"
+   },
+   {
+    "scope": "user",
+    "part": "mcp",
+    "path": "~/.xum/mcp.jsonc",
+    "source": "https://xum.coder.com/config/mcp-servers.md"
+   },
+   {
+    "scope": "user",
+    "part": "hooks",
+    "path": "~/.xum/tool_pre",
+    "source": "https://xum.coder.com/hooks/tools.md"
+   }
+  ],
+  "zcode": [
+   {
+    "scope": "project",
+    "part": "rules",
+    "path": "AGENTS.md",
+    "source": "https://zcode.z.ai/en/docs/agents"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".zcode/skills",
+    "source": "https://zcode.z.ai/en/docs/skill"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".agents/skills",
+    "source": "https://github.com/zai-org/ZCode/blob/main/apps/zcode-cli/packages/adapters/src/skills/roots.ts"
+   },
+   {
+    "scope": "project",
+    "part": "mcp",
+    "path": ".zcode/config.json",
+    "source": "https://zcode.z.ai/en/docs/mcp-services"
+   },
+   {
+    "scope": "project",
+    "part": "hooks",
+    "path": ".zcode/config.json",
+    "source": "https://zcode.z.ai/en/docs/hooks"
+   },
+   {
+    "scope": "user",
+    "part": "rules",
+    "path": "~/.zcode/AGENTS.md",
+    "source": "https://zcode.z.ai/en/docs/agents"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.zcode/skills",
+    "source": "https://zcode.z.ai/en/docs/skill"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.agents/skills",
+    "source": "https://github.com/zai-org/ZCode/blob/main/apps/zcode-cli/packages/adapters/src/skills/roots.ts"
+   },
+   {
+    "scope": "user",
+    "part": "mcp",
+    "path": "~/.zcode/cli/config.json",
+    "source": "https://zcode.z.ai/en/docs/mcp-services"
+   },
+   {
+    "scope": "user",
+    "part": "hooks",
+    "path": "~/.zcode/cli/config.json",
+    "source": "https://zcode.z.ai/en/docs/hooks"
+   },
+   {
+    "scope": "user",
+    "part": "permissions",
+    "path": "~/.zcode/cli/config.json",
+    "source": "https://github.com/zai-org/ZCode/blob/main/apps/zcode-cli/packages/adapters/src/config/schema.ts"
+   }
+  ],
+  "reasonix": [
+   {
+    "scope": "project",
+    "part": "rules",
+    "path": "AGENTS.md",
+    "source": "https://github.com/esengine/DeepSeek-Reasonix/blob/studio/docs/SESSION_MEMORY_RETRIEVAL.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".reasonix/skills",
+    "source": "https://github.com/esengine/DeepSeek-Reasonix/blob/studio/docs/SKILLS.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".agents/skills",
+    "source": "https://github.com/esengine/DeepSeek-Reasonix/blob/studio/docs/SKILLS.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".agent/skills",
+    "source": "https://github.com/esengine/DeepSeek-Reasonix/blob/studio/docs/SKILLS.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".claude/skills",
+    "source": "https://github.com/esengine/DeepSeek-Reasonix/blob/studio/docs/SKILLS.md"
+   },
+   {
+    "scope": "project",
+    "part": "mcp",
+    "path": "reasonix.toml",
+    "source": "https://github.com/esengine/DeepSeek-Reasonix/blob/studio/docs/GUIDE.md"
+   },
+   {
+    "scope": "project",
+    "part": "hooks",
+    "path": ".reasonix/settings.json",
+    "source": "https://github.com/esengine/DeepSeek-Reasonix/blob/studio/docs/GUIDE.md"
+   },
+   {
+    "scope": "project",
+    "part": "permissions",
+    "path": "reasonix.toml",
+    "source": "https://github.com/esengine/DeepSeek-Reasonix/blob/studio/docs/GUIDE.md"
+   },
+   {
+    "scope": "user",
+    "part": "rules",
+    "path": "~/.reasonix/AGENTS.md",
+    "source": "https://github.com/esengine/DeepSeek-Reasonix/blob/studio/docs/SESSION_MEMORY_RETRIEVAL.md"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.reasonix/skills",
+    "source": "https://github.com/esengine/DeepSeek-Reasonix/blob/studio/docs/SKILLS.md"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.agents/skills",
+    "source": "https://github.com/esengine/DeepSeek-Reasonix/blob/studio/docs/SKILLS.md"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.agent/skills",
+    "source": "https://github.com/esengine/DeepSeek-Reasonix/blob/studio/docs/SKILLS.md"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.claude/skills",
+    "source": "https://github.com/esengine/DeepSeek-Reasonix/blob/studio/docs/SKILLS.md"
+   },
+   {
+    "scope": "user",
+    "part": "mcp",
+    "path": "~/.reasonix/config.toml",
+    "source": "https://github.com/esengine/DeepSeek-Reasonix/blob/studio/docs/CONFIG_PATHS.md"
+   },
+   {
+    "scope": "user",
+    "part": "hooks",
+    "path": "~/.reasonix/settings.json",
+    "source": "https://github.com/esengine/DeepSeek-Reasonix/blob/studio/docs/GUIDE.md"
+   },
+   {
+    "scope": "user",
+    "part": "permissions",
+    "path": "~/.reasonix/config.toml",
+    "source": "https://github.com/esengine/DeepSeek-Reasonix/blob/studio/docs/GUIDE.md"
+   }
+  ],
+  "gitlab-duo": [
+   {
+    "scope": "project",
+    "part": "rules",
+    "path": "AGENTS.md",
+    "source": "https://docs.gitlab.com/user/duo_agent_platform/customize/agents_md/"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".agents/skills",
+    "source": "https://docs.gitlab.com/user/duo_agent_platform/customize/agent_skills/"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": "skills",
+    "source": "https://docs.gitlab.com/user/duo_agent_platform/customize/agent_skills/"
+   },
+   {
+    "scope": "project",
+    "part": "mcp",
+    "path": ".gitlab/duo/mcp.json",
+    "source": "https://docs.gitlab.com/user/gitlab_duo/model_context_protocol/mcp_clients/"
+   },
+   {
+    "scope": "project",
+    "part": "hooks",
+    "path": ".gitlab/duo/hooks.json",
+    "source": "https://docs.gitlab.com/user/gitlab_duo_cli/customize/"
+   },
+   {
+    "scope": "user",
+    "part": "rules",
+    "path": "~/.gitlab/duo/AGENTS.md",
+    "source": "https://docs.gitlab.com/user/duo_agent_platform/customize/agents_md/"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.gitlab/duo/skills",
+    "source": "https://docs.gitlab.com/user/duo_agent_platform/customize/agent_skills/"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.agents/skills",
+    "source": "https://docs.gitlab.com/user/duo_agent_platform/customize/agent_skills/"
+   },
+   {
+    "scope": "user",
+    "part": "mcp",
+    "path": "~/.gitlab/duo/mcp.json",
+    "source": "https://docs.gitlab.com/user/gitlab_duo/model_context_protocol/mcp_clients/"
+   },
+   {
+    "scope": "user",
+    "part": "hooks",
+    "path": "~/.gitlab/duo/hooks.json",
+    "source": "https://docs.gitlab.com/user/gitlab_duo_cli/customize/"
+   }
+  ],
+  "jcode": [
+   {
+    "scope": "project",
+    "part": "rules",
+    "path": "AGENTS.md",
+    "source": "https://github.com/1jehuang/jcode/blob/master/docs/SYSTEM_PROMPT_CONFIG.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".jcode/skills",
+    "source": "https://github.com/1jehuang/jcode/blob/master/crates/jcode-base/src/skill.rs"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".agents/skills",
+    "source": "https://github.com/1jehuang/jcode/blob/master/crates/jcode-base/src/skill.rs"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".claude/skills",
+    "source": "https://github.com/1jehuang/jcode/blob/master/crates/jcode-base/src/skill.rs"
+   },
+   {
+    "scope": "project",
+    "part": "mcp",
+    "path": ".mcp.json",
+    "source": "https://github.com/1jehuang/jcode/blob/master/docs/MCP_REMOTE.md"
+   },
+   {
+    "scope": "user",
+    "part": "rules",
+    "path": "~/AGENTS.md",
+    "source": "https://github.com/1jehuang/jcode/blob/master/crates/jcode-base/src/prompt.rs"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.jcode/skills",
+    "source": "https://github.com/1jehuang/jcode/blob/master/crates/jcode-base/src/skill.rs"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.agents/skills",
+    "source": "https://github.com/1jehuang/jcode/blob/master/crates/jcode-base/src/skill.rs"
+   },
+   {
+    "scope": "user",
+    "part": "mcp",
+    "path": "~/.jcode/mcp.json",
+    "source": "https://github.com/1jehuang/jcode/blob/master/crates/jcode-base/src/mcp/protocol.rs"
+   },
+   {
+    "scope": "user",
+    "part": "hooks",
+    "path": "~/.jcode/config.toml",
+    "source": "https://github.com/1jehuang/jcode/blob/master/docs/HOOKS.md"
+   }
+  ],
+  "codebuff": [
+   {
+    "scope": "project",
+    "part": "rules",
+    "path": "AGENTS.md",
+    "source": "https://github.com/CodebuffAI/freebuff/blob/main/common/src/constants/knowledge.ts"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".agents/skills",
+    "source": "https://github.com/CodebuffAI/freebuff/blob/main/sdk/src/skills/load-skills.ts"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".claude/skills",
+    "source": "https://github.com/CodebuffAI/freebuff/blob/main/sdk/src/skills/load-skills.ts"
+   },
+   {
+    "scope": "project",
+    "part": "mcp",
+    "path": ".agents/mcp.json",
+    "source": "https://github.com/CodebuffAI/freebuff/blob/main/sdk/src/agents/load-mcp-config.ts"
+   },
+   {
+    "scope": "user",
+    "part": "rules",
+    "path": "~/.AGENTS.md",
+    "source": "https://github.com/CodebuffAI/freebuff/blob/main/sdk/src/run-state.ts"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.agents/skills",
+    "source": "https://github.com/CodebuffAI/freebuff/blob/main/sdk/src/skills/load-skills.ts"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.claude/skills",
+    "source": "https://github.com/CodebuffAI/freebuff/blob/main/sdk/src/skills/load-skills.ts"
+   },
+   {
+    "scope": "user",
+    "part": "mcp",
+    "path": "~/.agents/mcp.json",
+    "source": "https://github.com/CodebuffAI/freebuff/blob/main/sdk/src/agents/load-mcp-config.ts"
+   },
+   {
+    "scope": "user",
+    "part": "hooks",
+    "path": "~/.agents/hooks.json",
+    "source": "https://github.com/CodebuffAI/freebuff/blob/main/common/src/desktop-cloud/hooks-host.ts"
+   }
+  ],
+  "theia": [
+   {
+    "scope": "project",
+    "part": "rules",
+    "path": "AGENTS.md",
+    "source": "https://theia-ide.org/docs/user_ai/"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".agents/skills",
+    "source": "https://theia-ide.org/docs/user_ai/"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".prompts/skills",
+    "source": "https://theia-ide.org/docs/user_ai/"
+   },
+   {
+    "scope": "project",
+    "part": "mcp",
+    "path": ".theia/settings.json",
+    "source": "https://github.com/eclipse-theia/theia/blob/master/packages/ai-mcp/README.md"
+   },
+   {
+    "scope": "project",
+    "part": "permissions",
+    "path": ".theia/settings.json",
+    "source": "https://theia-ide.org/docs/user_ai/"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.agents/skills",
+    "source": "https://theia-ide.org/docs/user_ai/"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.theia-ide/skills",
+    "source": "https://github.com/eclipse-theia/theia/blob/master/packages/ai-core/src/browser/skill-service.ts"
+   },
+   {
+    "scope": "user",
+    "part": "mcp",
+    "path": "~/.theia-ide/settings.json",
+    "source": "https://github.com/eclipse-theia/theia-ide/blob/master/applications/electron/package.json"
+   },
+   {
+    "scope": "user",
+    "part": "permissions",
+    "path": "~/.theia-ide/settings.json",
+    "source": "https://github.com/eclipse-theia/theia-ide/blob/master/applications/electron/package.json"
+   }
+  ],
+  "codewhale": [
+   {
+    "scope": "project",
+    "part": "rules",
+    "path": "AGENTS.md",
+    "source": "https://github.com/codewhale-hq/Codewhale/blob/main/docs/CONFIGURATION.md"
+   },
+   {
+    "scope": "project",
+    "part": "file rules",
+    "path": ".codewhale/rules",
+    "source": "https://github.com/codewhale-hq/Codewhale/blob/main/crates/engine/src/project_context.rs"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".codewhale/skills",
+    "source": "https://github.com/codewhale-hq/Codewhale/blob/main/docs/SKILLS.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".agents/skills",
+    "source": "https://github.com/codewhale-hq/Codewhale/blob/main/docs/SKILLS.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".claude/skills",
+    "source": "https://github.com/codewhale-hq/Codewhale/blob/main/docs/SKILLS.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".opencode/skills",
+    "source": "https://github.com/codewhale-hq/Codewhale/blob/main/docs/SKILLS.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".cursor/skills",
+    "source": "https://github.com/codewhale-hq/Codewhale/blob/main/docs/SKILLS.md"
+   },
+   {
+    "scope": "project",
+    "part": "mcp",
+    "path": ".codewhale/mcp.json",
+    "source": "https://github.com/codewhale-hq/Codewhale/blob/main/docs/MCP.md"
+   },
+   {
+    "scope": "project",
+    "part": "hooks",
+    "path": ".codewhale/hooks.toml",
+    "source": "https://github.com/codewhale-hq/Codewhale/blob/main/docs/HOOKS.md"
+   },
+   {
+    "scope": "user",
+    "part": "rules",
+    "path": "~/.codewhale/AGENTS.md",
+    "source": "https://github.com/codewhale-hq/Codewhale/blob/main/crates/engine/src/project_context.rs"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.codewhale/skills",
+    "source": "https://github.com/codewhale-hq/Codewhale/blob/main/docs/SKILLS.md"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.agents/skills",
+    "source": "https://github.com/codewhale-hq/Codewhale/blob/main/docs/SKILLS.md"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.claude/skills",
+    "source": "https://github.com/codewhale-hq/Codewhale/blob/main/docs/SKILLS.md"
+   },
+   {
+    "scope": "user",
+    "part": "mcp",
+    "path": "~/.codewhale/mcp.json",
+    "source": "https://github.com/codewhale-hq/Codewhale/blob/main/docs/MCP.md"
+   },
+   {
+    "scope": "user",
+    "part": "hooks",
+    "path": "~/.codewhale/config.toml",
+    "source": "https://github.com/codewhale-hq/Codewhale/blob/main/docs/HOOKS.md"
+   },
+   {
+    "scope": "user",
+    "part": "permissions",
+    "path": "~/.codewhale/permissions.toml",
+    "source": "https://github.com/codewhale-hq/Codewhale/blob/main/docs/CONFIGURATION.md"
+   }
+  ],
+  "maki": [
+   {
+    "scope": "project",
+    "part": "rules",
+    "path": "AGENTS.md",
+    "source": "https://github.com/tontinton/maki/blob/main/site/docs/content/context/_index.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".maki/skills",
+    "source": "https://github.com/tontinton/maki/blob/main/site/docs/content/skills/_index.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".claude/skills",
+    "source": "https://github.com/tontinton/maki/blob/main/site/docs/content/skills/_index.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".opencode/skills",
+    "source": "https://github.com/tontinton/maki/blob/main/site/docs/content/skills/_index.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".agents/skills",
+    "source": "https://github.com/tontinton/maki/blob/main/site/docs/content/skills/_index.md"
+   },
+   {
+    "scope": "project",
+    "part": "mcp",
+    "path": ".maki/mcp.toml",
+    "source": "https://github.com/tontinton/maki/blob/main/site/docs/content/mcp/_index.md"
+   },
+   {
+    "scope": "project",
+    "part": "permissions",
+    "path": ".maki/permissions.toml",
+    "source": "https://github.com/tontinton/maki/blob/main/site/docs/content/permissions/_index.md"
+   },
+   {
+    "scope": "user",
+    "part": "rules",
+    "path": "~/.config/maki/AGENTS.md",
+    "source": "https://github.com/tontinton/maki/blob/main/site/docs/content/context/_index.md"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.config/maki/skills",
+    "source": "https://github.com/tontinton/maki/blob/main/site/docs/content/skills/_index.md"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.claude/skills",
+    "source": "https://github.com/tontinton/maki/blob/main/site/docs/content/skills/_index.md"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.config/opencode/skills",
+    "source": "https://github.com/tontinton/maki/blob/main/site/docs/content/skills/_index.md"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.agents/skills",
+    "source": "https://github.com/tontinton/maki/blob/main/site/docs/content/skills/_index.md"
+   },
+   {
+    "scope": "user",
+    "part": "mcp",
+    "path": "~/.config/maki/mcp.toml",
+    "source": "https://github.com/tontinton/maki/blob/main/site/docs/content/mcp/_index.md"
+   },
+   {
+    "scope": "user",
+    "part": "permissions",
+    "path": "~/.config/maki/permissions.toml",
+    "source": "https://github.com/tontinton/maki/blob/main/site/docs/content/permissions/_index.md"
+   }
+  ],
+  "fx": [
+   {
+    "scope": "project",
+    "part": "rules",
+    "path": "AGENTS.md",
+    "source": "https://fx.sh/docs/configure-fx/project-instructions.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".fx/skills",
+    "source": "https://fx.sh/docs/capabilities/skills.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": "skills",
+    "source": "https://fx.sh/docs/capabilities/skills.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".opencode/skills",
+    "source": "https://fx.sh/docs/capabilities/skills.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".codex/skills",
+    "source": "https://fx.sh/docs/capabilities/skills.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".claude/skills",
+    "source": "https://fx.sh/docs/capabilities/skills.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".agents/skills",
+    "source": "https://fx.sh/docs/capabilities/skills.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".claw/skills",
+    "source": "https://fx.sh/docs/capabilities/skills.md"
+   },
+   {
+    "scope": "project",
+    "part": "mcp",
+    "path": ".mcp.json",
+    "source": "https://fx.sh/docs/capabilities/mcp.md"
+   },
+   {
+    "scope": "project",
+    "part": "hooks",
+    "path": ".fx/hooks.json",
+    "source": "https://raw.githubusercontent.com/vercel-labs/fx/main/src/core/hooks_host/loader.zig"
+   },
+   {
+    "scope": "user",
+    "part": "rules",
+    "path": "~/.fx/AGENTS.md",
+    "source": "https://fx.sh/docs/configure-fx/project-instructions.md"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.fx/skills",
+    "source": "https://fx.sh/docs/capabilities/skills.md"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.config/opencode/skills",
+    "source": "https://fx.sh/docs/capabilities/skills.md"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.codex/skills",
+    "source": "https://fx.sh/docs/capabilities/skills.md"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.claude/skills",
+    "source": "https://fx.sh/docs/capabilities/skills.md"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.agents/skills",
+    "source": "https://fx.sh/docs/capabilities/skills.md"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.claw/skills",
+    "source": "https://fx.sh/docs/capabilities/skills.md"
+   },
+   {
+    "scope": "user",
+    "part": "mcp",
+    "path": "~/.fx/mcp.json",
+    "source": "https://fx.sh/docs/capabilities/mcp/protocol.md"
+   },
+   {
+    "scope": "user",
+    "part": "hooks",
+    "path": "~/.fx/hooks.json",
+    "source": "https://raw.githubusercontent.com/vercel-labs/fx/main/src/core/hooks_host/loader.zig"
+   },
+   {
+    "scope": "user",
+    "part": "permissions",
+    "path": "~/.fx/settings.json",
+    "source": "https://fx.sh/docs/configure-fx/permissions.md"
+   }
+  ],
+  "openbitfun": [
+   {
+    "scope": "project",
+    "part": "rules",
+    "path": "AGENTS.md",
+    "source": "https://raw.githubusercontent.com/openBitFun/OpenBitFun/main/src/crates/services/services-core/src/workspace_instructions.rs"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".openbitfun/skills",
+    "source": "https://raw.githubusercontent.com/openBitFun/OpenBitFun/main/third_party/agent-sdk/src/crates/runtime/src/engine/skills/roots.rs"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".claude/skills",
+    "source": "https://raw.githubusercontent.com/openBitFun/OpenBitFun/main/third_party/agent-sdk/src/crates/runtime/src/engine/skills/roots.rs"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".codex/skills",
+    "source": "https://raw.githubusercontent.com/openBitFun/OpenBitFun/main/third_party/agent-sdk/src/crates/runtime/src/engine/skills/roots.rs"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".cursor/skills",
+    "source": "https://raw.githubusercontent.com/openBitFun/OpenBitFun/main/third_party/agent-sdk/src/crates/runtime/src/engine/skills/roots.rs"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".opencode/skills",
+    "source": "https://raw.githubusercontent.com/openBitFun/OpenBitFun/main/third_party/agent-sdk/src/crates/runtime/src/engine/skills/roots.rs"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".agents/skills",
+    "source": "https://raw.githubusercontent.com/openBitFun/OpenBitFun/main/third_party/agent-sdk/src/crates/runtime/src/engine/skills/roots.rs"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".dsh/skills",
+    "source": "https://raw.githubusercontent.com/openBitFun/OpenBitFun/main/third_party/agent-sdk/src/crates/runtime/src/engine/skills/roots.rs"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".pi/skills",
+    "source": "https://raw.githubusercontent.com/openBitFun/OpenBitFun/main/third_party/agent-sdk/src/crates/runtime/src/engine/skills/roots.rs"
+   },
+   {
+    "scope": "project",
+    "part": "hooks",
+    "path": ".openbitfun/config/hooks.json",
+    "source": "https://raw.githubusercontent.com/openBitFun/OpenBitFun/main/docs/features/agent-hooks.md"
+   },
+   {
+    "scope": "project",
+    "part": "permissions",
+    "path": ".openbitfun/config/tool_permissions.json",
+    "source": "https://raw.githubusercontent.com/openBitFun/OpenBitFun/main/src/crates/assembly/core/src/service/config/project_permission_store.rs"
+   },
+   {
+    "scope": "user",
+    "part": "rules",
+    "path": "~/.openbitfun/AGENTS.md",
+    "source": "https://raw.githubusercontent.com/openBitFun/OpenBitFun/main/src/crates/assembly/core/src/instruction_sources.rs"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/Library/Application Support/openbitfun/skills",
+    "source": "https://raw.githubusercontent.com/openBitFun/OpenBitFun/main/src/crates/assembly/core/src/infrastructure/app_paths/path_manager.rs"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.claude/skills",
+    "source": "https://raw.githubusercontent.com/openBitFun/OpenBitFun/main/third_party/agent-sdk/src/crates/runtime/src/engine/skills/roots.rs"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.codex/skills",
+    "source": "https://raw.githubusercontent.com/openBitFun/OpenBitFun/main/third_party/agent-sdk/src/crates/runtime/src/engine/skills/roots.rs"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.cursor/skills",
+    "source": "https://raw.githubusercontent.com/openBitFun/OpenBitFun/main/third_party/agent-sdk/src/crates/runtime/src/engine/skills/roots.rs"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.opencode/skills",
+    "source": "https://raw.githubusercontent.com/openBitFun/OpenBitFun/main/third_party/agent-sdk/src/crates/runtime/src/engine/skills/roots.rs"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.agents/skills",
+    "source": "https://raw.githubusercontent.com/openBitFun/OpenBitFun/main/third_party/agent-sdk/src/crates/runtime/src/engine/skills/roots.rs"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.dsh/skills",
+    "source": "https://raw.githubusercontent.com/openBitFun/OpenBitFun/main/third_party/agent-sdk/src/crates/runtime/src/engine/skills/roots.rs"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.pi/agent/skills",
+    "source": "https://raw.githubusercontent.com/openBitFun/OpenBitFun/main/third_party/agent-sdk/src/crates/runtime/src/engine/skills/roots.rs"
+   },
+   {
+    "scope": "user",
+    "part": "mcp",
+    "path": "~/Library/Application Support/openbitfun/config/app.json",
+    "source": "https://raw.githubusercontent.com/openBitFun/OpenBitFun/main/src/crates/services/services-integrations/src/mcp/config/cursor_format.rs"
+   },
+   {
+    "scope": "user",
+    "part": "hooks",
+    "path": "~/Library/Application Support/openbitfun/config/hooks.json",
+    "source": "https://raw.githubusercontent.com/openBitFun/OpenBitFun/main/docs/features/agent-hooks.md"
+   }
+  ],
+  "mimo-code": [
+   {
+    "scope": "project",
+    "part": "rules",
+    "path": "AGENTS.md",
+    "source": "https://raw.githubusercontent.com/XiaomiMiMo/MiMo-Code/main/packages/cli/src/session/instruction.ts"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".mimocode/skills",
+    "source": "https://raw.githubusercontent.com/XiaomiMiMo/MiMo-Code/main/README.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".agents/skills",
+    "source": "https://raw.githubusercontent.com/XiaomiMiMo/MiMo-Code/main/README.md"
+   },
+   {
+    "scope": "project",
+    "part": "mcp",
+    "path": ".mimocode/mimocode.jsonc",
+    "source": "https://raw.githubusercontent.com/XiaomiMiMo/MiMo-Code/main/README.md"
+   },
+   {
+    "scope": "project",
+    "part": "permissions",
+    "path": ".mimocode/mimocode.jsonc",
+    "source": "https://raw.githubusercontent.com/XiaomiMiMo/MiMo-Code/main/packages/cli/src/skill/builtin/.bundle/mimocode-docs/reference/permissions.md"
+   },
+   {
+    "scope": "user",
+    "part": "rules",
+    "path": "~/.config/mimocode/AGENTS.md",
+    "source": "https://raw.githubusercontent.com/XiaomiMiMo/MiMo-Code/main/packages/cli/src/session/instruction.ts"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.config/mimocode/skills",
+    "source": "https://raw.githubusercontent.com/XiaomiMiMo/MiMo-Code/main/README.md"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.agents/skills",
+    "source": "https://raw.githubusercontent.com/XiaomiMiMo/MiMo-Code/main/README.md"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.mimocode/skills",
+    "source": "https://raw.githubusercontent.com/XiaomiMiMo/MiMo-Code/main/packages/cli/src/config/paths.ts"
+   },
+   {
+    "scope": "user",
+    "part": "mcp",
+    "path": "~/.config/mimocode/mimocode.jsonc",
+    "source": "https://raw.githubusercontent.com/XiaomiMiMo/MiMo-Code/main/README.md"
+   },
+   {
+    "scope": "user",
+    "part": "permissions",
+    "path": "~/.config/mimocode/mimocode.jsonc",
+    "source": "https://raw.githubusercontent.com/XiaomiMiMo/MiMo-Code/main/packages/cli/src/skill/builtin/.bundle/mimocode-docs/reference/permissions.md"
+   }
+  ],
+  "bb": [
+   {
+    "scope": "project",
+    "part": "rules",
+    "path": ".bb/AGENTS.md",
+    "source": "https://raw.githubusercontent.com/get-bb/bb/main/docs/configuration.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".bb/skills",
+    "source": "https://raw.githubusercontent.com/get-bb/bb/main/docs/configuration.md"
+   },
+   {
+    "scope": "user",
+    "part": "rules",
+    "path": "~/.bb/AGENTS.md",
+    "source": "https://raw.githubusercontent.com/get-bb/bb/main/docs/configuration.md"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.bb/skills",
+    "source": "https://raw.githubusercontent.com/get-bb/bb/main/docs/configuration.md"
+   }
+  ],
+  "gajae-code": [
+   {
+    "scope": "project",
+    "part": "rules",
+    "path": "AGENTS.md",
+    "source": "https://raw.githubusercontent.com/Yeachan-Heo/gajae-code/main/packages/coding-agent/src/discovery/agents-md.ts"
+   },
+   {
+    "scope": "project",
+    "part": "file rules",
+    "path": ".gjc/rules",
+    "source": "https://raw.githubusercontent.com/Yeachan-Heo/gajae-code/main/packages/coding-agent/src/discovery/helpers.ts"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".gjc/skills",
+    "source": "https://raw.githubusercontent.com/Yeachan-Heo/gajae-code/main/docs/skills.md"
+   },
+   {
+    "scope": "project",
+    "part": "mcp",
+    "path": ".gjc/mcp.json",
+    "source": "https://raw.githubusercontent.com/Yeachan-Heo/gajae-code/main/packages/coding-agent/src/config/mcp-schema.json"
+   },
+   {
+    "scope": "user",
+    "part": "rules",
+    "path": "~/.gjc/agent/AGENTS.md",
+    "source": "https://raw.githubusercontent.com/Yeachan-Heo/gajae-code/main/packages/coding-agent/src/discovery/builtin.ts"
+   },
+   {
+    "scope": "user",
+    "part": "file rules",
+    "path": "~/.gjc/agent/rules",
+    "source": "https://raw.githubusercontent.com/Yeachan-Heo/gajae-code/main/packages/coding-agent/src/discovery/helpers.ts"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.gjc/agent/skills",
+    "source": "https://raw.githubusercontent.com/Yeachan-Heo/gajae-code/main/docs/skills.md"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.gjc/skills",
+    "source": "https://raw.githubusercontent.com/Yeachan-Heo/gajae-code/main/docs/skills.md"
+   },
+   {
+    "scope": "user",
+    "part": "mcp",
+    "path": "~/.gjc/agent/mcp.json",
+    "source": "https://raw.githubusercontent.com/Yeachan-Heo/gajae-code/main/packages/coding-agent/src/config/mcp-schema.json"
+   }
+  ],
+  "adal": [
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".adal/skills",
+    "source": "https://raw.githubusercontent.com/SylphAI-Inc/skills/main/README.md"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.adal/skills",
+    "source": "https://raw.githubusercontent.com/SylphAI-Inc/skills/main/README.md"
+   }
+  ],
+  "autohand-code": [
+   {
+    "scope": "project",
+    "part": "rules",
+    "path": "AGENTS.md",
+    "source": "https://raw.githubusercontent.com/autohandai/code-cli/main/src/core/agent/AgentContextRuntime.ts"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".autohand/skills",
+    "source": "https://raw.githubusercontent.com/autohandai/code-cli/main/docs/agent-skills.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".agents/skills",
+    "source": "https://raw.githubusercontent.com/autohandai/code-cli/main/docs/agent-skills.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".agent/skills",
+    "source": "https://raw.githubusercontent.com/autohandai/code-cli/main/docs/agent-skills.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".claude/skills",
+    "source": "https://raw.githubusercontent.com/autohandai/code-cli/main/docs/agent-skills.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": "skills",
+    "source": "https://raw.githubusercontent.com/autohandai/code-cli/main/docs/agent-skills.md"
+   },
+   {
+    "scope": "project",
+    "part": "mcp",
+    "path": ".autohand/config.json",
+    "source": "https://raw.githubusercontent.com/autohandai/code-cli/main/docs/config-reference.md"
+   },
+   {
+    "scope": "project",
+    "part": "hooks",
+    "path": ".autohand/config.json",
+    "source": "https://raw.githubusercontent.com/autohandai/code-cli/main/docs/hooks.md"
+   },
+   {
+    "scope": "project",
+    "part": "permissions",
+    "path": ".autohand/settings.local.json",
+    "source": "https://raw.githubusercontent.com/autohandai/code-cli/main/docs/config-reference.md"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.autohand/skills",
+    "source": "https://raw.githubusercontent.com/autohandai/code-cli/main/docs/agent-skills.md"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.agents/skills",
+    "source": "https://raw.githubusercontent.com/autohandai/code-cli/main/docs/agent-skills.md"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.agent/skills",
+    "source": "https://raw.githubusercontent.com/autohandai/code-cli/main/docs/agent-skills.md"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.claude/skills",
+    "source": "https://raw.githubusercontent.com/autohandai/code-cli/main/docs/agent-skills.md"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.codex/skills",
+    "source": "https://raw.githubusercontent.com/autohandai/code-cli/main/docs/agent-skills.md"
+   },
+   {
+    "scope": "user",
+    "part": "mcp",
+    "path": "~/.autohand/config.json",
+    "source": "https://raw.githubusercontent.com/autohandai/code-cli/main/docs/config-reference.md"
+   },
+   {
+    "scope": "user",
+    "part": "hooks",
+    "path": "~/.autohand/config.json",
+    "source": "https://raw.githubusercontent.com/autohandai/code-cli/main/docs/hooks.md"
+   },
+   {
+    "scope": "user",
+    "part": "permissions",
+    "path": "~/.autohand/config.json",
+    "source": "https://raw.githubusercontent.com/autohandai/code-cli/main/docs/config-reference.md"
+   }
+  ],
+  "codearts": [
+   {
+    "scope": "project",
+    "part": "rules",
+    "path": "AGENTS.md",
+    "source": "https://support.huaweicloud.com/usermanual-codeartsagent/codeartsagent-usermanual-pdf.pdf"
+   },
+   {
+    "scope": "project",
+    "part": "file rules",
+    "path": ".codeartsdoer/rule",
+    "source": "https://support.huaweicloud.com/usermanual-codeartsagent/codeartsagent-usermanual-pdf.pdf"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".codeartsdoer/skills",
+    "source": "https://support.huaweicloud.com/usermanual-codeartsagent/codeartsagent-usermanual-pdf.pdf"
+   },
+   {
+    "scope": "project",
+    "part": "mcp",
+    "path": ".codeartsdoer/codearts_cli.jsonc",
+    "source": "https://support.huaweicloud.com/intl/zh-cn/usermanual-cli/codeartsagent-usermanual-cli-pdf.pdf"
+   },
+   {
+    "scope": "user",
+    "part": "rules",
+    "path": "~/.codeartsdoer/AGENTS.md",
+    "source": "https://support.huaweicloud.com/usermanual-codeartsagent/codeartsagent-usermanual-pdf.pdf"
+   },
+   {
+    "scope": "user",
+    "part": "file rules",
+    "path": "~/.codeartsdoer/rule",
+    "source": "https://support.huaweicloud.com/usermanual-codeartsagent/codeartsagent-usermanual-pdf.pdf"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.codeartsdoer/skills",
+    "source": "https://support.huaweicloud.com/usermanual-codeartsagent/codeartsagent-usermanual-pdf.pdf"
+   },
+   {
+    "scope": "user",
+    "part": "mcp",
+    "path": "~/.codeartsdoer/codearts_cli.jsonc",
+    "source": "https://support.huaweicloud.com/intl/zh-cn/usermanual-cli/codeartsagent-usermanual-cli-pdf.pdf"
+   },
+   {
+    "scope": "user",
+    "part": "permissions",
+    "path": "~/.codeartsdoer/cli-data/storage/permission/global.json",
+    "source": "https://support.huaweicloud.com/intl/zh-cn/usermanual-cli/codeartsagent-usermanual-cli-pdf.pdf"
+   }
+  ],
+  "codestudio": [
+   {
+    "scope": "project",
+    "part": "rules",
+    "path": "AGENTS.md",
+    "source": "https://docs.boldcreate.ai/cli/extensibility/project-context-and-instruction-files"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".boldcreate/skills",
+    "source": "https://docs.boldcreate.ai/cli/extensibility/skills"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".codestudio/skills",
+    "source": "https://docs.boldcreate.ai/cli/extensibility/skills"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".claude/skills",
+    "source": "https://docs.boldcreate.ai/cli/extensibility/skills"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".github/skills",
+    "source": "https://docs.boldcreate.ai/cli/extensibility/skills"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".deepagents/skills",
+    "source": "https://docs.boldcreate.ai/cli/extensibility/skills"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".agents/skills",
+    "source": "https://docs.boldcreate.ai/cli/extensibility/skills"
+   },
+   {
+    "scope": "project",
+    "part": "mcp",
+    "path": ".boldcreate/mcp.json",
+    "source": "https://docs.boldcreate.ai/cli/extensibility/mcp-servers"
+   },
+   {
+    "scope": "user",
+    "part": "rules",
+    "path": "~/.boldcreate/AGENTS.md",
+    "source": "https://docs.boldcreate.ai/cli/extensibility/project-context-and-instruction-files"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.boldcreate/skills",
+    "source": "https://docs.boldcreate.ai/cli/extensibility/skills"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.codestudio/skills",
+    "source": "https://docs.boldcreate.ai/cli/extensibility/skills"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.claude/skills",
+    "source": "https://docs.boldcreate.ai/cli/extensibility/skills"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.agents/skills",
+    "source": "https://docs.boldcreate.ai/cli/extensibility/skills"
+   },
+   {
+    "scope": "user",
+    "part": "mcp",
+    "path": "~/.boldcreate/mcp.json",
+    "source": "https://docs.boldcreate.ai/cli/extensibility/mcp-servers"
+   },
+   {
+    "scope": "user",
+    "part": "permissions",
+    "path": "~/.boldcreate/settings.json",
+    "source": "https://docs.boldcreate.ai/cli/features/approvals-and-safety"
+   }
+  ],
+  "comate": [
+   {
+    "scope": "project",
+    "part": "rules",
+    "path": "AGENTS.md",
+    "source": "https://baiducomate.gallerycdn.vsassets.io/extensions/baiducomate/comate/4.16.0/1795694889139/Microsoft.VisualStudio.Services.Content.Changelog"
+   }
+  ],
+  "cuga": [
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".cuga/skills",
+    "source": "https://raw.githubusercontent.com/cuga-project/cuga-agent/main/docs/readme/configuration-guide.md"
+   },
+   {
+    "scope": "project",
+    "part": "mcp",
+    "path": "(file named by MCP_SERVERS_FILE, usually mcp_servers.yaml)",
+    "source": "https://raw.githubusercontent.com/cuga-project/cuga-agent/main/docs/examples/cuga_with_runtime_tools/mcp_servers.yaml"
+   }
+  ],
+  "deepseek-harness": [
+   {
+    "scope": "project",
+    "part": "rules",
+    "path": "AGENTS.md",
+    "source": "https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/master/packages/context/agent-instructions/README.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".dsh/skills",
+    "source": "https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/master/docs/subsystems/skills.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".agents/skills",
+    "source": "https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/master/docs/subsystems/skills.md"
+   },
+   {
+    "scope": "user",
+    "part": "rules",
+    "path": "~/.dsh/AGENTS.md",
+    "source": "https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/master/packages/context/agent-instructions/README.md"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.dsh/skills",
+    "source": "https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/master/docs/subsystems/skills.md"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.agents/skills",
+    "source": "https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/master/docs/subsystems/skills.md"
+   },
+   {
+    "scope": "user",
+    "part": "mcp",
+    "path": "~/.dsh/cordis.patch.yml",
+    "source": "https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/master/packages/mcp/mcp-manager/README.md"
+   }
+  ],
+  "dexto": [
+   {
+    "scope": "project",
+    "part": "rules",
+    "path": "AGENTS.md",
+    "source": "https://raw.githubusercontent.com/truffle-ai/dexto/main/packages/agent-management/src/config/discover-prompts.ts"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".agents/skills",
+    "source": "https://raw.githubusercontent.com/truffle-ai/dexto/main/packages/agent-management/src/plugins/discover-skills.ts"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".dexto/skills",
+    "source": "https://raw.githubusercontent.com/truffle-ai/dexto/main/packages/agent-management/src/plugins/discover-skills.ts"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": "skills",
+    "source": "https://raw.githubusercontent.com/truffle-ai/dexto/main/packages/agent-management/src/plugins/discover-skills.ts"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.agents/skills",
+    "source": "https://raw.githubusercontent.com/truffle-ai/dexto/main/packages/agent-management/src/plugins/discover-skills.ts"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.dexto/skills",
+    "source": "https://raw.githubusercontent.com/truffle-ai/dexto/main/packages/agent-management/src/plugins/discover-skills.ts"
+   }
+  ],
+  "eve": [
+   {
+    "scope": "project",
+    "part": "rules",
+    "path": "agent/instructions.md",
+    "source": "https://eve.dev/docs/instructions.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": "agent/skills",
+    "source": "https://eve.dev/docs/skills.md"
+   }
+  ],
+  "jazz": [
+   {
+    "scope": "project",
+    "part": "rules",
+    "path": "AGENTS.md",
+    "source": "https://github.com/lvndry/jazz/blob/HEAD/packages/core/src/agent/project-instructions.ts"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": "skills",
+    "source": "https://github.com/lvndry/jazz/blob/HEAD/docs/concepts/skills.md"
+   },
+   {
+    "scope": "project",
+    "part": "mcp",
+    "path": ".agents/mcp.json",
+    "source": "https://github.com/lvndry/jazz/blob/HEAD/docs/configure/mcp.md"
+   },
+   {
+    "scope": "user",
+    "part": "rules",
+    "path": "~/.agents/AGENTS.md",
+    "source": "https://github.com/lvndry/jazz/blob/HEAD/packages/core/src/agent/project-instructions.ts"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.jazz/skills",
+    "source": "https://github.com/lvndry/jazz/blob/HEAD/docs/concepts/skills.md"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.agents/skills",
+    "source": "https://github.com/lvndry/jazz/blob/HEAD/docs/concepts/skills.md"
+   },
+   {
+    "scope": "user",
+    "part": "mcp",
+    "path": "~/.agents/mcp.json",
+    "source": "https://github.com/lvndry/jazz/blob/HEAD/docs/configure/mcp.md"
+   },
+   {
+    "scope": "user",
+    "part": "permissions",
+    "path": "~/.jazz/config.json",
+    "source": "https://github.com/lvndry/jazz/blob/HEAD/docs/security/approvals.md"
+   }
+  ],
+  "kimchi": [
+   {
+    "scope": "project",
+    "part": "rules",
+    "path": "AGENTS.md",
+    "source": "https://github.com/getkimchi/kimchi/blob/HEAD/README.md"
+   },
+   {
+    "scope": "project",
+    "part": "file rules",
+    "path": ".agents/rules",
+    "source": "https://github.com/getkimchi/kimchi/blob/HEAD/docs/agents-rules.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".kimchi/skills",
+    "source": "https://github.com/getkimchi/kimchi/blob/HEAD/docs/project-trust.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".agents/skills",
+    "source": "https://github.com/getkimchi/kimchi/blob/HEAD/docs/project-trust.md"
+   },
+   {
+    "scope": "project",
+    "part": "mcp",
+    "path": ".kimchi/mcp.json",
+    "source": "https://github.com/getkimchi/kimchi/blob/HEAD/docs/mcp-project-overrides.md"
+   },
+   {
+    "scope": "project",
+    "part": "hooks",
+    "path": ".kimchi/hooks.json",
+    "source": "https://github.com/getkimchi/kimchi/blob/HEAD/src/extensions/kimchi-hooks/definition.ts"
+   },
+   {
+    "scope": "project",
+    "part": "permissions",
+    "path": ".kimchi/permissions.json",
+    "source": "https://github.com/getkimchi/kimchi/blob/HEAD/src/extensions/permissions/config.ts"
+   },
+   {
+    "scope": "user",
+    "part": "rules",
+    "path": "~/.config/kimchi/harness/AGENTS.md",
+    "source": "https://github.com/getkimchi/kimchi/blob/HEAD/README.md"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.config/kimchi/harness/skills",
+    "source": "https://github.com/getkimchi/kimchi/blob/HEAD/docs/skills-autoload.md"
+   },
+   {
+    "scope": "user",
+    "part": "mcp",
+    "path": "~/.config/kimchi/harness/mcp.json",
+    "source": "https://github.com/getkimchi/kimchi/blob/HEAD/docs/mcp-project-overrides.md"
+   },
+   {
+    "scope": "user",
+    "part": "hooks",
+    "path": "~/.config/kimchi/harness/hooks/bash/*.sh",
+    "source": "https://github.com/getkimchi/kimchi/blob/HEAD/docs/hooks.md"
+   },
+   {
+    "scope": "user",
+    "part": "permissions",
+    "path": "~/.config/kimchi/harness/permissions.json",
+    "source": "https://github.com/getkimchi/kimchi/blob/HEAD/src/extensions/permissions/config.ts"
+   }
+  ],
+  "kode": [
+   {
+    "scope": "project",
+    "part": "rules",
+    "path": "AGENTS.md",
+    "source": "https://github.com/shareAI-lab/Kode-CLI/blob/HEAD/README.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".kode/skills",
+    "source": "https://github.com/shareAI-lab/Kode-CLI/blob/HEAD/docs/compatibility.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".claude/skills",
+    "source": "https://github.com/shareAI-lab/Kode-CLI/blob/HEAD/docs/compatibility.md"
+   },
+   {
+    "scope": "project",
+    "part": "mcp",
+    "path": ".mcp.json",
+    "source": "https://github.com/shareAI-lab/Kode-CLI/blob/HEAD/docs/mcp.md"
+   },
+   {
+    "scope": "project",
+    "part": "hooks",
+    "path": ".kode/settings.json",
+    "source": "https://github.com/shareAI-lab/Kode-CLI/blob/HEAD/packages/core/src/hooks/registry.ts"
+   },
+   {
+    "scope": "project",
+    "part": "permissions",
+    "path": ".kode/settings.json",
+    "source": "https://github.com/shareAI-lab/Kode-CLI/blob/HEAD/packages/config/src/files.ts"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.kode/skills",
+    "source": "https://github.com/shareAI-lab/Kode-CLI/blob/HEAD/docs/compatibility.md"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.claude/skills",
+    "source": "https://github.com/shareAI-lab/Kode-CLI/blob/HEAD/docs/compatibility.md"
+   },
+   {
+    "scope": "user",
+    "part": "mcp",
+    "path": "~/.kode.json",
+    "source": "https://github.com/shareAI-lab/Kode-CLI/blob/HEAD/docs/develop/configuration.md"
+   },
+   {
+    "scope": "user",
+    "part": "hooks",
+    "path": "~/.kode/settings.json",
+    "source": "https://github.com/shareAI-lab/Kode-CLI/blob/HEAD/packages/core/src/hooks/registry.ts"
+   },
+   {
+    "scope": "user",
+    "part": "permissions",
+    "path": "~/.kode/settings.json",
+    "source": "https://github.com/shareAI-lab/Kode-CLI/blob/HEAD/packages/config/src/files.ts"
+   }
+  ],
+  "loaf": [
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".agents/skills",
+    "source": "https://github.com/veyzyn/loaf/blob/HEAD/docs/skills.md"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.loaf/skills",
+    "source": "https://github.com/veyzyn/loaf/blob/HEAD/docs/skills.md"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.agents/skills",
+    "source": "https://github.com/veyzyn/loaf/blob/HEAD/docs/skills.md"
+   }
+  ],
+  "mcpjam": [
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".mcpjam/skills",
+    "source": "https://docs.mcpjam.com/inspector/skills.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".claude/skills",
+    "source": "https://docs.mcpjam.com/inspector/skills.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".agents/skills",
+    "source": "https://docs.mcpjam.com/inspector/skills.md"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.mcpjam/skills",
+    "source": "https://docs.mcpjam.com/inspector/skills.md"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.claude/skills",
+    "source": "https://docs.mcpjam.com/inspector/skills.md"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.agents/skills",
+    "source": "https://docs.mcpjam.com/inspector/skills.md"
+   }
+  ],
+  "minimax-code": [
+   {
+    "scope": "project",
+    "part": "rules",
+    "path": "AGENTS.md",
+    "source": "https://agent.minimax.io/docs/cli/configuration.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".minimax/skills",
+    "source": "https://github.com/MiniMax-AI/minimax-code/blob/HEAD/packages/local-runtime/src/skills/roots.ts"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".claude/skills",
+    "source": "https://github.com/MiniMax-AI/minimax-code/blob/HEAD/packages/local-runtime/src/skills/roots.ts"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".agents/skills",
+    "source": "https://github.com/MiniMax-AI/minimax-code/blob/HEAD/packages/local-runtime/src/skills/roots.ts"
+   },
+   {
+    "scope": "project",
+    "part": "mcp",
+    "path": ".mcp.json",
+    "source": "https://github.com/MiniMax-AI/minimax-code/blob/HEAD/packages/local-runtime-v2/docs/project-mcp.md"
+   },
+   {
+    "scope": "project",
+    "part": "hooks",
+    "path": ".minimax/hooks.json",
+    "source": "https://github.com/MiniMax-AI/minimax-code/blob/HEAD/packages/local-runtime-v2/src/service/hook-config/hook-config-files.ts"
+   },
+   {
+    "scope": "user",
+    "part": "rules",
+    "path": "~/.minimax/AGENTS.md",
+    "source": "https://github.com/MiniMax-AI/minimax-code/blob/HEAD/packages/local-runtime-v2/src/service/turn-system/persistence/global-instructions.ts"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.minimax/skills",
+    "source": "https://github.com/MiniMax-AI/minimax-code/blob/HEAD/packages/local-runtime/src/skills/roots.ts"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.claude/skills",
+    "source": "https://github.com/MiniMax-AI/minimax-code/blob/HEAD/packages/local-runtime/src/skills/roots.ts"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.codex/skills",
+    "source": "https://github.com/MiniMax-AI/minimax-code/blob/HEAD/packages/local-runtime/src/skills/roots.ts"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.agents/skills",
+    "source": "https://github.com/MiniMax-AI/minimax-code/blob/HEAD/packages/local-runtime/src/skills/roots.ts"
+   },
+   {
+    "scope": "user",
+    "part": "mcp",
+    "path": "~/.minimax/mcp.json",
+    "source": "https://agent.minimax.io/docs/code/agents/mcp.md"
+   },
+   {
+    "scope": "user",
+    "part": "hooks",
+    "path": "~/.minimax/hooks.json",
+    "source": "https://github.com/MiniMax-AI/minimax-code/blob/HEAD/packages/local-runtime-v2/src/service/hook-config/hook-config-files.ts"
+   },
+   {
+    "scope": "user",
+    "part": "permissions",
+    "path": "~/.minimax/config.yaml",
+    "source": "https://agent.minimax.io/docs/cli/configuration.md"
+   }
+  ],
+  "neovate": [
+   {
+    "scope": "project",
+    "part": "rules",
+    "path": "AGENTS.md",
+    "source": "https://github.com/neovateai/neovate-code/blob/HEAD/src/rules.ts"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".neovate/skills",
+    "source": "https://github.com/neovateai/neovate-code/blob/HEAD/src/skill.ts"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".claude/skills",
+    "source": "https://github.com/neovateai/neovate-code/blob/HEAD/src/skill.ts"
+   },
+   {
+    "scope": "project",
+    "part": "mcp",
+    "path": ".neovate/config.json",
+    "source": "https://github.com/neovateai/neovate-code/blob/HEAD/src/config.ts"
+   },
+   {
+    "scope": "user",
+    "part": "rules",
+    "path": "~/.neovate/AGENTS.md",
+    "source": "https://github.com/neovateai/neovate-code/blob/HEAD/src/rules.ts"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.neovate/skills",
+    "source": "https://github.com/neovateai/neovate-code/blob/HEAD/src/skill.ts"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.claude/skills",
+    "source": "https://github.com/neovateai/neovate-code/blob/HEAD/src/skill.ts"
+   },
+   {
+    "scope": "user",
+    "part": "mcp",
+    "path": "~/.neovate/config.json",
+    "source": "https://github.com/neovateai/neovate-code/blob/HEAD/src/config.ts"
+   },
+   {
+    "scope": "user",
+    "part": "permissions",
+    "path": "~/.neovate/config.json",
+    "source": "https://github.com/neovateai/neovate-code/blob/HEAD/src/config.ts"
+   }
+  ],
+  "ona": [
+   {
+    "scope": "project",
+    "part": "rules",
+    "path": "AGENTS.md",
+    "source": "https://ona.com/docs/ona/agents-md.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".ona/skills",
+    "source": "https://ona.com/docs/ona/agents/skills.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".claude/skills",
+    "source": "https://ona.com/docs/ona/agents/skills.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".agents/skills",
+    "source": "https://ona.com/docs/ona/agents/skills.md"
+   },
+   {
+    "scope": "project",
+    "part": "mcp",
+    "path": ".ona/mcp-config.json",
+    "source": "https://ona.com/docs/ona/mcp.md"
+   }
+  ],
+  "pochi": [
+   {
+    "scope": "project",
+    "part": "rules",
+    "path": "AGENTS.md",
+    "source": "https://github.com/TabbyML/pochi/blob/HEAD/packages/docs/content/docs/rules.mdx"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".pochi/skills",
+    "source": "https://github.com/TabbyML/pochi/blob/HEAD/packages/docs/content/docs/skills.mdx"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".agents/skills",
+    "source": "https://github.com/TabbyML/pochi/blob/HEAD/packages/docs/content/docs/skills.mdx"
+   },
+   {
+    "scope": "project",
+    "part": "mcp",
+    "path": ".pochi/config.jsonc",
+    "source": "https://github.com/TabbyML/pochi/blob/HEAD/packages/docs/content/docs/mcp.mdx"
+   },
+   {
+    "scope": "user",
+    "part": "rules",
+    "path": "~/.pochi/README.pochi.md",
+    "source": "https://github.com/TabbyML/pochi/blob/HEAD/packages/docs/content/docs/rules.mdx"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.pochi/skills",
+    "source": "https://github.com/TabbyML/pochi/blob/HEAD/packages/docs/content/docs/skills.mdx"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.agents/skills",
+    "source": "https://github.com/TabbyML/pochi/blob/HEAD/packages/docs/content/docs/skills.mdx"
+   },
+   {
+    "scope": "user",
+    "part": "mcp",
+    "path": "~/.pochi/config.jsonc",
+    "source": "https://github.com/TabbyML/pochi/blob/HEAD/packages/docs/content/docs/mcp.mdx"
+   }
+  ],
+  "posit-assistant": [
+   {
+    "scope": "project",
+    "part": "rules",
+    "path": "AGENTS.md",
+    "source": "https://assistant.posit.co/docs/features/memory/"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".posit/assistant/skills",
+    "source": "https://assistant.posit.co/docs/features/skills/"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".agents/skills",
+    "source": "https://assistant.posit.co/docs/features/skills/"
+   },
+   {
+    "scope": "project",
+    "part": "mcp",
+    "path": ".posit/assistant/settings.json",
+    "source": "https://assistant.posit.co/docs/reference/mcp-servers"
+   },
+   {
+    "scope": "project",
+    "part": "hooks",
+    "path": ".posit/assistant/settings.json",
+    "source": "https://assistant.posit.co/docs/features/hooks/"
+   },
+   {
+    "scope": "project",
+    "part": "permissions",
+    "path": ".posit/assistant/settings.json",
+    "source": "https://assistant.posit.co/docs/features/permissions/"
+   },
+   {
+    "scope": "user",
+    "part": "rules",
+    "path": "~/.posit/assistant/AGENTS.md",
+    "source": "https://assistant.posit.co/docs/features/memory/"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.posit/assistant/skills",
+    "source": "https://assistant.posit.co/docs/features/skills/"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.agents/skills",
+    "source": "https://assistant.posit.co/docs/features/skills/"
+   },
+   {
+    "scope": "user",
+    "part": "mcp",
+    "path": "~/.posit/assistant/settings.json",
+    "source": "https://assistant.posit.co/docs/reference/mcp-servers"
+   },
+   {
+    "scope": "user",
+    "part": "hooks",
+    "path": "~/.posit/assistant/settings.json",
+    "source": "https://assistant.posit.co/docs/features/hooks/"
+   },
+   {
+    "scope": "user",
+    "part": "permissions",
+    "path": "~/.posit/assistant/settings.json",
+    "source": "https://assistant.posit.co/docs/features/permissions/"
+   }
+  ],
+  "verdent": [
+   {
+    "scope": "project",
+    "part": "rules",
+    "path": "AGENTS.md",
+    "source": "https://www.verdent.ai/docs/verdent-manager/configuration/rules.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".verdent/skills",
+    "source": "https://www.verdent.ai/docs/verdent-manager/core-features/skills.md"
+   },
+   {
+    "scope": "project",
+    "part": "mcp",
+    "path": ".mcp.json",
+    "source": "https://www.verdent.ai/docs/verdent-manager/configuration/mcp.md"
+   },
+   {
+    "scope": "user",
+    "part": "rules",
+    "path": "~/.verdent/VERDENT.md",
+    "source": "https://www.verdent.ai/docs/verdent-manager/configuration/rules.md"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.verdent/skills",
+    "source": "https://www.verdent.ai/docs/verdent-manager/core-features/skills.md"
+   },
+   {
+    "scope": "user",
+    "part": "mcp",
+    "path": "~/.verdent/mcp.json",
+    "source": "https://www.verdent.ai/docs/verdent-manager/configuration/mcp.md"
+   }
+  ],
+  "docker-agent": [
+   {
+    "scope": "project",
+    "part": "rules",
+    "path": "AGENTS.md",
+    "source": "https://github.com/docker/docker-agent/blob/main/pkg/config/sources/builtin-agents/default.yaml"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".agents/skills",
+    "source": "https://github.com/docker/docker-agent/blob/main/docs/features/skills/index.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".github/skills",
+    "source": "https://github.com/docker/docker-agent/blob/main/docs/features/skills/index.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".claude/skills",
+    "source": "https://github.com/docker/docker-agent/blob/main/docs/features/skills/index.md"
+   },
+   {
+    "scope": "user",
+    "part": "rules",
+    "path": "~/AGENTS.md",
+    "source": "https://github.com/docker/docker-agent/blob/main/docs/configuration/agents/index.md"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.agents/skills",
+    "source": "https://github.com/docker/docker-agent/blob/main/docs/features/skills/index.md"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.claude/skills",
+    "source": "https://github.com/docker/docker-agent/blob/main/docs/features/skills/index.md"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.codex/skills",
+    "source": "https://github.com/docker/docker-agent/blob/main/docs/features/skills/index.md"
+   },
+   {
+    "scope": "user",
+    "part": "hooks",
+    "path": "~/.config/cagent/config.yaml",
+    "source": "https://github.com/docker/docker-agent/blob/main/docs/configuration/hooks/index.md"
+   },
+   {
+    "scope": "user",
+    "part": "permissions",
+    "path": "~/.config/cagent/config.yaml",
+    "source": "https://github.com/docker/docker-agent/blob/main/docs/configuration/permissions/index.md"
+   }
+  ],
+  "shai": [
+   {
+    "scope": "project",
+    "part": "rules",
+    "path": "AGENTS.md",
+    "source": "https://github.com/ovh/shai/blob/main/README.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".shai/skills",
+    "source": "https://github.com/ovh/shai/blob/main/docs/skills.md"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.config/shai/skills",
+    "source": "https://github.com/ovh/shai/blob/main/docs/skills.md"
+   },
+   {
+    "scope": "user",
+    "part": "mcp",
+    "path": "~/.config/shai/agents/{name}.config.json",
+    "source": "https://github.com/ovh/shai/blob/main/shai-core/src/tools/mcp/mcp_config.rs"
+   }
+  ],
+  "costrict": [
+   {
+    "scope": "project",
+    "part": "rules",
+    "path": "AGENTS.md",
+    "source": "https://github.com/zgsm-ai/costrict/blob/main/src/core/prompts/sections/custom-instructions.ts"
+   },
+   {
+    "scope": "project",
+    "part": "file rules",
+    "path": ".roo/rules",
+    "source": "https://github.com/zgsm-ai/costrict/blob/main/src/core/prompts/sections/custom-instructions.ts"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".roo/skills",
+    "source": "https://github.com/zgsm-ai/costrict/blob/main/src/services/skills/SkillsManager.ts"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".claude/skills",
+    "source": "https://github.com/zgsm-ai/costrict/blob/main/src/services/skills/SkillsManager.ts"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".agents/skills",
+    "source": "https://github.com/zgsm-ai/costrict/blob/main/src/services/skills/SkillsManager.ts"
+   },
+   {
+    "scope": "project",
+    "part": "mcp",
+    "path": ".roo/mcp.json",
+    "source": "https://docs.costrict.ai/plugin/product-features/mcp"
+   },
+   {
+    "scope": "user",
+    "part": "file rules",
+    "path": "~/.roo/rules",
+    "source": "https://github.com/zgsm-ai/costrict/blob/main/src/services/roo-config/index.ts"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.roo/skills",
+    "source": "https://github.com/zgsm-ai/costrict/blob/main/src/services/skills/SkillsManager.ts"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.costrict/skills",
+    "source": "https://github.com/zgsm-ai/costrict/blob/main/src/services/skills/SkillsManager.ts"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.config/costrict/skills",
+    "source": "https://github.com/zgsm-ai/costrict/blob/main/src/services/skills/SkillsManager.ts"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.claude/skills",
+    "source": "https://github.com/zgsm-ai/costrict/blob/main/src/services/skills/SkillsManager.ts"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.agents/skills",
+    "source": "https://github.com/zgsm-ai/costrict/blob/main/src/services/skills/SkillsManager.ts"
+   }
+  ],
+  "costrict-cli": [
+   {
+    "scope": "project",
+    "part": "rules",
+    "path": "AGENTS.md",
+    "source": "https://docs.costrict.ai/cli/config/rules"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".costrict/skills",
+    "source": "https://docs.costrict.ai/cli/config/skills"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".claude/skills",
+    "source": "https://docs.costrict.ai/cli/config/skills"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".agents/skills",
+    "source": "https://github.com/zgsm-sangfor/opencode/blob/dev/packages/opencode/src/skill/index.ts"
+   },
+   {
+    "scope": "project",
+    "part": "mcp",
+    "path": "costrict.json",
+    "source": "https://docs.costrict.ai/cli/config/"
+   },
+   {
+    "scope": "project",
+    "part": "permissions",
+    "path": "costrict.json",
+    "source": "https://docs.costrict.ai/cli/config/"
+   },
+   {
+    "scope": "user",
+    "part": "rules",
+    "path": "~/.config/costrict/AGENTS.md",
+    "source": "https://docs.costrict.ai/cli/config/rules"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.config/costrict/skills",
+    "source": "https://github.com/zgsm-sangfor/opencode/blob/dev/packages/opencode/src/skill/index.ts"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.costrict/skills",
+    "source": "https://github.com/zgsm-sangfor/opencode/blob/dev/packages/opencode/src/skill/index.ts"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.claude/skills",
+    "source": "https://docs.costrict.ai/cli/config/skills"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.agents/skills",
+    "source": "https://github.com/zgsm-sangfor/opencode/blob/dev/packages/opencode/src/skill/index.ts"
+   },
+   {
+    "scope": "user",
+    "part": "mcp",
+    "path": "~/.config/costrict/costrict.json",
+    "source": "https://docs.costrict.ai/cli/config/mcp"
+   },
+   {
+    "scope": "user",
+    "part": "permissions",
+    "path": "~/.config/costrict/costrict.json",
+    "source": "https://docs.costrict.ai/cli/config/"
+   }
+  ],
+  "sourcecraft": [
+   {
+    "scope": "project",
+    "part": "rules",
+    "path": "AGENTS.md",
+    "source": "https://sourcecraft.dev/portal/docs/en/code-assistant/operations/chat-rules"
+   },
+   {
+    "scope": "project",
+    "part": "file rules",
+    "path": ".codeassistant/rules",
+    "source": "https://sourcecraft.dev/portal/docs/en/code-assistant/operations/chat-rules"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".codeassistant/skills",
+    "source": "https://sourcecraft.dev/portal/docs/en/code-assistant/operations/agent/skills"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".agents/skills",
+    "source": "https://sourcecraft.dev/portal/docs/en/code-assistant/operations/agent/skills"
+   },
+   {
+    "scope": "project",
+    "part": "mcp",
+    "path": ".codeassistant/mcp.json",
+    "source": "https://sourcecraft.dev/portal/docs/en/code-assistant/operations/agent/mcp/using-mcp-in-ca"
+   },
+   {
+    "scope": "user",
+    "part": "file rules",
+    "path": "~/.codeassistant/rules",
+    "source": "https://sourcecraft.dev/portal/docs/en/code-assistant/operations/chat-rules"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.codeassistant/skills",
+    "source": "https://sourcecraft.dev/portal/docs/en/code-assistant/operations/agent/skills"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.agents/skills",
+    "source": "https://sourcecraft.dev/portal/docs/en/code-assistant/operations/agent/skills"
+   }
+  ],
+  "lovable": [
+   {
+    "scope": "project",
+    "part": "rules",
+    "path": "AGENTS.md",
+    "source": "https://docs.lovable.dev/features/knowledge.md"
+   }
+  ],
+  "playcode": [
+   {
+    "scope": "project",
+    "part": "rules",
+    "path": "AGENTS.md",
+    "source": "https://playcode.io/docs/build/memory.md"
+   }
+  ],
+  "vercel-agent": [
+   {
+    "scope": "project",
+    "part": "rules",
+    "path": "AGENTS.md",
+    "source": "https://vercel.com/docs/agent/pr-review.md"
+   }
+  ],
+  "jetbrains-copilot": [
+   {
+    "scope": "project",
+    "part": "rules",
+    "path": ".github/copilot-instructions.md",
+    "source": "https://docs.github.com/en/copilot/how-tos/copilot-in-your-ide/customize-copilot/configure-custom-instructions/add-repository-instructions-in-your-ide?tool=jetbrains"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".github/skills",
+    "source": "https://docs.github.com/en/copilot/concepts/agents/about-agent-skills"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".claude/skills",
+    "source": "https://docs.github.com/en/copilot/concepts/agents/about-agent-skills"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".agents/skills",
+    "source": "https://docs.github.com/en/copilot/concepts/agents/about-agent-skills"
+   },
+   {
+    "scope": "project",
+    "part": "mcp",
+    "path": ".mcp.json",
+    "source": "https://github.com/microsoft/copilot-intellij-feedback/issues/2044#issuecomment-6318612373"
+   },
+   {
+    "scope": "project",
+    "part": "hooks",
+    "path": ".github/hooks/<name>.json",
+    "source": "https://github.blog/changelog/2026-03-11-major-agentic-capabilities-improvements-in-github-copilot-for-jetbrains-ides/"
+   },
+   {
+    "scope": "user",
+    "part": "rules",
+    "path": "~/.config/github-copilot/intellij/global-copilot-instructions.md",
+    "source": "https://docs.github.com/en/copilot/how-tos/copilot-in-your-ide/customize-copilot/configure-custom-instructions/add-repository-instructions-in-your-ide?tool=jetbrains"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.copilot/skills",
+    "source": "https://docs.github.com/en/copilot/concepts/agents/about-agent-skills"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.agents/skills",
+    "source": "https://docs.github.com/en/copilot/concepts/agents/about-agent-skills"
+   },
+   {
+    "scope": "user",
+    "part": "mcp",
+    "path": "~/.config/github-copilot/intellij/mcp.json",
+    "source": "https://docs.github.com/en/copilot/how-tos/context/model-context-protocol/extending-copilot-chat-with-mcp?tool=jetbrains"
+   }
+  ],
+  "visual-studio": [
+   {
+    "scope": "project",
+    "part": "rules",
+    "path": ".github/copilot-instructions.md",
+    "source": "https://learn.microsoft.com/en-us/visualstudio/ide/copilot-chat-context?view=visualstudio"
+   },
+   {
+    "scope": "project",
+    "part": "file rules",
+    "path": ".github/instructions",
+    "source": "https://learn.microsoft.com/en-us/visualstudio/ide/copilot-chat-context?view=visualstudio"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".github/skills",
+    "source": "https://learn.microsoft.com/en-us/visualstudio/releases/2026/release-notes"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".claude/skills",
+    "source": "https://learn.microsoft.com/en-us/visualstudio/releases/2026/release-notes"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".agents/skills",
+    "source": "https://learn.microsoft.com/en-us/visualstudio/releases/2026/release-notes"
+   },
+   {
+    "scope": "project",
+    "part": "mcp",
+    "path": ".mcp.json",
+    "source": "https://learn.microsoft.com/en-us/visualstudio/ide/mcp-servers?view=visualstudio"
+   },
+   {
+    "scope": "user",
+    "part": "rules",
+    "path": "%USERPROFILE%/copilot-instructions.md",
+    "source": "https://learn.microsoft.com/en-us/visualstudio/ide/copilot-chat-context?view=visualstudio"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.copilot/skills",
+    "source": "https://learn.microsoft.com/en-us/visualstudio/releases/2026/release-notes"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.claude/skills",
+    "source": "https://learn.microsoft.com/en-us/visualstudio/releases/2026/release-notes"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.agents/skills",
+    "source": "https://learn.microsoft.com/en-us/visualstudio/releases/2026/release-notes"
+   },
+   {
+    "scope": "user",
+    "part": "mcp",
+    "path": "%USERPROFILE%\\.mcp.json",
+    "source": "https://learn.microsoft.com/en-us/visualstudio/ide/mcp-servers?view=visualstudio"
+   }
+  ],
+  "lm-studio": [
+   {
+    "scope": "user",
+    "part": "mcp",
+    "path": "~/.lmstudio/mcp.json",
+    "source": "https://lmstudio.ai/blog/lmstudio-v0.3.17"
+   }
+  ],
+  "cherry-studio": [
+   {
+    "scope": "project",
+    "part": "rules",
+    "path": "AGENTS.md",
+    "source": "https://github.com/CherryHQ/cherry-studio/blob/main/src/main/ai/agents/prompt/buildAgentPrompt.ts"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".claude/skills",
+    "source": "https://github.com/CherryHQ/cherry-studio/blob/main/src/main/ai/skills/SkillService.ts"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".agents/skills",
+    "source": "https://github.com/CherryHQ/cherry-studio/blob/main/src/main/ai/skills/SkillService.ts"
+   }
+  ],
+  "boltai": [
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".agents/skills",
+    "source": "https://help.boltai.com/en/articles/0513719-agent-skills"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.agents/skills",
+    "source": "https://help.boltai.com/en/articles/0513719-agent-skills"
+   },
+   {
+    "scope": "user",
+    "part": "mcp",
+    "path": "~/.boltai/mcp.json",
+    "source": "https://help.boltai.com/en/articles/3595143-mcp-servers-and-connectors"
+   }
+  ],
+  "codex": [
+   {
+    "scope": "project",
+    "part": "rules",
+    "path": "AGENTS.md",
+    "source": "https://learn.chatgpt.com/docs/agent-configuration/agents-md.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".agents/skills",
+    "source": "https://developers.openai.com/codex/skills.md"
+   },
+   {
+    "scope": "project",
+    "part": "mcp",
+    "path": ".codex/config.toml",
+    "source": "https://developers.openai.com/codex/mcp.md"
+   },
+   {
+    "scope": "project",
+    "part": "hooks",
+    "path": ".codex/hooks.json",
+    "source": "https://learn.chatgpt.com/docs/hooks.md"
+   },
+   {
+    "scope": "project",
+    "part": "permissions",
+    "path": ".codex/rules/default.rules",
+    "source": "https://learn.chatgpt.com/docs/agent-configuration/rules.md"
+   },
+   {
+    "scope": "user",
+    "part": "rules",
+    "path": "~/.codex/AGENTS.md",
+    "source": "https://learn.chatgpt.com/docs/agent-configuration/agents-md.md"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.agents/skills",
+    "source": "https://developers.openai.com/codex/skills.md"
+   },
+   {
+    "scope": "user",
+    "part": "mcp",
+    "path": "~/.codex/config.toml",
+    "source": "https://developers.openai.com/codex/mcp.md"
+   },
+   {
+    "scope": "user",
+    "part": "hooks",
+    "path": "~/.codex/hooks.json",
+    "source": "https://learn.chatgpt.com/docs/hooks.md"
+   },
+   {
+    "scope": "user",
+    "part": "permissions",
+    "path": "~/.codex/rules/default.rules",
+    "source": "https://learn.chatgpt.com/docs/agent-configuration/rules.md"
+   }
+  ],
+  "agents-md": [
+   {
+    "scope": "project",
+    "part": "rules",
+    "path": "AGENTS.md",
+    "source": "https://agents.md"
+   },
+   {
+    "scope": "project",
+    "part": "skills",
+    "path": ".agents/skills",
+    "source": "https://agentskills.io/client-implementation/adding-skills-support.md"
+   },
+   {
+    "scope": "user",
+    "part": "skills",
+    "path": "~/.agents/skills",
+    "source": "https://agentskills.io/client-implementation/adding-skills-support.md"
+   }
+  ]
+ }
+}

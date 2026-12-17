@@ -35,7 +35,7 @@ hooks/               optional. scripts hooks call, via ${AGENTOPS_PROFILE}/hooks
 { "spec": "0.1", "name": "my-agents", "targets": ["claude-code", "devin", "cursor", "codex"] }
 ```
 
-`targets` is the default set of agents `apply` writes to.
+`targets` is the default set of agents `apply` writes to. `agentops targets` lists every id.
 
 ## rules/<name>.md
 
@@ -51,7 +51,7 @@ apply: glob
 
 `apply` is one of `always` (default), `glob` (when files match `globs`), `agent` (the agent
 decides, using `description`), and `manual` (only when asked for). Agents without scoped
-rules get a warning.
+rules get a warning. Agents that load every rule all the time get the pattern in words instead.
 
 ## mcp.json
 
@@ -143,4 +143,5 @@ A rule is `<tool>(<pattern>)` with the neutral tool names above, or an MCP tool 
 - Never overwrite a file the user edited after it was written.
 - When an item leaves the profile, remove what they wrote for it, and nothing else.
 - Never print a secret value.
+- Never write a permission wider than the profile has it. Leave it out and say so.
 - Report each part an agent cannot represent, instead of dropping it silently.

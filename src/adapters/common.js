@@ -35,7 +35,7 @@ export function mapMatcher(matcher, target, warn, { names = TOOL_NAMES[target] |
 export function unmapMatcher(matcher, target, names = TOOL_NAMES[target] || {}) {
   if (!matcher) return matcher;
   const reverse = {};
-  for (const [canon, native] of Object.entries(names)) for (const n of native.split('|')) reverse[n] ||= canon;
+  for (const [canon, native] of Object.entries(names)) for (const n of (native || '').split('|')) reverse[n] ||= canon;
   return [...new Set(matcher.replace(/^\^\((.*)\)\$$/, '$1').split('|').map((m) => reverse[m] || m))].join('|');
 }
 
