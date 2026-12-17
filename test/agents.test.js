@@ -9,6 +9,7 @@ import { AGENTS } from '../src/agents/index.js';
 import { loadProfile } from '../src/profile.js';
 import { plan, applyChanges } from '../src/engine.js';
 import { parseJsonc } from '../src/jsonc.js';
+import { render } from '../scripts/docs.mjs';
 import { chooseSkillDirs } from '../src/adapters/common.js';
 
 const SECRET = 'real-secret-value';
@@ -113,6 +114,44 @@ test('an allow rule is never written when its ask or deny rule cannot be', () =>
       if (!q.kinds.includes('ask')) assert.ok(skipped, `${id} (${scope}): "git" would also allow "git push"`);
     }
   }
+});
+
+test('what was written can be imported back', () => {
+  const wrong = [];
+  const check = (f) => { try { f(); } catch (e) { wrong.push(e.message); } };
+  for (const scope of ['project', 'user']) {
+    for (const [id, a] of Object.entries(ADAPTERS)) {
+      const where = a.spec?.[scope];
+      if (!where?.mcp || ['yaml', 'toml'].includes(where.mcp.format)) continue;
+      const s = setup();
+      // No secrets here: some agents move those into a field of their own.
+      s.profile.mcp = { servers: { local: { command: 'npx', args: ['-y', 'pkg'], env: { LOG: 'info' } }, web: { url: 'https://example.com/mcp', headers: { 'X-Team': 'a' } }, old: { url: 'https://example.com/sse', transport: 'sse' } } };
+      const r = run(s, [id], scope, { files: {} });
+      const ctx = { scope, root: s.root, home: s.home };
+      ctx.skillDirs = (x) => skillDirsOf(x, ctx);
+      const report = { secrets: new Set(), notes: [] };
+      const got = a.importFrom(ctx, report);
+      for (const [name, server] of Object.entries(s.profile.mcp.servers)) {
+        if (r.ctx.warnings.some((w) => w.includes(`server "${name}" skipped`))) continue;
+        // Agents with one shape for both kinds of URL cannot tell them apart again.
+        const want = { ...server };
+        if (want.transport && !got.mcp.servers[name]?.transport) delete want.transport;
+        if (where.mcp.finish) { check(() => assert.ok(got.mcp.servers[name], `${id}: ${name}`)); continue; }
+        check(() => assert.deepEqual(got.mcp.servers[name], want, `${id} (${scope}): ${name} came back as ${JSON.stringify(got.mcp.servers[name])}`));
+      }
+      if (where.rules && s.profile.rules) check(() => assert.equal(got.rules?.trim(), s.profile.rules.trim(), `${id} (${scope}): rules`));
+      if (where.skills?.length) check(() => assert.ok(got.skills.some((x) => x.name === 'one'), `${id} (${scope}): skills`));
+      if (where.ruleDir?.front) {
+        const sql = got.scopedRules.find((x) => x.name === 'sql');
+        if (sql) check(() => assert.match(sql.text, /\*\*\/\*\.sql/, `${id} (${scope}): the file pattern survives`));
+      }
+    }
+  }
+  assert.deepEqual(wrong, []);
+});
+
+test('docs/AGENTS.md matches the code', () => {
+  assert.equal(fs.readFileSync(path.resolve(import.meta.dirname, '../docs/AGENTS.md'), 'utf8'), render(), 'run: npm run docs');
 });
 
 test('ids and aliases are unique, and each entry explains its gaps', () => {

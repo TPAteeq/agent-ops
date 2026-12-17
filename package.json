@@ -1,13 +1,14 @@
 {
   "name": "@tpateeq/agent-ops",
-  "version": "0.2.0",
-  "description": "One portable profile for your coding-agent setup (rules, skills, MCP servers, hooks, permissions, secrets) that applies to Claude Code, Devin, Cursor and Codex.",
+  "version": "0.2.1",
+  "description": "One portable profile for your coding-agent setup (rules, skills, MCP servers, hooks, permissions, secrets) that applies to 110 agents, from Claude Code, Cursor, Codex and Copilot to Devin, Gemini and OpenCode.",
   "type": "module",
   "bin": {
     "agentops": "src/cli.js"
   },
   "files": [
     "src",
+    "docs",
     "SPEC.md",
     "README.md",
     "LICENSE"
@@ -16,10 +17,12 @@
     "node": ">=20"
   },
   "scripts": {
-    "test": "node --test test/*.test.js"
+    "test": "node --test test/*.test.js",
+    "docs": "node scripts/docs.mjs"
   },
   "keywords": [
     "agents",
+    "ai-coding",
     "mcp",
     "agent-skills",
     "agents-md",
@@ -27,6 +30,12 @@
     "devin",
     "cursor",
     "codex",
+    "copilot",
+    "gemini-cli",
+    "opencode",
+    "windsurf",
+    "cline",
+    "kiro",
     "dotfiles"
   ],
   "author": "tpateeq",
