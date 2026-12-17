@@ -1,7 +1,7 @@
 // OpenAI Codex CLI: AGENTS.md, skills, and MCP servers in config.toml.
 import path from 'node:path';
 import { pureRef, refsIn } from '../secrets.js';
-import { skillOps, servers } from './common.js';
+import { skillOps, sharedSkillsDir, servers } from './common.js';
 import { tomlKey, tomlValue } from '../toml.js';
 
 export const id = 'codex';
@@ -11,7 +11,7 @@ function paths(ctx) {
   const base = ctx.scope === 'user' ? path.join(ctx.home, '.codex') : path.join(ctx.root, '.codex');
   return {
     rulesFile: ctx.scope === 'user' ? path.join(base, 'AGENTS.md') : path.join(ctx.root, 'AGENTS.md'),
-    skills: path.join(base, 'skills'),
+    skills: sharedSkillsDir(ctx),
     config: path.join(base, 'config.toml'),
   };
 }
@@ -72,7 +72,8 @@ export function plan(profile, ctx) {
   if (ctx.materialize && blocks.length) warn(`--materialize writes secret values into ${p.config}; keep that file out of git`);
   ops.push({ kind: 'toml-block', target: id, path: p.config, block: blocks.join('\n\n'), tables });
 
-  if (Object.keys(profile.hooks).length) warn('hooks are not converted (no matching Codex feature)');
-  if (Object.keys(profile.permissions).length) warn('permissions are not converted (Codex uses approval_policy and sandbox_mode instead)');
+  if (blocks.length && ctx.scope === 'project') ctx.notes.push('Codex: reads .codex/config.toml only in folders you trust; run codex here once and accept, or the MCP servers will not show up');
+  if (Object.keys(profile.hooks).length) warn('hooks are not converted yet');
+  if (Object.keys(profile.permissions).length) warn('permissions are not converted yet; Codex will ask before it calls MCP tools');
   return ops;
 }
