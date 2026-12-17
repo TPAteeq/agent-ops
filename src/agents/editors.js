@@ -1,8 +1,9 @@
 // Agents that live in an editor.
 import {
-  CLAUDE_EVENTS, CLAUDE_TOOLS, VSCODE_STORAGE, claudeFileRule, claudeRules, events,
+  CLAUDE_EVENTS, CLAUDE_TOOLS, VSCODE_STORAGE, claudeRules, events, joinedFileRule,
 } from './shared.js';
 import { globList } from '../adapters/generic.js';
+import { sha } from '../fsutil.js';
 
 const always = ({ apply, globs, description }) => ({ description, globs: apply === 'glob' ? globs : undefined, alwaysApply: apply === 'always' });
 const PART_OF_A_WORD = 'its command lists match part of a word, so a rule would cover more than you wrote';
@@ -35,13 +36,14 @@ const cline = (id, label, dir, extra) => ({
 const kiroHooks = (file, names) => ({
   file, style: 'flat', anchor: false, events: events(...names),
   tools: { shell: 'shell', read: 'read', edit: 'write', write: 'write', search: 'read', web: 'web', mcp: '@mcp' },
-  wholeFile: (out) => ({
-    version: 'v1',
-    hooks: Object.entries(out).flatMap(([trigger, list]) => list.flatMap(({ matcher, command, timeout }) => {
+  // Kiro and Kiro CLI read the same file, so each adds its own entries to the list.
+  write: (out, { file: f, target }) => [{
+    kind: 'json-list', target, path: f, keyPath: ['hooks'], defaults: { version: 'v1' },
+    items: Object.entries(out).flatMap(([trigger, list]) => list.flatMap(({ matcher, command, timeout }) => {
       const parts = matcher && /^[@\w|]+$/.test(matcher) ? [...new Set(matcher.split('|'))] : [matcher];
       return parts.map((m) => ({ trigger, ...(m ? { matcher: m } : {}), action: { type: 'command', command }, ...(timeout ? { timeout } : {}), enabled: true }));
-    })).map((h, i) => ({ name: `agentops-${i + 1}`, ...h })),
-  }),
+    })).map((h) => ({ name: `agentops-${sha(JSON.stringify(h)).slice(0, 8)}`, ...h })),
+  }],
 });
 const kiroPerms = {
   file: '~/.kiro/settings/permissions.yaml', kinds: ['allow', 'ask', 'deny'],
@@ -74,7 +76,7 @@ const trae = (id, label, home, extra) => {
 const qoder = (id, label, home, extra) => {
   const settings = (file) => ({
     hooks: { file, key: ['hooks'], events: CLAUDE_EVENTS, tools: CLAUDE_TOOLS },
-    permissions: { file, ...claudeRules, mcpServer: (s) => `mcp__${s}__*`, fileRule: claudeFileRule },
+    permissions: { file, ...claudeRules, mcpServer: (s) => `mcp__${s}__*`, fileRule: joinedFileRule },
   });
   const front = ({ apply, globs, description }) => ({ trigger: { always: 'always_on', glob: 'glob', agent: 'model_decision', manual: 'manual' }[apply], description, glob: apply === 'glob' ? globList(globs) : undefined });
   const mcp = (file) => ({ file, key: ['mcpServers'], type: { http: 'http', sse: 'sse' }, cwd: 'cwd', off: ['disabled', true] });
@@ -158,15 +160,16 @@ export default [
       permissions: {
         file: { darwin: '~/.config/zed/settings.json', linux: '~/.config/zed/settings.json', win32: '%APPDATA%\\Zed\\settings.json' }, kinds: ['allow', 'ask', 'deny'],
         shell: (p) => ({ pattern: `^${words(p)}(\\s|$)` }), shellExact: (p) => ({ pattern: `^${words(p)}$` }), mcp: (s, t) => ({ mcp: `mcp:${s}:${t}` }),
-        write: ({ items, file, target }) => [['allow', 'always_allow', 'allow'], ['ask', 'always_confirm', 'confirm'], ['deny', 'always_deny', 'deny']].flatMap(([k, list, word]) => {
+        write: ({ items, file, target }) => {
           const at = ['agent', 'tool_permissions', 'tools'];
-          const commands = items[k].filter((r) => r.pattern);
-          const tools = items[k].filter((r) => r.mcp).map((r) => [r.mcp, { default: word }]);
+          const tools = {}; // a tool has one setting, so the strictest rule must come last
+          for (const [k, word] of [['allow', 'allow'], ['ask', 'confirm'], ['deny', 'deny']]) for (const r of items[k]) if (r.mcp) tools[r.mcp] = { default: word };
+          const lists = [['allow', 'always_allow'], ['ask', 'always_confirm'], ['deny', 'always_deny']].map(([k, list]) => [list, items[k].filter((r) => r.pattern)]);
           return [
-            ...(commands.length ? [{ kind: 'json-list', target, path: file, keyPath: [...at, 'terminal', list], items: commands }] : []),
-            ...(tools.length ? [{ kind: 'json-map', target, path: file, keyPath: at, entries: Object.fromEntries(tools) }] : []),
+            ...lists.filter(([, l]) => l.length).map(([list, l]) => ({ kind: 'json-list', target, path: file, keyPath: [...at, 'terminal', list], items: l })),
+            ...(Object.keys(tools).length ? [{ kind: 'json-map', target, path: file, keyPath: at, entries: tools }] : []),
           ];
-        }),
+        },
       },
     },
   },

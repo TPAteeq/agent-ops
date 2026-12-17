@@ -160,7 +160,7 @@ function hookOps(profile, ctx, spec, where, warn) {
   const h = where.hooks;
   const file = pickFile(h.file, ctx, h.create);
   const source = spec.readsClaudeHooks ? withoutClaudeHooks(profile, ctx, spec.id, spec.label, ['shell', 'read', 'edit', 'write', 'search', 'web', 'mcp']) : profile.hooks;
-  const nested = nestedHooks(source, spec.id, profile.dir, warn, { names: h.tools, anchor: h.anchor !== false });
+  const nested = nestedHooks(source, spec.id, profile.dir, warn, { names: h.tools, anchor: h.anchor !== false, noShell: h.noShell });
   const out = {};
   for (const [event, list] of Object.entries(nested)) {
     const name = h.events[event];
@@ -173,7 +173,7 @@ function hookOps(profile, ctx, spec, where, warn) {
     for (const { matcher, hooks: [hook] } of list) {
       if (hook.type !== 'command') { warn(`1 ${event} hook skipped; ${spec.label} runs command hooks only`); continue; }
       const { type, timeout, ...rest } = hook;
-      const one = { ...(h.noType ? {} : { type }), [h.command || 'command']: rest.command, ...(timeout ? { [h.timeout || 'timeout']: h.ms ? timeout * 1000 : timeout } : {}) };
+      const one = { ...(h.noType ? {} : { type }), ...Object.fromEntries([].concat(h.command || 'command').map((f) => [f, rest.command])), ...(timeout ? { [h.timeout || 'timeout']: h.ms ? timeout * 1000 : timeout } : {}) };
       const toolEvent = event === 'PreToolUse' || event === 'PostToolUse' || event === 'PermissionRequest';
       if (h.style === 'flat' || (h.style === 'mixed' && !toolEvent)) items.push({ ...(matcher ? { matcher } : {}), ...one });
       else items.push({ ...(matcher ? { matcher } : h.matcherAlways ? { matcher: h.matcherAlways } : {}), hooks: [one] });
@@ -214,7 +214,7 @@ function permissionItems(profile, spec, q, warn) {
       let native = null;
       if (sh && q.shell) native = sh.exact ? (q.shellExact ? q.shellExact(sh.prefix, kind) : kind === 'allow' ? null : q.shell(sh.prefix, kind)) : q.shell(sh.prefix, kind);
       else if (tool && q.mcp && tool.server !== '*' && (tool.tool === '*' || !tool.tool.includes('*'))) native = tool.tool === '*' ? q.mcpServer?.(tool.server) : q.mcp(tool.server, tool.tool);
-      else if (file && q.fileRule && !file[2].startsWith('/')) native = q.fileRule(file[1], file[2].replace(/^\.\//, ''));
+      else if (file && q.fileRule && !file[2].startsWith('/')) native = q.fileRule(file[1], file[2].replace(/^\.\//, ''), kind);
       if (native == null) warn(`${kind} rule "${rule}" skipped; ${spec.label} has no rule that means exactly the same`);
       else out[kind].push(...[].concat(native));
     }
@@ -276,7 +276,7 @@ export function makeAdapter(spec) {
     if (where.more) ops.push(...where.more({ profile, ctx, target: id, resolve: (p) => resolvePath(p, ctx) }));
     if (profile.skills.length) {
       if (where.skills?.length) ops.push(...skillOpsFor(profile, ctx, spec));
-      else warn(`${profile.skills.length} skill(s) not written; agent-ops knows no skills folder for it`);
+      else warn(`${profile.skills.length} skill(s) not written; ${where.skillsWhy || 'agent-ops knows no skills folder for it'}`);
     }
     if (where.mcp) ops.push(...mcpOps(profile, ctx, spec, where, warn));
     else if (servers(profile, id).length) warn(`MCP servers not written; ${where.mcpWhy || `agent-ops has no ${ctx.scope === 'user' ? 'home-folder' : 'project'} MCP file for it`}`);

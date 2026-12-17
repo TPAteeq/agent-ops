@@ -3,7 +3,7 @@ import { exists } from '../fsutil.js';
 import { tomlValue, tomlKey } from '../toml.js';
 import { pureRef, refsIn } from '../secrets.js';
 import { globList, resolvePath } from '../adapters/generic.js';
-import { CLAUDE_EVENTS, CLAUDE_TOOLS, claudeFileRule, claudeRules, events, opencodeMcp, patternRules } from './shared.js';
+import { CLAUDE_EVENTS, CLAUDE_TOOLS, claudeRules, events, opencodeMcp, patternRules } from './shared.js';
 
 const toml = (target, path, block, tables = []) => [{ kind: 'toml-block', target, path, block, tables }];
 const row = (name, t) => `[[${name}]]\n${Object.entries(t).filter(([, v]) => v !== undefined).map(([k, v]) => `${k} = ${tomlValue(v)}`).join('\n')}`;
@@ -93,7 +93,7 @@ const forgeMcp = (file) => ({ file, key: ['mcpServers'], off: ['disable', true] 
 
 const letta = (dir) => ({
   hooks: { ...claudeLike(`${dir}/settings.json`, { shell: 'Bash', read: 'Read', search: 'Grep' }, Object.keys(CLAUDE_EVENTS).filter((e) => e !== 'SubagentStart')), ms: true, anchor: false },
-  permissions: { file: `${dir}/settings.json`, ...claudeRules, kinds: ['allow', 'deny'], mcp: null, fileRule: claudeFileRule },
+  permissions: { file: `${dir}/settings.json`, ...claudeRules, kinds: ['allow', 'deny'], mcp: null, fileRule: (kind, p) => (kind === 'read' ? `Read(${p})` : null) },
 });
 
 const minimaxHooks = (file, defaults) => ({ ...claudeLike(file, { shell: 'bash', read: 'read', edit: 'edit', write: 'write', mcp: 'mcp__.*' }, Object.keys(CLAUDE_EVENTS).filter((e) => e !== 'Notification')), defaults });

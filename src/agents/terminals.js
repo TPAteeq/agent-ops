@@ -3,7 +3,7 @@ import { readText } from '../fsutil.js';
 import { tomlValue } from '../toml.js';
 import { pureRef } from '../secrets.js';
 import { globList, resolvePath } from '../adapters/generic.js';
-import { CLAUDE_EVENTS, CLAUDE_TOOLS, claudeFileRule, claudeRules, events } from './shared.js';
+import { CLAUDE_EVENTS, CLAUDE_TOOLS, claudeFileRule, claudeRules, events, joinedFileRule } from './shared.js';
 
 const tables = (name, list) => list.map((t) => `[[${name}]]\n${Object.entries(t).filter(([, v]) => v !== undefined).map(([k, v]) => `${k} = ${tomlValue(v)}`).join('\n')}`).join('\n\n');
 const toml = (target, path, block, names = []) => [{ kind: 'toml-block', target, path, block, tables: names }];
@@ -63,6 +63,13 @@ const gooseHooks = (dir) => ({
   tools: { shell: 'shell', edit: 'edit', write: 'write', mcp: '.*__.*' },
 });
 
+// Strict rules of ours, then the user's own, then our allows, but before a rule of theirs that
+// covers a whole tool. Nothing we allow can beat a narrower rule of theirs.
+const firstWins = (others, ours) => {
+  const strict = ours.filter(([, v]) => v.permission?.type !== 'allow').sort(([, x], [, y]) => (x.permission.type === 'deny' ? 0 : 1) - (y.permission.type === 'deny' ? 0 : 1));
+  const whole = others.filter(([, v]) => !v.shellInputRegex && v.permission?.type !== 'deny');
+  return [...strict, ...others.filter((o) => !whole.includes(o)), ...ours.filter(([, v]) => v.permission?.type === 'allow'), ...whole];
+};
 const augmentSettings = (file) => ({
   mcp: { file, key: ['mcpServers'], type: { http: 'http', sse: 'sse' }, cwd: 'cwd' },
   hooks: {
@@ -75,7 +82,7 @@ const augmentSettings = (file) => ({
     shellExact: (p) => ({ toolName: 'bash', shellInputRegex: `^${p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$` }),
     mcp: (s, t) => (`${t}_${s}`.length <= 64 ? { toolName: `${t}_${s}` } : null),
     // The first match wins, so the strictest rules go first.
-    write: ({ items, file: f, target }) => [{ kind: 'json-list', target, path: f, keyPath: ['toolPermissions'], items: [['deny', 'deny'], ['ask', 'ask-user'], ['allow', 'allow']].flatMap(([k, type]) => items[k].map((r) => ({ ...r, permission: { type } }))) }],
+    write: ({ items, file: f, target }) => [{ kind: 'json-list', target, path: f, keyPath: ['toolPermissions'], arrange: firstWins, items: [['deny', 'deny'], ['ask', 'ask-user'], ['allow', 'allow']].flatMap(([k, type]) => items[k].map((r) => ({ ...r, permission: { type } }))) }],
   },
 });
 const augmentFront = ({ apply, description }) => (apply === 'glob' ? null : { type: { always: 'always_apply', agent: 'agent_requested', manual: 'manual' }[apply], description });
@@ -86,7 +93,7 @@ const qwen = (file) => ({
     file, key: ['hooks'], events: CLAUDE_EVENTS,
     tools: { shell: 'run_shell_command', read: 'read_file', edit: 'edit', write: 'write_file', search: 'grep_search|glob', web: 'web_fetch', mcp: 'mcp__.*' },
   },
-  permissions: { file, ...claudeRules, shell: both((p) => `Bash(${p})`), mcp: null, mcpServer: (s) => `mcp__${s}`, fileRule: claudeFileRule },
+  permissions: { file, ...claudeRules, shell: both((p) => `Bash(${p})`), mcp: null, mcpServer: (s) => `mcp__${s}`, fileRule: joinedFileRule },
 });
 
 const kimiRules = (file) => ({
@@ -99,7 +106,7 @@ const kimiMcp = (file) => ({ file, key: ['mcpServers'], typeField: 'transport', 
 const codebuddy = (settings, mcpFiles, create) => ({
   mcp: { file: mcpFiles, create, key: ['mcpServers'], type: { stdio: 'stdio', http: 'http', sse: 'sse' } },
   hooks: { file: settings, key: ['hooks'], events: CLAUDE_EVENTS, tools: CLAUDE_TOOLS },
-  permissions: { file: settings, ...claudeRules, mcpServer: (s) => `mcp__${s}`, fileRule: claudeFileRule },
+  permissions: { file: settings, ...claudeRules, mcpServer: (s) => `mcp__${s}`, fileRule: joinedFileRule },
 });
 // "alwaysApply: false" without paths means the rule never loads.
 const codebuddyFront = ({ apply, globs, description }) => (apply === 'always' ? { description, alwaysApply: true } : apply === 'glob' ? { description, alwaysApply: false, paths: globs } : null);
@@ -113,7 +120,7 @@ const grok = (dir) => ({
   },
   permissions: {
     file: `${dir}/config.toml`, kinds: ['allow', 'ask', 'deny'], shell: both((p) => `Bash(${p})`), shellExact: (p) => `Bash(${p})`,
-    mcp: (s, t) => `MCPTool(${s}__${t})`, mcpServer: (s) => `MCPTool(${s}__*)`, fileRule: (k, p) => `${k === 'read' ? 'Read' : 'Edit'}(${p})`,
+    mcp: (s, t) => `MCPTool(${s}__${t})`, mcpServer: (s) => `MCPTool(${s}__*)`, fileRule: joinedFileRule,
     write: ({ items, file, target }) => toml(target, file, `[permission]\n${['deny', 'ask', 'allow'].filter((k) => items[k].length).map((k) => `${k} = ${tomlValue(items[k])}`).join('\n')}`, ['permission']),
   },
 });
@@ -246,7 +253,7 @@ export default [
       mcp: { file: { darwin: '~/.hermes/config.yaml', linux: '~/.hermes/config.yaml', win32: '%LOCALAPPDATA%\\hermes\\config.yaml' }, format: 'yaml', key: ['mcp_servers'], typeField: 'transport', type: { sse: 'sse' }, off: ['enabled', false] },
       hooks: {
         file: { darwin: '~/.hermes/config.yaml', linux: '~/.hermes/config.yaml', win32: '%LOCALAPPDATA%\\hermes\\config.yaml' }, style: 'flat', noType: true,
-        events: { PreToolUse: 'pre_tool_call', PostToolUse: 'post_tool_call', SessionStart: 'on_session_start', SessionEnd: 'on_session_end', SubagentStart: 'subagent_start', SubagentStop: 'subagent_stop' },
+        noShell: true, events: { PreToolUse: 'pre_tool_call', PostToolUse: 'post_tool_call', SessionStart: 'on_session_start', SessionEnd: 'on_session_end', SubagentStart: 'subagent_start', SubagentStop: 'subagent_stop' },
         tools: { shell: 'terminal', read: 'read_file', edit: 'patch', write: 'write_file', search: 'search_files', web: 'web_search|web_extract', mcp: 'mcp__.*' },
         write: (out, { file, target }) => [{ kind: 'yaml-map', target, path: file, key: 'hooks', entries: out }],
       },

@@ -54,6 +54,24 @@ test('JSONC edits always land on the wanted data (random cases)', () => {
     const want = rnd(2) ? { ...parseJsonc(text), ...obj() } : obj();
     const out = patchJsonc(text, want);
     assert.ok(equalData(parseJsonc(out), want), `case ${i}\n${text}\n=> ${JSON.stringify(want)}\n${out}`);
+    // The same with the order of one place mattering.
+    const keys = Object.keys(want);
+    const turned = Object.fromEntries(keys.map((_, n) => keys[(n + 1) % keys.length]).map((k) => [k, want[k]]));
+    const again = patchJsonc(out, turned, [[]]);
+    assert.equal(JSON.stringify(parseJsonc(again)), JSON.stringify(Object.fromEntries(Object.keys(turned).map((k) => [k, parseJsonc(again)[k]]))), `order, case ${i}`);
+    assert.ok(equalData(parseJsonc(again), want));
+  }
+});
+
+test('JSONC lists keep the comments on items that stay', () => {
+  const src = '{\n  "l": [\n    "a", // first\n    "b", // second\n    // about c\n    "c"\n  ]\n}\n';
+  const to = (l) => patchJsonc(src, { l });
+  assert.equal(to(['a', 'c']), '{\n  "l": [\n    "a", // first // second\n    // about c\n    "c"\n  ]\n}\n'.replace(' // second', '\n     // second'));
+  for (const l of [['c', 'a', 'b'], ['b', 'x', 'a'], ['c', 'n', 'b', 'a']]) {
+    const out = to(l);
+    assert.deepEqual(parseJsonc(out), { l });
+    if (l.includes('a')) assert.match(out, /"a",? \/\/ first/);
+    if (l.includes('c')) assert.match(out, /\/\/ about c\n {4}"c"/);
   }
 });
 
