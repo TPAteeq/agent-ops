@@ -3,12 +3,13 @@ import path from 'node:path';
 import { exists, readText, readJson, walk, frontmatter, withFrontmatter } from '../fsutil.js';
 import { mapRefs, refsIn } from '../secrets.js';
 import {
-  nestedHooks, flattenHooks, withoutClaudeHooks, shellRule, ruleApply, sharedSkillOps, sharedSkillsDir, servers, transportOf,
+  nestedHooks, flattenHooks, withoutClaudeHooks, shellRule, ruleApply, skillOpsFor, servers, transportOf,
   readSkillsDirs, importServer, readMcpFile,
 } from './common.js';
 
 export const id = 'devin';
 export const label = 'Devin';
+export const skillDirs = { project: ['.devin/skills', '.agents/skills', '.claude/skills'], user: ['~/.config/devin/skills', '~/.agents/skills', '~/.claude/skills'] };
 
 function paths(ctx) {
   if (ctx.scope === 'user') {
@@ -84,7 +85,7 @@ export function plan(profile, ctx) {
     const data = { trigger: TRIGGER[ruleApply(r.data)], description: r.data.description, globs: r.data.globs };
     ops.push({ kind: 'file', target: id, path: path.join(p.rules, `${r.name}.md`), content: withFrontmatter(data, r.body) });
   }
-  ops.push(...sharedSkillOps(profile, ctx, id, label));
+  ops.push(...skillOpsFor(profile, ctx, { id, label }));
 
   const shared = {};
   const local = {};
@@ -131,7 +132,7 @@ export function plan(profile, ctx) {
 
 export function importFrom(ctx, report) {
   const p = paths(ctx);
-  const out = { skills: readSkillsDirs([p.skills, sharedSkillsDir(ctx)], report), scopedRules: [], mcp: { servers: {} }, hooks: {}, permissions: {} };
+  const out = { skills: readSkillsDirs(ctx.skillDirs(id).slice(0, 2), report), scopedRules: [], mcp: { servers: {} }, hooks: {}, permissions: {} };
   const rules = readText(p.rulesFile);
   if (rules != null) out.rules = rules;
   for (const f of walk(p.rules).filter((f) => f.endsWith('.md'))) {

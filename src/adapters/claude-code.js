@@ -2,12 +2,13 @@ import path from 'node:path';
 import { exists, readText, readJson, walk, frontmatter, withFrontmatter } from '../fsutil.js';
 import { mapRefs } from '../secrets.js';
 import {
-  nestedHooks, flattenHooks, ruleApply, skillOps, servers, transportOf,
+  nestedHooks, flattenHooks, ruleApply, skillOpsFor, servers, transportOf,
   readSkillsDir, commandsAsSkills, importServer, readMcpFile,
 } from './common.js';
 
 export const id = 'claude-code';
 export const label = 'Claude Code';
+export const skillDirs = { project: ['.claude/skills'], user: ['~/.claude/skills'] };
 
 function paths(ctx) {
   const claudeDir = ctx.scope === 'user' ? path.join(ctx.home, '.claude') : path.join(ctx.root, '.claude');
@@ -58,7 +59,7 @@ export function plan(profile, ctx) {
     ops.push({ kind: 'file', target: id, path: path.join(p.rules, `${r.name}.md`), content: withFrontmatter(data, r.body) });
   }
 
-  ops.push(...skillOps(profile, p.skills, id));
+  ops.push(...skillOpsFor(profile, ctx, { id, label }));
 
   const entries = {};
   for (const [name, s] of servers(profile, id)) {

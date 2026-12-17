@@ -2,17 +2,17 @@
 // hooks.json, and command rules in rules/agentops.rules.
 import path from 'node:path';
 import { pureRef, refsIn } from '../secrets.js';
-import { nestedHooks, shellRule, mcpRule, skillOps, sharedSkillsDir, servers } from './common.js';
+import { nestedHooks, shellRule, mcpRule, skillOpsFor, servers } from './common.js';
 import { tomlKey, tomlValue } from '../toml.js';
 
 export const id = 'codex';
 export const label = 'Codex';
+export const skillDirs = { project: ['.agents/skills'], user: ['~/.agents/skills'] };
 
 function paths(ctx) {
   const base = ctx.scope === 'user' ? path.join(ctx.home, '.codex') : path.join(ctx.root, '.codex');
   return {
     rulesFile: ctx.scope === 'user' ? path.join(base, 'AGENTS.md') : path.join(ctx.root, 'AGENTS.md'),
-    skills: sharedSkillsDir(ctx),
     config: path.join(base, 'config.toml'),
     hooks: path.join(base, 'hooks.json'),
     commandRules: path.join(base, 'rules', 'agentops.rules'),
@@ -83,7 +83,7 @@ export function plan(profile, ctx) {
 
   if (profile.rules != null) ops.push({ kind: 'file', target: id, path: p.rulesFile, content: profile.rules });
   if (profile.scopedRules.length) warn(`${profile.scopedRules.length} scoped rule(s) skipped; Codex reads AGENTS.md only (put a nested AGENTS.md in the folder instead)`);
-  ops.push(...skillOps(profile, p.skills, id));
+  ops.push(...skillOpsFor(profile, ctx, { id, label }));
 
   const perms = permissions(profile, servers(profile, id).map(([n]) => n), warn);
   if (perms.rules.length) {
