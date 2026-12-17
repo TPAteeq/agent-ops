@@ -65,16 +65,21 @@ a profile in `~/.agentops`. Make that a private git repo and every machine gets 
 | Slash commands  | imported as skills | | | |
 | MCP servers     | yes | yes | yes | yes |
 | Secret references | `${VAR}` | `${env:VAR}` | `${env:VAR}` | `env_vars`, `bearer_token_env_var` |
-| Hooks           | yes | yes | not yet | not yet |
-| Permissions     | yes | yes | not yet | not yet |
-| Checked in the real agent | no | CLI 3000.17.20 | docs only | CLI 0.154.0 |
+| Hooks           | yes | yes | yes | yes, except on reads, search and web |
+| Permissions     | all | shell, files, MCP | shell and MCP, allow only | shell, MCP |
+| Checked in the real agent | no | CLI 3000.17.20 | no, docs and app code only | CLI 0.154.0 |
 
 Devin and Cursor also read some of Claude Code's files in place, and Devin reads Cursor's
 rules. agent-ops skips a copy they would load twice. The exception: with both Claude Code and
 Codex as targets, Devin and Cursor see each skill in `.claude/skills` and in `.agents/skills`.
 
-Codex reads a project's `.codex/config.toml` only after you trust the folder, so run `codex`
-there once and accept.
+Codex reads a project's `.codex` folder only after you trust it, and runs a new or changed hook
+only after you approve it. Run `codex` there once, accept, then approve the hooks with `/hooks`.
+
+A permission is never widened. Cursor's desktop agent has an allowlist but no ask or deny list,
+so an allow rule that overlaps one of your ask or deny rules is left out, with a warning. To
+block something in Cursor, use a `PreToolUse` hook. Cursor's lists in `.cursor/permissions.json`
+also replace the ones in its settings screen. In Codex, an allowed command runs outside the sandbox.
 
 ## Secrets in practice
 

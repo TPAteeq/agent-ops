@@ -294,3 +294,74 @@ test('permissions reach Devin without getting wider', () => {
   });
   assert.match(r.stdout, /allow rule "shell\(git push\)" skipped/);
 });
+
+const PERMS = {
+  allow: ['shell(npm test:*)', 'shell(git:*)', 'shell(ls)', 'mcp__gh__list', 'mcp__docs__*'],
+  ask: ['shell(git push:*)', 'mcp__docs__write'],
+  deny: ['shell(rm -rf:*)', 'mcp__gh__delete', 'read(./.env)'],
+};
+const HOOKS = {
+  PreToolUse: [{ matcher: 'shell|edit', command: '${AGENTOPS_PROFILE}/hooks/guard.sh', timeout: 10 }, { matcher: 'mcp', command: 'echo mcp' }, { matcher: 'search', command: 'echo search' }],
+  UserPromptSubmit: [{ command: 'echo prompt' }],
+  Notification: [{ command: 'echo note' }],
+};
+function richProfile(s) {
+  s.run(['init']);
+  s.put('.agentops/mcp.json', JSON.stringify({ servers: { gh: { command: 'gh-mcp' }, docs: { url: 'https://docs.example/mcp' } } }));
+  s.put('.agentops/permissions.json', JSON.stringify(PERMS));
+  s.put('.agentops/hooks.json', JSON.stringify(HOOKS));
+}
+
+test('Codex gets hooks, command rules and MCP approvals', () => {
+  const s = sandbox();
+  richProfile(s);
+  s.put('.codex/hooks.json', JSON.stringify({ hooks: { PreToolUse: [{ hooks: [{ type: 'command', command: 'mine' }] }] } }));
+  const r = s.run(['apply', '--to', 'codex']);
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  const { hooks } = JSON.parse(s.read('.codex/hooks.json'));
+  assert.equal(hooks.PreToolUse[0].hooks[0].command, 'mine', 'a hook the user wrote is kept');
+  assert.deepEqual(hooks.PreToolUse.slice(1).map((h) => h.matcher), ['^(Bash|apply_patch)$', '^(mcp__.*)$']);
+  assert.equal(hooks.PreToolUse[1].hooks[0].command, path.join(fs.realpathSync(s.proj), '.agentops/hooks/guard.sh'));
+  assert.ok(hooks.UserPromptSubmit && !hooks.Notification);
+  assert.match(r.stdout, /hook on "search" has no matching codex tool/);
+  const rules = s.read('.codex/rules/agentops.rules');
+  assert.match(rules, /pattern = \["npm","test"\], decision = "allow"/);
+  assert.match(rules, /pattern = \["git","push"\], decision = "prompt"/);
+  assert.match(rules, /pattern = \["rm","-rf"\], decision = "forbidden"/);
+  assert.doesNotMatch(rules, /"ls"/, 'an exact allow must not become a prefix');
+  const toml = s.read('.codex/config.toml');
+  assert.match(toml, /disabled_tools = \["delete"\]\ntools = \{ list = \{ approval_mode = "approve" \} \}/);
+  assert.match(toml, /default_tools_approval_mode = "approve"\ntools = \{ write = \{ approval_mode = "prompt" \} \}/);
+  assert.match(r.stdout, /deny rule "read\(\.\/\.env\)" skipped/);
+  assert.match(s.run(['apply', '--to', 'codex']).stdout, /Everything already matches/);
+});
+
+test('Cursor gets hooks and only the allow rules it can hold safely', () => {
+  const s = sandbox();
+  richProfile(s);
+  const r = s.run(['apply', '--to', 'cursor']);
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  const doc = JSON.parse(s.read('.cursor/hooks.json'));
+  assert.equal(doc.version, 1);
+  assert.deepEqual(doc.hooks.preToolUse.map((h) => h.matcher), ['^(Shell|Write)$', '^(MCP:.*)$', '^(Grep)$']);
+  assert.equal(doc.hooks.preToolUse[0].timeout, 10);
+  assert.ok(doc.hooks.beforeSubmitPrompt);
+  // "git" would also allow "git push", and docs:* would also allow docs:write
+  assert.deepEqual(JSON.parse(s.read('.cursor/permissions.json')), { terminalAllowlist: ['npm test'], mcpAllowlist: ['gh:list'] });
+  assert.match(r.stdout, /"shell\(git:\*\)" skipped; it overlaps/);
+  assert.match(r.stdout, /5 ask\/deny rule\(s\) cannot be enforced/);
+
+  // Cursor runs Claude Code's hooks too, but not one for every MCP tool.
+  s.run(['apply', '--to', 'claude-code,cursor']);
+  assert.deepEqual(JSON.parse(s.read('.cursor/hooks.json')).hooks.preToolUse.map((h) => h.matcher), ['^(MCP:.*)$']);
+});
+
+test('Cursor hooks and allowlists import back', () => {
+  const s = sandbox();
+  s.put('.cursor/hooks.json', JSON.stringify({ version: 1, hooks: { preToolUse: [{ command: 'echo x', matcher: 'Shell|Write' }], afterAgentThought: [{ command: 'y' }] } }));
+  s.put('.cursor/permissions.json', JSON.stringify({ terminalAllowlist: ['git status'], mcpAllowlist: ['gh:*'] }));
+  const r = s.run(['import', '--from', 'cursor']);
+  assert.match(r.stdout, /afterAgentThought hook\(s\) skipped/);
+  assert.equal(JSON.parse(s.read('.agentops/hooks.json')).PreToolUse[0].matcher, 'shell|edit');
+  assert.deepEqual(JSON.parse(s.read('.agentops/permissions.json')).allow, ['shell(git status:*)', 'mcp__gh__*']);
+});
