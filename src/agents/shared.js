@@ -28,7 +28,7 @@ export const patternRules = {
   shellExact: (p) => ({ in: 'bash', key: p }),
   mcp: (s, t) => ({ key: `${s}_${t}` }),
   mcpServer: (s) => ({ key: `${s}_*` }),
-  file: (kind, p) => ({ in: kind === 'read' ? 'read' : 'edit', key: p }),
+  fileRule: (kind, p) => ({ in: kind === 'read' ? 'read' : 'edit', key: p }),
   write({ items, file, target }) {
     const maps = {};
     for (const kind of ['allow', 'ask', 'deny']) {

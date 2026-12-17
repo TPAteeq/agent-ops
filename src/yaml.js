@@ -1,10 +1,10 @@
 // Adds entries to one map of a YAML file without parsing the rest of it. Values are written
 // as JSON, which is valid YAML, inside a marked block, so nothing else in the file moves.
-const BEGIN = '# >>> agentops managed (edit the profile, not this block) >>>';
-const END = '# <<< agentops managed <<<';
+// The markers name the key, so one file can hold a block under each of several keys.
+const begin = (key) => `# >>> agentops ${key} (edit the profile, not this block) >>>`;
+const end = (key) => `# <<< agentops ${key} <<<`;
 
 const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-const BLOCK = new RegExp(`^[ \\t]*${esc(BEGIN)}[\\s\\S]*?^[ \\t]*${esc(END)}[ \\t]*\\n?`, 'm');
 const plainKey = (k) => (/^[A-Za-z_][A-Za-z0-9_-]*$/.test(k) && !/^(true|false|null|yes|no|on|off|y|n)$/i.test(k) ? k : JSON.stringify(k));
 
 /**
@@ -12,6 +12,7 @@ const plainKey = (k) => (/^[A-Za-z_][A-Za-z0-9_-]*$/.test(k) && !/^(true|false|n
  * of values when the agent keeps a list there.
  */
 export function setYamlBlock(source, key, entries) {
+  const BLOCK = new RegExp(`^[ \\t]*${esc(begin(key))}[\\s\\S]*?^[ \\t]*${esc(end(key))}[ \\t]*\\n?`, 'm');
   const had = BLOCK.test(source);
   let text = source.replace(BLOCK, '');
   const isList = Array.isArray(entries);
@@ -47,6 +48,6 @@ export function setYamlBlock(source, key, entries) {
   }
   if (clashes.length) return { text: source, clashes: clashes.map((n) => `${key}.${n} already exists and was not written by agentops`) };
   const lines = items.map(([name, v]) => `${indent}${isList ? '- ' : `${plainKey(name)}: `}${JSON.stringify(v)}`);
-  const block = `${indent}${BEGIN}\n${lines.join('\n')}\n${indent}${END}\n`;
+  const block = `${indent}${begin(key)}\n${lines.join('\n')}\n${indent}${end(key)}\n`;
   return { text: text.slice(0, at) + lead + block + text.slice(at), clashes: [] };
 }

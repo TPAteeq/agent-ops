@@ -73,6 +73,8 @@ export function frontmatter(text) {
 export function withFrontmatter(data, body) {
   const keys = Object.entries(data).filter(([, v]) => v != null && v !== '');
   if (!keys.length) return body;
-  const lines = keys.map(([k, v]) => `${k}: ${/[:#"']/.test(String(v)) ? JSON.stringify(String(v)) : v}`);
+  // A list is written as JSON, which YAML reads as a list.
+  const show = (v) => (Array.isArray(v) || /[:#"']/.test(String(v)) ? JSON.stringify(Array.isArray(v) ? v : String(v)) : v);
+  const lines = keys.map(([k, v]) => `${k}: ${show(v)}`);
   return `---\n${lines.join('\n')}\n---\n\n${body.replace(/^\n+/, '')}`;
 }

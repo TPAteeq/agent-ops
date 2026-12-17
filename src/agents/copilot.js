@@ -37,7 +37,7 @@ export default [
     project: { rules: 'AGENTS.md', ruleDir: ruleDir('.github/instructions'), skills: repo.skills, mcp: local('.vscode/mcp.json') },
   },
   {
-    id: 'copilot-cli', label: 'GitHub Copilot CLI', aliases: ['github-copilot-cli'], docs: 'https://docs.github.com/copilot/how-tos/copilot-cli', ref: '${VAR}', refIn: ['env', 'headers'], readsClaudeHooks: true,
+    id: 'copilot-cli', label: 'GitHub Copilot CLI', aliases: ['github-copilot-cli'], readsRulesOf: ['claude-code'], docs: 'https://docs.github.com/copilot/how-tos/copilot-cli', ref: '${VAR}', refIn: ['env', 'headers'], readsClaudeHooks: true,
     project: { ...repo, mcp: mcp('.mcp.json') },
     user: { ...home, skills: ['~/.copilot/skills', '~/.agents/skills'], permissionsWhy: 'Copilot CLI manages that file itself; approve commands in the app' },
   },
