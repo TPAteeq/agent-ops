@@ -126,7 +126,7 @@ export function plan(profile, ctx) {
     const items = [];
     for (const rule of all) {
       const native = toNativePermission(rule, kind);
-      if (native && kind === 'allow' && tooWide(rule)) warn(`allow rule "${rule}" skipped; it overlaps an ask or deny rule that Devin cannot hold`);
+      if (native && kind === 'allow' && tooWide(fromNativePermission(rule))) warn(`allow rule "${rule}" skipped; it overlaps an ask or deny rule that Devin cannot hold`);
       else if (native) items.push(native);
       else warn(`${kind} rule "${rule}" skipped; Devin has no rule that means exactly the same`);
     }

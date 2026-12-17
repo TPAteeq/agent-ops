@@ -147,8 +147,14 @@ const fileRule = (rule) => /^(read|edit|write)\((.+)\)$/.exec(rule);
  * one of them. Such an allow must be left out: the agent could not stop that part.
  */
 export function reachesInto(limits, names) {
-  // A limit we cannot parse could cover anything, so it counts as covering everything.
-  const shell = limits.filter((r) => /^shell\b/.test(r)).map((r) => shellRule(r)?.prefix ?? '');
+  // Only the plain words at the start of a limit are certain; a wildcard or quote after them
+  // could be anything. "shell(git p*sh:*)" counts as "git", and "shell(*)" as everything.
+  const words = (rule) => {
+    const text = (/^shell\((.+)\)$/.exec(rule)?.[1] || '').replace(/(:| )\*$/, '');
+    const plain = text.split(/[*?"'\\$`]/)[0];
+    return (plain === text ? plain : plain.replace(/\S+$/, '')).trim();
+  };
+  const shell = limits.filter((r) => /^shell\b/.test(r)).map(words);
   const mcp = limits.map((r) => mcpRule(r, names)).filter(Boolean);
   const files = limits.map(fileRule).filter(Boolean);
   const word = (long, short) => !short || long === short || long.startsWith(`${short} `);

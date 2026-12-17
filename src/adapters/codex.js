@@ -44,7 +44,7 @@ function permissions(profile, names, warn) {
   const holds = (rule) => {
     const sh = shellRule(rule);
     const tool = mcpRule(rule, names);
-    return sh ? !ODD.test(sh.prefix) : !!tool && (tool.tool === '*' || !tool.tool.includes('*'));
+    return sh ? !ODD.test(sh.prefix) : !!tool && (tool.server === '*' || !tool.server.includes('*')) && (tool.tool === '*' || !tool.tool.includes('*'));
   };
   const tooWide = reachesInto(['ask', 'deny'].flatMap((k) => (profile.permissions[k] || []).filter((x) => !holds(x))), names);
   for (const kind of ['allow', 'ask', 'deny']) {

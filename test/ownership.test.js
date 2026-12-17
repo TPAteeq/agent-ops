@@ -145,7 +145,7 @@ test('YAML: a byte-order mark is fine, several documents are refused', () => {
   const r = setYamlBlock('\uFEFFextensions:\n  old: {cmd: old}\n', 'extensions', { db: {} });
   assert.equal(r.text.match(/extensions:/g).length, 1);
   assert.ok(r.text.startsWith('\uFEFF'));
-  for (const src of ['mode: auto\n...\n', 'a: 1\n---\nb: 2\n', '---\na: 1\n---\nextensions:\n  x: 1\n']) {
+  for (const src of ['mode: auto\n...\n', 'mode: auto\n... # end\n', 'a: 1\n---\nb: 2\n', '---\na: 1\n---\nextensions:\n  x: 1\n']) {
     const no = setYamlBlock(src, 'extensions', { db: {} });
     assert.ok(no.clashes.length && no.text === src, src);
   }
@@ -204,4 +204,26 @@ test('hooks keep their own names across scopes, and PowerShell gets its own vari
   s.apply('pool');
   const name = (text) => /"name":"([^"]+)"/.exec(text)[1];
   assert.notEqual(name(s.read('.poolside/settings.yaml')), name(fs.readFileSync(path.join(s.dir, 'home/.config/poolside/settings.yaml'), 'utf8')));
+});
+
+test('overlaps are seen through quotes, server patterns and native rules', () => {
+  const servers = { production: server('x') };
+  const s = box({ mcp: { servers }, permissions: { allow: ['shell(git push:*)', 'shell(ls:*)', 'mcp__production__*'], deny: ['shell(git "push" --force:*)', 'mcp__prod*__delete'] } });
+  s.apply('codex');
+  assert.match(s.read('.codex/rules/agentops.rules'), /"ls"/);
+  assert.doesNotMatch(s.read('.codex/rules/agentops.rules'), /"git"/);
+  assert.doesNotMatch(s.read('.codex/config.toml'), /approve/);
+  s.set({ permissions: { allow: ['Exec(git)', 'Exec(ls)'], deny: ['shell(git p*sh:*)'] } });
+  s.apply('devin');
+  assert.deepEqual(s.json('.devin/config.json').permissions.allow, ['Exec(ls)']);
+});
+
+test('a hook the user already had twice is never removed', () => {
+  const mine = { hooks: [{ type: 'command', command: 'mine.sh' }] };
+  const s = box({ hooks: { PreToolUse: [{ command: 'mine.sh' }] } });
+  s.put('.claude/settings.json', { hooks: { PreToolUse: [mine, mine] } });
+  s.apply('claude-code');
+  s.set({ hooks: {} });
+  s.apply('claude-code');
+  assert.deepEqual(s.json('.claude/settings.json').hooks.PreToolUse, [mine, mine]);
 });

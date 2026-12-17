@@ -24,7 +24,7 @@ export function setYamlBlock(source, key, entries) {
   const head = new RegExp(`^(${esc(key)}|"${esc(key)}"|'${esc(key)}')[ \\t]*:([^\\n]*)(?:\\n|$)`, 'm').exec(text);
   if (/\t/.test(text.match(/^[ \t]+/m)?.[0] || '')) return { text: source, clashes: ['the file is indented with tabs, which YAML does not allow'] };
   const docs = text.replace(/^(\s*(#[^\n]*)?\n|%[^\n]*\n)*---[^\n]*\n/, '');
-  if (items.length && (/^---(\s|$)/m.test(docs) || (!head && /^\.\.\.\s*$/m.test(docs)))) return { text: source, clashes: ['the file holds more than one YAML document, or ends with "..."; add the entries by hand'] };
+  if (items.length && (/^---(\s|$)/m.test(docs) || (!head && /^\.\.\.(\s|$)/m.test(docs)))) return { text: source, clashes: ['the file holds more than one YAML document, or ends with "..."; add the entries by hand'] };
   if (!items.length) {
     if (!had) return { text: source, clashes: [] };
     // Drop a key we emptied; "key:" with nothing under it would read as null.
