@@ -171,7 +171,7 @@ export function plan(ops, state, { force = false, targets = [], owner = null, ro
     let fresh = false;
     try {
       // A file we used to own whole, and nobody edited, can simply be written again.
-      fresh = ours && prev.whole && current != null && prev.hash === sha(fs.readFileSync(file));
+      fresh = ours && prev.whole && !others.length && current != null && prev.hash === sha(fs.readFileSync(file));
       doc = !fresh && current && current.trim() ? parseJsonc(current) : {};
       if (!plain(doc)) throw new Error('not an object');
     } catch {
@@ -248,6 +248,8 @@ export function plan(ops, state, { force = false, targets = [], owner = null, ro
         else if (!equalData(cur.get(id), value)) details.push(`~ ${named(id, value)}`);
         if (!(cur.has(id) && equalData(cur.get(id), value))) cur.set(id, value);
         asked.push(id);
+        // The user has this same item more than once; all of those are theirs, so claim none.
+        if (!isMap && !owned.has(id) && cur.has(`${id} #1`)) continue;
         record.push([id, uniq([...w.by, ...left])]);
       }
       let all = [...cur];
