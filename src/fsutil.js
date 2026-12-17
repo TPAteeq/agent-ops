@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 import crypto from 'node:crypto';
+import { parseJsonc } from './jsonc.js';
 
 export const HOME = () => process.env.AGENTOPS_HOME || os.homedir();
 
@@ -16,7 +17,7 @@ export function readText(p) {
 export function readJson(p, fallback = null) {
   const t = readText(p);
   if (t == null || t.trim() === '') return fallback;
-  try { return JSON.parse(t); } catch (e) {
+  try { return parseJsonc(t); } catch (e) {
     throw new Error(`${p}: invalid JSON (${e.message})`);
   }
 }

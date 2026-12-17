@@ -4,11 +4,15 @@
 //   json-map   - agentops owns some keys of one map inside a JSON file (mcpServers.github)
 //   json-list  - agentops owns some items of one array inside a JSON file (permissions.allow)
 //   toml-block - agentops owns one marked block of a TOML file (Codex)
+//   yaml-map   - agentops owns a marked block inside one map or list of a YAML file (Goose)
+// JSON files may hold comments (Zed, VS Code); they are edited in place, so comments stay.
 // Anything agentops did not write is left alone; a clash is reported, not overwritten,
 // unless --force.
 import fs from 'node:fs';
 import path from 'node:path';
 import { exists, readText, sha, writeText, json } from './fsutil.js';
+import { parseJsonc, patchJsonc, equalData } from './jsonc.js';
+import { setYamlBlock } from './yaml.js';
 
 const BEGIN = '# >>> agentops managed (edit the profile, not this block) >>>';
 const END = '# <<< agentops managed <<<';
@@ -83,13 +87,31 @@ export function plan(ops, state, { force = false, targets = [], owner = null, ro
       continue;
     }
 
+    if (fileOps[0].kind === 'yaml-map') {
+      let next = current || '';
+      const clashes = [];
+      for (const op of fileOps) {
+        const r = setYamlBlock(next, op.key, op.entries);
+        next = r.text;
+        clashes.push(...r.clashes);
+      }
+      for (const reason of clashes) conflicts.push({ path: file, reason });
+      if (clashes.length) continue;
+      if (next !== (current || '')) changes.push({ path: file, action: current == null ? 'create' : 'update', content: next });
+      if (current != null || next) newState.files[file] = { ...tag, yaml: true };
+      continue;
+    }
+
     // json-map / json-list merges
     let doc;
-    try { doc = current && current.trim() ? JSON.parse(current) : {}; } catch {
+    try {
+      doc = current && current.trim() ? parseJsonc(current) : {};
+      if (!doc || typeof doc !== 'object' || Array.isArray(doc)) throw new Error('not an object');
+    } catch {
       conflicts.push({ path: file, reason: 'is not valid JSON; fix it by hand first' });
       continue;
     }
-    const before = JSON.stringify(doc);
+    const original = structuredClone(doc);
     const managed = { maps: { ...(prev.maps || {}) }, lists: { ...(prev.lists || {}) } };
     const details = [];
 
@@ -110,7 +132,7 @@ export function plan(ops, state, { force = false, targets = [], owner = null, ro
       for (const name of owned) {
         if (!(name in op.entries) && name in map) { delete map[name]; details.push(`- ${k}.${name}`); }
       }
-      setIn(doc, op.keyPath, map);
+      if (Object.keys(map).length || getIn(doc, op.keyPath) !== undefined) setIn(doc, op.keyPath, map);
       managed.maps[k] = nowOwned;
     }
 
@@ -127,14 +149,16 @@ export function plan(ops, state, { force = false, targets = [], owner = null, ro
       for (const item of op.items) {
         if (!list.some((x) => same(x, item))) { list.push(item); details.push(`+ ${k}: ${short(item)}`); }
       }
-      setIn(doc, op.keyPath, list);
+      if (list.length || getIn(doc, op.keyPath) !== undefined) setIn(doc, op.keyPath, list);
       managed.lists[k] = op.items;
     }
 
     if (current == null && !details.length) continue; // nothing to add: don't create an empty file
     newState.files[file] = { ...tag, ...managed };
-    if (JSON.stringify(doc) !== before) {
-      changes.push({ path: file, action: current == null ? 'create' : 'update', content: json(doc), detail: details });
+    if (!equalData(doc, original)) {
+      const content = current && current.trim() ? patchJsonc(current, doc) : json(doc);
+      if (!equalData(parseJsonc(content), doc)) throw new Error(`${file}: could not edit it safely, so nothing was written`);
+      changes.push({ path: file, action: current == null ? 'create' : 'update', content, detail: details });
     }
   }
 
