@@ -77,7 +77,8 @@ test('apply writes every agent, and a second apply changes nothing', () => {
   assert.equal(s.read('CLAUDE.md'), '@AGENTS.md\n');
   assert.equal(JSON.parse(s.read('.mcp.json')).mcpServers.github.env.GITHUB_TOKEN, '${GITHUB_TOKEN}');
   assert.equal(JSON.parse(s.read('.cursor/mcp.json')).mcpServers.github.env.GITHUB_TOKEN, '${env:GITHUB_TOKEN}');
-  assert.equal(JSON.parse(s.read('.devin/hooks.v1.json')).PreToolUse[0].matcher, 'exec');
+  assert.equal(JSON.parse(s.read('.devin/hooks.v1.json')).PreToolUse[0].matcher, '^(exec)$');
+  assert.ok(s.has('.agents/skills/deploy/SKILL.md') && !s.has('.codex/skills'), 'Codex skills go to .agents/skills');
   assert.equal(JSON.parse(s.read('.claude/settings.json')).hooks.PreToolUse[0].matcher, 'Bash');
   const toml = s.read('.codex/config.toml');
   assert.match(toml, /env_vars = \["GITHUB_TOKEN"\]/);
@@ -195,7 +196,7 @@ test('user scope writes into the home folder', () => {
   assert.equal(cj.numStartups, 5, 'other keys in ~/.claude.json are kept');
   assert.equal(cj.mcpServers.fs.command, 'mcp-fs');
   assert.ok(fs.existsSync(path.join(s.home, '.config/devin/mcp_config.json')));
-  assert.ok(fs.existsSync(path.join(s.home, '.devin/global_rules.md')));
+  assert.ok(!fs.existsSync(path.join(s.home, '.devin/global_rules.md')), 'Devin reads ~/.claude/CLAUDE.md in place');
 });
 
 
@@ -211,4 +212,85 @@ test('Devin gets no second copy of rules and skills it already reads in place', 
   assert.doesNotMatch(r.stdout, /\.devin\/skills/);
   assert.match(r.stdout, /rules already readable from CLAUDE\.md/);
   assert.match(r.stdout, /1 skill\(s\) already readable/);
+});
+
+const skill = (name) => `---\nname: ${name}\ndescription: A skill\n---\nSteps\n`;
+
+test('applying in one project never touches another project or the user setup', () => {
+  const s = sandbox();
+  const other = path.join(s.dir, 'other');
+  fs.mkdirSync(other);
+  const setup = (dir) => {
+    fs.mkdirSync(path.join(dir, 'skills/one'), { recursive: true });
+    fs.writeFileSync(path.join(dir, 'agentops.json'), '{"spec":"0.1","name":"x"}');
+    fs.writeFileSync(path.join(dir, 'AGENTS.md'), 'rules\n');
+    fs.writeFileSync(path.join(dir, 'mcp.json'), '{"servers":{"a":{"command":"x"}}}');
+    fs.writeFileSync(path.join(dir, 'skills/one/SKILL.md'), skill('one'));
+  };
+  setup(path.join(s.proj, '.agentops')); setup(path.join(other, '.agentops')); setup(path.join(s.home, '.agentops'));
+  const all = ['--to', 'devin,codex,cursor'];
+  s.run(['apply', ...all, '--scope', 'user']);
+  s.run(['apply', ...all]);
+  const r = s.run(['apply', ...all, '--root', other]);
+  assert.doesNotMatch(r.stdout, /^  - /m);
+  for (const f of ['AGENTS.md', '.agents/skills/one/SKILL.md', '.devin/mcp_config.json']) assert.ok(s.has(f), f);
+  assert.ok(JSON.parse(s.read('.devin/mcp_config.json')).mcpServers.a);
+  assert.ok(fs.existsSync(path.join(s.home, '.agents/skills/one/SKILL.md')));
+
+  // Records written by 0.1.0 have a single target and no owner.
+  const file = path.join(s.dir, 'state/state.json');
+  const st = JSON.parse(fs.readFileSync(file, 'utf8'));
+  for (const rec of Object.values(st.files)) { rec.target = rec.targets[0]; delete rec.targets; delete rec.owner; }
+  fs.writeFileSync(file, JSON.stringify(st));
+  assert.doesNotMatch(s.run(['apply', ...all, '--root', other]).stdout, /^  - /m);
+  assert.ok(s.has('AGENTS.md'));
+});
+
+test('a file two agents share stays until neither needs it', () => {
+  const s = sandbox();
+  s.run(['init']);
+  s.put('.agentops/skills/one/SKILL.md', skill('one'));
+  s.run(['apply', '--to', 'devin,codex']);
+  assert.ok(s.has('.agents/skills/one/SKILL.md'));
+  s.run(['apply', '--to', 'claude-code,devin']); // Devin now reads .claude/skills
+  assert.ok(s.has('.agents/skills/one/SKILL.md'), 'Codex still needs it');
+  fs.rmSync(path.join(s.proj, '.agentops/skills/one'), { recursive: true });
+  s.run(['apply', '--to', 'codex']);
+  assert.ok(!s.has('.agents/skills/one/SKILL.md'));
+});
+
+test('Devin does not run a hook twice, or load a scoped rule twice', () => {
+  const s = sandbox();
+  s.run(['init']);
+  s.put('.agentops/rules/sql.md', '---\nglobs: "**/*.sql"\n---\nUse CTEs\n');
+  s.put('.agentops/hooks.json', JSON.stringify({
+    Stop: [{ command: 'echo stop' }],
+    PreToolUse: [{ matcher: 'shell|mcp', command: 'echo pre' }],
+    PostToolUse: [{ command: 'echo devin-only', targets: ['devin'] }],
+  }));
+  const hooks = () => JSON.parse(s.read('.devin/hooks.v1.json'));
+  s.run(['apply', '--to', 'devin']);
+  assert.ok(hooks().Stop && s.has('.devin/rules/sql.md'));
+  assert.equal(hooks().PreToolUse[0].matcher, '^(exec|mcp__.*)$');
+  s.run(['apply', '--to', 'claude-code,devin,cursor']);
+  assert.equal(hooks().Stop, undefined);
+  assert.equal(hooks().PreToolUse[0].matcher, '^(exec)$');
+  assert.ok(hooks().PostToolUse);
+  assert.ok(!s.has('.devin/rules/sql.md') && s.has('.cursor/rules/sql.mdc'));
+  s.run(['apply', '--to', 'devin']); // Claude Code is set up already, though not in this run
+  assert.equal(hooks().Stop, undefined);
+});
+
+test('permissions reach Devin without getting wider', () => {
+  const s = sandbox();
+  s.run(['init']);
+  s.put('.agentops/permissions.json', JSON.stringify({
+    allow: ['shell(npm test:*)', 'shell(git push)', 'mcp__github__list_issues'],
+    deny: ['shell(rm -rf:*)', 'read(./.env)'],
+  }));
+  const r = s.run(['apply', '--to', 'devin']);
+  assert.deepEqual(JSON.parse(s.read('.devin/config.json')).permissions, {
+    allow: ['Exec(npm test)', 'mcp__github__list_issues'], deny: ['Exec(rm -rf)', 'Read(.env)'],
+  });
+  assert.match(r.stdout, /allow rule "shell\(git push\)" skipped/);
 });

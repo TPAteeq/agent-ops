@@ -61,12 +61,20 @@ a profile in `~/.agentops`. Make that a private git repo and every machine gets 
 |-----------------|:-:|:-:|:-:|:-:|
 | Rules (AGENTS.md) | yes (`CLAUDE.md` imports it) | yes | yes | yes |
 | Scoped rules    | `.claude/rules` | `.devin/rules` | `.cursor/rules/*.mdc` | no |
-| Skills          | yes | yes | yes | yes |
+| Skills          | `.claude/skills` | `.agents/skills` | `.agents/skills` | `.agents/skills` |
 | Slash commands  | imported as skills | | | |
 | MCP servers     | yes | yes | yes | yes |
-| Secret references | `${VAR}` | `${env:VAR}` or `--materialize` | `${env:VAR}` | `env_vars`, `bearer_token_env_var` |
-| Hooks           | yes | yes | not yet | n/a |
-| Permissions     | yes | MCP rules | not yet | n/a |
+| Secret references | `${VAR}` | `${env:VAR}` | `${env:VAR}` | `env_vars`, `bearer_token_env_var` |
+| Hooks           | yes | yes | not yet | not yet |
+| Permissions     | yes | yes | not yet | not yet |
+| Checked in the real agent | no | CLI 3000.17.20 | docs only | CLI 0.154.0 |
+
+Devin and Cursor also read some of Claude Code's files in place, and Devin reads Cursor's
+rules. agent-ops skips a copy they would load twice. The exception: with both Claude Code and
+Codex as targets, Devin and Cursor see each skill in `.claude/skills` and in `.agents/skills`.
+
+Codex reads a project's `.codex/config.toml` only after you trust the folder, so run `codex`
+there once and accept.
 
 ## Secrets in practice
 
