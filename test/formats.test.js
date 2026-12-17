@@ -75,6 +75,21 @@ test('JSONC lists keep the comments on items that stay', () => {
   }
 });
 
+test('JSONC lists with repeated items: every comment survives any new order (random cases)', () => {
+  let seed = 11;
+  const rnd = (n) => { seed = (seed * 1103515245 + 12345) % 2147483648; return Math.floor(seed / 65536) % n; };
+  for (let i = 0; i < 1500; i++) {
+    const l = Array.from({ length: 2 + rnd(5) }, () => rnd(3));
+    const src = `{\n  "l": [\n${l.map((v, n) => `    ${v}${n < l.length - 1 ? ',' : ''} // c${n}`).join('\n')}\n  ]\n}\n`;
+    const want = [...l];
+    for (let n = want.length - 1; n > 0; n--) { const k = rnd(n + 1); [want[n], want[k]] = [want[k], want[n]]; }
+    if (rnd(2)) want.splice(rnd(want.length), 0, 9);
+    const out = patchJsonc(src, { l: want });
+    assert.deepEqual(parseJsonc(out), { l: want }, src);
+    for (let n = 0; n < l.length; n++) assert.ok(out.includes(`// c${n}`), `lost c${n}: ${out}`);
+  }
+});
+
 test('YAML block: add, update, remove, and leave the rest alone', () => {
   const src = 'GOOSE_MODE: auto\nextensions:\n    mine:\n        type: stdio # note\nother: 1\n';
   const a = setYamlBlock(src, 'extensions', { gh: { cmd: 'npx' } });

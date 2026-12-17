@@ -264,3 +264,11 @@ test('an escaped space at the end of a denied command is kept', () => {
   const first = rules.find((r) => new RegExp(r.shellInputRegex).test('rm secret\\ '));
   assert.equal(first.permission.type, 'deny');
 });
+
+test('comments stay when a repeated rule moves', () => {
+  const rule = (x, type) => JSON.stringify({ toolName: 'bash', shellInputRegex: `^git ${x}(\\s|$)`, permission: { type } });
+  const s = box({ permissions: { deny: ['shell(git push:*)'] } });
+  s.put('.augment/settings.json', `{\n  "toolPermissions": [\n    ${rule('push', 'deny')},\n    ${rule('tag', 'deny')}, // releases are CI-only\n    ${rule('push', 'deny')}\n  ]\n}\n`);
+  s.apply('augment');
+  assert.match(s.read('.augment/settings.json'), /\^git tag.*\/\/ releases are CI-only/);
+});
