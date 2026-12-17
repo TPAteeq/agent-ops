@@ -12,7 +12,7 @@ import {
 // How each agent writes a reference to an environment variable.
 const REF = {
   '${VAR}': (n) => `\${${n}}`, '${env:VAR}': (n) => `\${env:${n}}`, '{env:VAR}': (n) => `{env:${n}}`,
-  '$VAR': (n) => `$${n}`, '{{VAR}}': (n) => `{{${n}}}`, '${{VAR}}': (n) => `\${{${n}}}`, '$env:VAR': (n) => `$env:${n}`,
+  '$VAR': (n) => `$${n}`, '{{VAR}}': (n) => `{{${n}}}`, '${{VAR}}': (n) => `\${{${n}}}`, '$env:VAR': (n) => `$env:${n}`, '${exec:printenv VAR}': (n) => `\${exec:printenv ${n}}`,
 };
 
 // Frontmatter for a rule file, per style. null = the agent cannot express that kind of rule.
@@ -36,9 +36,9 @@ export function resolvePath(p, ctx) {
 }
 
 /** A file an agent may keep under several names: use the one that exists, else the first. */
-function pickFile(files, ctx) {
+function pickFile(files, ctx, create) {
   const all = [].concat(files).map((f) => resolvePath(f, ctx)).filter(Boolean);
-  return all.find(exists) || all[0] || null;
+  return all.find(exists) || (create ? resolvePath(create, ctx) : all[0]) || null;
 }
 
 const at = (obj, keys) => keys.reduce((o, k) => (o && typeof o === 'object' ? o[k] : undefined), obj);
@@ -66,12 +66,12 @@ function buildEntry(s, m) {
     if (s.headers && Object.keys(s.headers).length) e[m.headers || 'headers'] = s.headers;
   }
   if (s.disabled) e[m.off[0]] = m.off[1];
-  return { entry: { ...e, ...(m.extra || {}) } };
+  return { entry: { ...(m.finish ? m.finish(e) : e), ...(m.extra || {}) } };
 }
 
 function mcpOps(profile, ctx, spec, where, warn) {
   const m = where.mcp;
-  const file = pickFile(m.file, ctx);
+  const file = pickFile(m.file, ctx, m.create);
   if (!file) { warn(`no MCP config file found${m.missing ? `; ${m.missing}` : ''}`); return []; }
   const ref = REF[m.ref ?? spec.ref];
   const refIn = m.refIn ?? spec.refIn ?? ['env', 'headers', 'url', 'args'];
@@ -214,7 +214,7 @@ function permissionItems(profile, spec, q, warn) {
 
 function permissionOps(profile, ctx, spec, where, warn) {
   const q = where.permissions;
-  const file = pickFile(q.file, ctx);
+  const file = pickFile(q.file, ctx, q.create);
   const items = permissionItems(profile, spec, q, warn);
   const any = KINDS.some((k) => items[k].length);
   if (any && q.note) ctx.notes.push(`${spec.label}: ${q.note}`);
@@ -297,7 +297,7 @@ export function makeAdapter(spec) {
     if (where.skills) out.skills = readSkillsDirs(where.skills.map((p) => resolvePath(p, ctx)), report);
     const m = where.mcp;
     if (m) {
-      const file = pickFile(m.file, ctx);
+      const file = pickFile(m.file, ctx, m.create);
       if (file && exists(file)) {
         if (m.format === 'yaml' || m.format === 'toml') report.notes.push(`${label}: MCP servers in ${path.basename(file)} were not imported; reading ${m.format.toUpperCase()} is not supported yet`);
         else for (const [name, raw] of Object.entries(at(readJson(file, {}), m.key) || {})) {

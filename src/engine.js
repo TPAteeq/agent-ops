@@ -132,6 +132,11 @@ export function plan(ops, state, { force = false, targets = [], owner = null, ro
     for (const op of maps.values()) {
       for (const [k, v] of Object.entries(op.defaults || {})) if (Object.keys(op.entries).length && !(k in doc)) doc[k] = v;
       const k = keyOf(op.keyPath);
+      const now = getIn(doc, op.keyPath);
+      if (now != null && (typeof now !== 'object' || Array.isArray(now))) {
+        if (Object.keys(op.entries).length) conflicts.push({ path: file, reason: `${k} is already set to something else` });
+        continue;
+      }
       const map = { ...(getIn(doc, op.keyPath) || {}) };
       const owned = new Set(prev.maps?.[k] || []);
       const nowOwned = [];
@@ -156,6 +161,11 @@ export function plan(ops, state, { force = false, targets = [], owner = null, ro
       for (const [k, v] of Object.entries(op.defaults || {})) if (!(k in doc)) doc[k] = v;
       const k = keyOf(op.keyPath);
       const owned = new Set((prev.lists?.[k] || []).map((x) => JSON.stringify(x)));
+      const now = getIn(doc, op.keyPath);
+      if (now != null && !Array.isArray(now)) {
+        if (op.items.length) conflicts.push({ path: file, reason: `${k} is already set to something else` });
+        continue;
+      }
       let list = (getIn(doc, op.keyPath) || []).filter((x) => {
         const drop = owned.has(JSON.stringify(x)) && !op.items.some((i) => same(i, x));
         if (drop) details.push(`- ${k}: ${short(x)}`);
