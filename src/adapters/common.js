@@ -18,9 +18,8 @@ const NEUTRAL = /^(shell|read|edit|write|search|web|mcp)$/;
  * "shell|edit" -> "Bash|Edit|MultiEdit" for a target. Unknown words pass through. Returns
  * null when the target has none of the tools named, so the hook could never run.
  */
-export function mapMatcher(matcher, target, warn) {
+export function mapMatcher(matcher, target, warn, { names = TOOL_NAMES[target] || {}, anchor = target !== 'claude-code' } = {}) {
   if (!matcher) return matcher;
-  const names = TOOL_NAMES[target] || {};
   const words = matcher.split('|');
   const known = words.filter((m) => {
     if (names[m] || !NEUTRAL.test(m)) return true;
@@ -30,19 +29,18 @@ export function mapMatcher(matcher, target, warn) {
   if (!known.length) return null;
   const native = [...new Set(known.map((m) => names[m] || m))].join('|');
   // Matchers are unanchored regexes: a bare "exec" would also hit mcp__db__execute_sql.
-  return target !== 'claude-code' && words.every((m) => NEUTRAL.test(m)) ? `^(${native})$` : native;
+  return anchor && words.every((m) => NEUTRAL.test(m)) ? `^(${native})$` : native;
 }
 
-export function unmapMatcher(matcher, target) {
+export function unmapMatcher(matcher, target, names = TOOL_NAMES[target] || {}) {
   if (!matcher) return matcher;
-  const names = TOOL_NAMES[target] || {};
   const reverse = {};
   for (const [canon, native] of Object.entries(names)) for (const n of native.split('|')) reverse[n] ||= canon;
   return [...new Set(matcher.replace(/^\^\((.*)\)\$$/, '$1').split('|').map((m) => reverse[m] || m))].join('|');
 }
 
 /** Profile hooks {Event: [{matcher, command, ...}]} -> nested Claude/Devin shape. */
-export function nestedHooks(hooks, target, profileDir, warn) {
+export function nestedHooks(hooks, target, profileDir, warn, opts) {
   const out = {};
   for (const [event, entries] of Object.entries(hooks || {})) {
     out[event] = entries.map((h) => {
@@ -51,7 +49,7 @@ export function nestedHooks(hooks, target, profileDir, warn) {
       if (hook.command) hook.command = hook.command.replaceAll('${AGENTOPS_PROFILE}', profileDir);
       const entry = { hooks: [hook] };
       if (targets && !targets.includes(target)) return null;
-      if (matcher) entry.matcher = mapMatcher(matcher, target, warn);
+      if (matcher) entry.matcher = mapMatcher(matcher, target, warn, opts);
       return entry.matcher === null ? null : entry;
     }).filter(Boolean);
     if (!out[event].length) delete out[event];
@@ -59,12 +57,12 @@ export function nestedHooks(hooks, target, profileDir, warn) {
   return out;
 }
 
-export function flattenHooks(nested, target) {
+export function flattenHooks(nested, target, names) {
   const out = {};
   for (const [event, entries] of Object.entries(nested || {})) {
     for (const e of entries || []) {
       for (const h of e.hooks || []) {
-        (out[event] ||= []).push({ ...(e.matcher ? { matcher: unmapMatcher(e.matcher, target) } : {}), ...h });
+        (out[event] ||= []).push({ ...(e.matcher ? { matcher: unmapMatcher(e.matcher, target, names) } : {}), ...h });
       }
     }
   }
@@ -131,23 +129,38 @@ export function skillOps(profile, dir, target) {
   })));
 }
 
-// Codex, Cursor and Devin all read .agents/skills, so they share one copy of each skill.
-export const sharedSkillsDir = (ctx) => path.join(ctx.scope === 'user' ? ctx.home : ctx.root, '.agents', 'skills');
-
 /**
- * Skills for an agent that reads both .claude/skills and .agents/skills in place. A skill
- * Claude Code has (or gets in this run) is not copied, or the agent would list it twice.
+ * Picks one skills folder per agent, so no agent lists a skill twice. Agents read several
+ * folders; .agents/skills is the one most of them share. `readers` is [{ id, dirs }], with
+ * dirs absolute and the agent's own folder first.
  */
-export function sharedSkillOps(profile, ctx, target, label) {
-  const claudeDir = path.join(ctx.scope === 'user' ? ctx.home : ctx.root, '.claude', 'skills');
-  const there = (s) => {
-    if (ctx.targets.includes('claude-code')) return true;
-    const file = path.join(claudeDir, s.name, 'SKILL.md');
-    return exists(file) && fs.readFileSync(file).equals(s.files.find((f) => f.rel === 'SKILL.md').data);
+export function chooseSkillDirs(readers, shared) {
+  const used = new Set();
+  const out = new Map();
+  const choose = (r, fallback) => {
+    const dir = r.dirs.find((d) => used.has(d)) || fallback;
+    used.add(dir);
+    out.set(r.id, dir);
   };
+  for (const r of readers) if (r.dirs.length && !r.dirs.includes(shared)) choose(r, r.dirs[0]);
+  for (const r of readers) if (r.dirs.includes(shared)) choose(r, shared);
+  return out;
+}
+
+/** Writes the skills an agent needs, except those it can already read somewhere else. */
+export function skillOpsFor(profile, ctx, { id, label }) {
+  const dir = ctx.skillHome.get(id);
+  const others = ctx.skillDirs(id).filter((d) => d !== dir);
+  const found = new Set();
+  const there = (s) => others.some((d) => {
+    const file = path.join(d, s.name, 'SKILL.md');
+    if (!exists(file) || !fs.readFileSync(file).equals(s.files.find((f) => f.rel === 'SKILL.md').data)) return false;
+    found.add(path.relative(ctx.scope === 'user' ? ctx.home : ctx.root, d));
+    return true;
+  });
   const readable = profile.skills.filter(there);
-  if (readable.length) ctx.notes.push(`${label}: ${readable.length} skill(s) already readable from .claude/skills; no second copy (${readable.map((s) => s.name).join(', ')})`);
-  return skillOps({ skills: profile.skills.filter((s) => !readable.includes(s)) }, sharedSkillsDir(ctx), target);
+  if (readable.length) ctx.notes.push(`${label}: ${readable.length} skill(s) already readable from ${[...found].join(', ')}; no second copy (${readable.map((s) => s.name).join(', ')})`);
+  return skillOps({ skills: profile.skills.filter((s) => !readable.includes(s)) }, dir, id);
 }
 
 /** First folder wins when two hold a skill of the same name. */

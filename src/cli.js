@@ -6,12 +6,8 @@ import { loadProfile, validate, referencedSecrets, writeProfile, SPEC_VERSION } 
 import { resolveSecret } from './secrets.js';
 import { loadState, saveState } from './state.js';
 import { plan as makePlan, applyChanges } from './engine.js';
-import * as claude from './adapters/claude-code.js';
-import * as devin from './adapters/devin.js';
-import * as cursor from './adapters/cursor.js';
-import * as codex from './adapters/codex.js';
-
-const ADAPTERS = { [claude.id]: claude, [devin.id]: devin, [cursor.id]: cursor, [codex.id]: codex };
+import { ADAPTERS, agentId, skillDirsOf, sharedSkills } from './registry.js';
+import { chooseSkillDirs } from './adapters/common.js';
 
 const HELP = `agentops - one portable profile for every coding agent
 
@@ -34,7 +30,7 @@ Options:
   --force                overwrite files and entries agentops did not write
   --overwrite            (import) replace files already in the profile
 
-Agents: ${Object.keys(ADAPTERS).join(', ')}
+${Object.keys(ADAPTERS).length} agents: run "agentops targets" for the list.
 Spec ${SPEC_VERSION}: see SPEC.md`;
 
 function parseArgs(argv) {
@@ -58,7 +54,9 @@ function context(opts) {
   const root = path.resolve(opts.root || process.cwd());
   const home = HOME();
   const profileDir = path.resolve(opts.profile || (scope === 'user' ? path.join(home, '.agentops') : path.join(root, '.agentops')));
-  return { scope, root, home, profileDir };
+  const ctx = { scope, root, home, profileDir };
+  ctx.skillDirs = (id) => skillDirsOf(id, ctx);
+  return ctx;
 }
 
 const c = process.stdout.isTTY && !process.env.NO_COLOR
@@ -85,8 +83,9 @@ function cmdInit(opts) {
 
 function cmdImport(opts) {
   const ctx = context(opts);
-  const adapter = ADAPTERS[opts.from];
-  if (!adapter?.importFrom) throw new Error(`--from must be one of: ${Object.values(ADAPTERS).filter((a) => a.importFrom).map((a) => a.id).join(', ')}`);
+  if (!opts.from) throw new Error('say which agent to import: agentops import --from claude-code');
+  const adapter = ADAPTERS[agentId(opts.from)];
+  if (!adapter.importFrom) throw new Error(`importing from ${adapter.label} is not supported yet`);
   const report = { secrets: new Set(), notes: [] };
   const got = adapter.importFrom(ctx, report);
   const secrets = {};
@@ -110,9 +109,8 @@ function cmdImport(opts) {
 }
 
 function targetsFor(profile, opts) {
-  const list = opts.to ? opts.to.split(',') : (profile.manifest.targets || Object.keys(ADAPTERS));
-  for (const t of list) if (!ADAPTERS[t]) throw new Error(`unknown agent "${t}". Known: ${Object.keys(ADAPTERS).join(', ')}`);
-  return list;
+  const list = opts.to ? opts.to.split(',') : (profile.manifest.targets || ['claude-code', 'devin', 'cursor', 'codex']);
+  return [...new Set(list.map((t) => agentId(t.trim())))];
 }
 
 function buildPlan(opts) {
@@ -123,7 +121,7 @@ function buildPlan(opts) {
   const targets = targetsFor(profile, opts);
   const resolved = {};
   const runCtx = {
-    ...ctx, targets, warnings: [], notes: [], materialize: !!opts.materialize,
+    ...ctx, targets, warnings: [], notes: [], secretFiles: new Set(), materialize: !!opts.materialize,
     resolve: (n) => {
       if (!(n in resolved)) {
         const r = resolveSecret(n, profile.secrets);
@@ -133,6 +131,7 @@ function buildPlan(opts) {
       return resolved[n];
     },
   };
+  runCtx.skillHome = chooseSkillDirs(targets.map((id) => ({ id, dirs: ctx.skillDirs(id) })), sharedSkills(ctx));
   const ops = targets.flatMap((t) => ADAPTERS[t].plan(profile, runCtx));
   const state = loadState();
   const result = makePlan(ops, state, {
@@ -156,9 +155,10 @@ function printPlan({ ctx, runCtx, targets, changes, conflicts }) {
 }
 
 // Files that hold real secret values after --materialize must never be committed.
-function ignoreMaterialized({ ctx, changes }) {
+function ignoreMaterialized({ ctx, runCtx, changes }) {
   const risky = ['.devin/mcp_config.local.json', '.codex/config.toml']
     .filter((f) => changes.some((ch) => ch.path === path.join(ctx.root, f)) || exists(path.join(ctx.root, f)));
+  for (const f of runCtx.secretFiles) if (f.startsWith(ctx.root + path.sep)) risky.push(path.relative(ctx.root, f));
   if (!risky.length) return;
   const gi = path.join(ctx.root, '.gitignore');
   const cur = readText(gi) || '';
@@ -219,15 +219,19 @@ function cmdRun(opts) {
 }
 
 function cmdTargets() {
-  const rows = [
-    ['', 'rules', 'scoped rules', 'skills', 'MCP', 'secret refs', 'hooks', 'permissions'],
-    ['claude-code', 'yes', 'yes', 'yes', 'yes', '${VAR}', 'yes', 'yes'],
-    ['devin', 'yes', 'yes', 'yes', 'yes', '${env:VAR}', 'yes', 'yes'],
-    ['cursor', 'yes', 'yes (.mdc)', 'yes', 'yes', '${env:VAR}', 'yes', 'allow only'],
-    ['codex', 'yes', 'no', 'yes', 'yes', 'env_vars / bearer_token_env_var', 'yes', 'shell + MCP'],
-  ];
+  const built = { 'claude-code': 'all', devin: 'all', cursor: 'allow only', codex: 'shell, MCP' };
+  const rows = [['agent', 'name', 'rules', 'file rules', 'skills', 'MCP', 'hooks', 'permissions']];
+  const yes = (v) => (v ? 'yes' : '-');
+  for (const a of Object.values(ADAPTERS)) {
+    if (built[a.id]) { rows.push([a.id, a.label, 'yes', a.id === 'codex' ? '-' : 'yes', 'yes', 'yes', 'yes', built[a.id]]); continue; }
+    const any = (k) => [a.spec.project, a.spec.user].some((w) => w?.[k]?.length !== 0 && w?.[k]);
+    const only = (k) => (any(k) ? (!a.spec.project?.[k] ? 'home only' : 'yes') : '-');
+    const kinds = (a.spec.project?.permissions || a.spec.user?.permissions)?.kinds;
+    rows.push([a.id, a.label, only('rules'), only('ruleDir'), only('skills'), only('mcp'), only('hooks'), kinds ? (kinds.length === 1 ? 'allow only' : yes(true)) : '-']);
+  }
   const w = rows[0].map((_, i) => Math.max(...rows.map((r) => r[i].length)));
-  for (const r of rows) console.log('  ' + r.map((x, i) => x.padEnd(w[i])).join('  '));
+  for (const r of rows) console.log('  ' + r.map((v, i) => v.padEnd(w[i])).join('  ').trimEnd());
+  console.log(c.dim(`\n${rows.length - 1} agents`));
 }
 
 const COMMANDS = { init: cmdInit, import: cmdImport, plan: cmdPlan, apply: cmdApply, check: cmdCheck, run: cmdRun, targets: cmdTargets };

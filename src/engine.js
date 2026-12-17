@@ -17,7 +17,9 @@ import { setYamlBlock } from './yaml.js';
 const BEGIN = '# >>> agentops managed (edit the profile, not this block) >>>';
 const END = '# <<< agentops managed <<<';
 
-const keyOf = (keyPath) => keyPath.join('.');
+// Keys can hold dots themselves ("amp.mcpServers"), so state stores the path as JSON then.
+const keyOf = (keyPath) => (keyPath.some((k) => k.includes('.')) ? JSON.stringify(keyPath) : keyPath.join('.'));
+const pathOf = (k) => (k.startsWith('[') ? JSON.parse(k) : k.split('.'));
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 function getIn(obj, keyPath) {
@@ -115,7 +117,20 @@ export function plan(ops, state, { force = false, targets = [], owner = null, ro
     const managed = { maps: { ...(prev.maps || {}) }, lists: { ...(prev.lists || {}) } };
     const details = [];
 
+    // Agents that share a file (.mcp.json) each describe the same server; keep every field.
+    const maps = new Map();
     for (const op of fileOps.filter((o) => o.kind === 'json-map')) {
+      const had = maps.get(keyOf(op.keyPath));
+      if (!had) { maps.set(keyOf(op.keyPath), { ...op, entries: { ...op.entries } }); continue; }
+      for (const [name, v] of Object.entries(op.entries)) {
+        const plain = (x) => x && typeof x === 'object' && !Array.isArray(x);
+        had.entries[name] = plain(had.entries[name]) && plain(v) ? { ...v, ...had.entries[name] } : had.entries[name] ?? v;
+      }
+      had.defaults = { ...op.defaults, ...had.defaults };
+    }
+
+    for (const op of maps.values()) {
+      for (const [k, v] of Object.entries(op.defaults || {})) if (Object.keys(op.entries).length && !(k in doc)) doc[k] = v;
       const k = keyOf(op.keyPath);
       const map = { ...(getIn(doc, op.keyPath) || {}) };
       const owned = new Set(prev.maps?.[k] || []);
@@ -174,8 +189,8 @@ export function plan(ops, state, { force = false, targets = [], owner = null, ro
     } else if (rec.maps || rec.lists) {
       // Every managed entry dropped: re-run as an empty merge so they are removed.
       const empty = [
-        ...Object.keys(rec.maps || {}).map((k) => ({ kind: 'json-map', path: file, keyPath: k.split('.'), entries: {} })),
-        ...Object.keys(rec.lists || {}).map((k) => ({ kind: 'json-list', path: file, keyPath: k.split('.'), items: [] })),
+        ...Object.keys(rec.maps || {}).map((k) => ({ kind: 'json-map', path: file, keyPath: pathOf(k), entries: {} })),
+        ...Object.keys(rec.lists || {}).map((k) => ({ kind: 'json-list', path: file, keyPath: pathOf(k), items: [] })),
       ];
       const sub = plan(empty, { files: { [file]: rec } }, { force });
       changes.push(...sub.changes);
