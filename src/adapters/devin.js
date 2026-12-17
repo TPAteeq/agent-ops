@@ -1,6 +1,9 @@
 // Devin CLI / Devin Desktop (local). Formats from docs.devin.ai/cli/extensibility.
 import path from 'node:path';
+import fs from 'node:fs';
 import { exists, readText, readJson, walk, frontmatter, withFrontmatter } from '../fsutil.js';
+
+const readBytes = (p) => (exists(p) ? fs.readFileSync(p) : null);
 import { mapRefs, refsIn } from '../secrets.js';
 import {
   nestedHooks, flattenHooks, ruleApply, skillOps, servers, transportOf,
@@ -42,21 +45,33 @@ export function plan(profile, ctx) {
   const p = paths(ctx);
   const ops = [];
   const warn = (m) => ctx.warnings.push(`${label}: ${m}`);
-  // Devin reads .claude/skills and CLAUDE.md in place, so writing them twice would
-  // show every skill twice when Claude Code is a target in the same run.
+  // Devin reads CLAUDE.md, AGENTS.md, .claude/skills and .agents/skills in place. Anything
+  // already there (or written there by Claude Code in this run) must not get a second copy.
   const claudeToo = ctx.targets.includes('claude-code');
+  const inPlace = (rel, data) => ctx.scope === 'project' && (() => {
+    const cur = readBytes(path.join(ctx.root, rel));
+    return cur != null && Buffer.from(data).equals(cur);
+  })();
 
-  if (profile.rules != null) ops.push({ kind: 'file', target: id, path: p.rulesFile, content: profile.rules });
+  if (profile.rules != null) {
+    const viaClaude = ['CLAUDE.md', 'AGENTS.md'].find((f) => inPlace(f, profile.rules));
+    if (viaClaude && viaClaude !== 'AGENTS.md') ctx.notes.push(`Devin: rules already readable from ${viaClaude}; not written again`);
+    else if (!(claudeToo && ctx.scope === 'project')) ops.push({ kind: 'file', target: id, path: p.rulesFile, content: profile.rules });
+  }
   for (const r of profile.scopedRules) {
     const data = { trigger: TRIGGER[ruleApply(r.data)], description: r.data.description, globs: r.data.globs };
     ops.push({ kind: 'file', target: id, path: path.join(p.rules, `${r.name}.md`), content: withFrontmatter(data, r.body) });
   }
 
-  if (claudeToo && ctx.scope === 'project') {
-    if (profile.skills.length) ctx.notes.push('Devin: skills come from .claude/skills (Devin reads them in place), so no second copy in .devin/skills');
-  } else {
-    ops.push(...skillOps(profile, p.skills, id));
+  const readable = [];
+  for (const sk of profile.skills) {
+    const md = sk.files.find((f) => f.rel === 'SKILL.md').data;
+    const there = (claudeToo && ctx.scope === 'project')
+      || ['.claude/skills', '.agents/skills'].some((d) => inPlace(`${d}/${sk.name}/SKILL.md`, md));
+    if (there) readable.push(sk.name);
+    else ops.push(...skillOps({ skills: [sk] }, p.skills, id));
   }
+  if (readable.length) ctx.notes.push(`Devin: ${readable.length} skill(s) already readable from .claude/skills or .agents/skills; no second copy (${readable.join(', ')})`);
 
   const shared = {};
   const local = {};

@@ -198,3 +198,17 @@ test('user scope writes into the home folder', () => {
   assert.ok(fs.existsSync(path.join(s.home, '.devin/global_rules.md')));
 });
 
+
+test('Devin gets no second copy of rules and skills it already reads in place', () => {
+  const s = sandbox();
+  s.put('CLAUDE.md', '# Rules\nRun the tests.\n');
+  s.put('AGENTS.md', 'Read CLAUDE.md.\n');
+  s.put('.claude/skills/deploy/SKILL.md', '---\nname: deploy\ndescription: Deploy safely\n---\nSteps\n');
+  s.run(['import', '--from', 'claude-code']);
+  const r = s.run(['plan', '--to', 'devin']);
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.doesNotMatch(r.stdout, /AGENTS\.md/);
+  assert.doesNotMatch(r.stdout, /\.devin\/skills/);
+  assert.match(r.stdout, /rules already readable from CLAUDE\.md/);
+  assert.match(r.stdout, /1 skill\(s\) already readable/);
+});
