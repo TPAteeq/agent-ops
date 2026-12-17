@@ -8,28 +8,36 @@ import { scrubServer } from '../profile.js';
 export const TOOL_NAMES = {
   'claude-code': { shell: 'Bash', read: 'Read', edit: 'Edit|MultiEdit', write: 'Write', search: 'Grep|Glob', web: 'WebFetch|WebSearch', mcp: 'mcp__.*' },
   devin: { shell: 'exec', read: 'read', edit: 'edit|apply_patch', write: 'write', search: 'grep|glob', web: 'webfetch', mcp: 'mcp__.*' },
+  cursor: { shell: 'Shell', read: 'Read', edit: 'Write', write: 'Write', search: 'Grep', web: 'WebFetch|WebSearch', mcp: 'MCP:.*' },
+  // Codex runs hooks for these only: it reads and searches files through the shell.
+  codex: { shell: 'Bash', edit: 'apply_patch', write: 'apply_patch', mcp: 'mcp__.*' },
 };
 const NEUTRAL = /^(shell|read|edit|write|search|web|mcp)$/;
 
-/** "shell|edit" -> "Bash|Edit|MultiEdit" for a target. Unknown words pass through. */
+/**
+ * "shell|edit" -> "Bash|Edit|MultiEdit" for a target. Unknown words pass through. Returns
+ * null when the target has none of the tools named, so the hook could never run.
+ */
 export function mapMatcher(matcher, target, warn) {
   if (!matcher) return matcher;
   const names = TOOL_NAMES[target] || {};
   const words = matcher.split('|');
-  const native = words.map((m) => {
-    if (names[m]) return names[m];
-    if (NEUTRAL.test(m)) warn(`hook matcher "${m}" has no known ${target} tool name; passed through as is`);
-    return m;
-  }).join('|');
-  // Devin matchers are unanchored regexes: a bare "exec" would also hit mcp__db__execute_sql.
-  return target === 'devin' && words.every((m) => NEUTRAL.test(m)) ? `^(${native})$` : native;
+  const known = words.filter((m) => {
+    if (names[m] || !NEUTRAL.test(m)) return true;
+    warn(`hook on "${m}" has no matching ${target} tool, so it will not run there`);
+    return false;
+  });
+  if (!known.length) return null;
+  const native = [...new Set(known.map((m) => names[m] || m))].join('|');
+  // Matchers are unanchored regexes: a bare "exec" would also hit mcp__db__execute_sql.
+  return target !== 'claude-code' && words.every((m) => NEUTRAL.test(m)) ? `^(${native})$` : native;
 }
 
 export function unmapMatcher(matcher, target) {
   if (!matcher) return matcher;
   const names = TOOL_NAMES[target] || {};
   const reverse = {};
-  for (const [canon, native] of Object.entries(names)) for (const n of native.split('|')) reverse[n] = canon;
+  for (const [canon, native] of Object.entries(names)) for (const n of native.split('|')) reverse[n] ||= canon;
   return [...new Set(matcher.replace(/^\^\((.*)\)\$$/, '$1').split('|').map((m) => reverse[m] || m))].join('|');
 }
 
@@ -42,9 +50,10 @@ export function nestedHooks(hooks, target, profileDir, warn) {
       const hook = { type: rest.type || 'command', ...rest };
       if (hook.command) hook.command = hook.command.replaceAll('${AGENTOPS_PROFILE}', profileDir);
       const entry = { hooks: [hook] };
+      if (targets && !targets.includes(target)) return null;
       if (matcher) entry.matcher = mapMatcher(matcher, target, warn);
-      return { entry, targets };
-    }).filter(({ targets }) => !targets || targets.includes(target)).map(({ entry }) => entry);
+      return entry.matcher === null ? null : entry;
+    }).filter(Boolean);
     if (!out[event].length) delete out[event];
   }
   return out;
@@ -60,6 +69,53 @@ export function flattenHooks(nested, target) {
     }
   }
   return out;
+}
+
+/**
+ * Devin and Cursor also run the hooks in .claude/settings.json. Drops what they already run
+ * from there. `alsoHere` lists the tools whose Claude Code matcher does not work in the
+ * target, so a hook on those still needs its own copy.
+ */
+export function withoutClaudeHooks(profile, ctx, target, label, alsoHere) {
+  const base = ctx.scope === 'user' ? ctx.home : ctx.root;
+  const inClaude = readJson(path.join(base, '.claude', 'settings.json'), {}).hooks || {};
+  const out = {};
+  let skipped = 0;
+  for (const [event, list] of Object.entries(profile.hooks)) {
+    out[event] = list.flatMap((h) => {
+      if (h.targets && !h.targets.includes(target)) return [];
+      const command = h.command?.replaceAll('${AGENTOPS_PROFILE}', profile.dir);
+      const matcher = mapMatcher(h.matcher, 'claude-code', () => {});
+      const claudeHas = (ctx.targets.includes('claude-code') && (!h.targets || h.targets.includes('claude-code')))
+        || (inClaude[event] || []).some((e) => (e.matcher || '') === (matcher || '') && e.hooks?.some((x) => x.command === command));
+      if (!claudeHas) return [h];
+      const left = (h.matcher || '').split('|').filter((w) => alsoHere.includes(w));
+      if (left.length) return [{ ...h, matcher: left.join('|') }];
+      skipped++;
+      return [];
+    });
+  }
+  if (skipped) ctx.notes.push(`${label}: ${skipped} hook(s) already run from .claude/settings.json; not written again`);
+  return out;
+}
+
+/** "shell(npm test:*)" -> { tool: 'shell', prefix: 'npm test', exact: false }; null if it is not a plain prefix. */
+export function shellRule(rule) {
+  const m = /^shell\((.+)\)$/.exec(rule);
+  if (!m) return null;
+  const prefix = m[1].replace(/(:| )\*$/, '');
+  return !prefix || /[*?]/.test(prefix) ? null : { prefix, exact: prefix === m[1] };
+}
+
+/** "mcp__github__list_issues" -> { server: 'github', tool: 'list_issues' }; tool "*" for a whole server. */
+export function mcpRule(rule, names) {
+  if (!rule.startsWith('mcp__')) return null;
+  const rest = rule.slice(5);
+  if (rest === '*') return { server: '*', tool: '*' };
+  const server = [...names].sort((a, b) => b.length - a.length).find((n) => rest === n || rest.startsWith(`${n}__`));
+  if (server) return { server, tool: rest.slice(server.length + 2) || '*' };
+  const i = rest.indexOf('__');
+  return i < 0 ? { server: rest, tool: '*' } : { server: rest.slice(0, i), tool: rest.slice(i + 2) || '*' };
 }
 
 // Canonical rule frontmatter: description, globs, apply (always | glob | agent | manual).

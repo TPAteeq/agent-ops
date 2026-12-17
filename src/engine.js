@@ -115,6 +115,8 @@ export function plan(ops, state, { force = false, targets = [], owner = null, ro
     }
 
     for (const op of fileOps.filter((o) => o.kind === 'json-list')) {
+      // Keys the file format needs next to the list, such as Cursor's "version": 1.
+      for (const [k, v] of Object.entries(op.defaults || {})) if (!(k in doc)) doc[k] = v;
       const k = keyOf(op.keyPath);
       const owned = new Set((prev.lists?.[k] || []).map((x) => JSON.stringify(x)));
       let list = (getIn(doc, op.keyPath) || []).filter((x) => {
