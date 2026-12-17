@@ -227,3 +227,20 @@ test('a hook the user already had twice is never removed', () => {
   s.apply('claude-code');
   assert.deepEqual(s.json('.claude/settings.json').hooks.PreToolUse, [mine, mine]);
 });
+
+test('spacing in a rule does not hide an overlap', () => {
+  for (const [allow, deny] of [['shell( git:*)', 'shell( git "push" --force:*)'], ['shell(git  push:*)', 'shell(git push "x":*)']]) {
+    const s = box({ permissions: { allow: [allow, 'shell( ls:*)'], deny: [deny] } });
+    s.apply('codex');
+    assert.doesNotMatch(s.read('.codex/rules/agentops.rules'), /"git"/, allow);
+    assert.match(s.read('.codex/rules/agentops.rules'), /\["ls"\]/);
+  }
+});
+
+test('a rule the user has twice does not pile up', () => {
+  const r = { toolName: 'bash', shellInputRegex: '^git(\\s|$)', permission: { type: 'allow' } };
+  const s = box({ permissions: { allow: ['shell(git:*)'] } });
+  s.put('.augment/settings.json', { toolPermissions: [r, r] });
+  for (let i = 0; i < 3; i++) s.apply('augment');
+  assert.deepEqual(s.json('.augment/settings.json').toolPermissions, [r, r]);
+});

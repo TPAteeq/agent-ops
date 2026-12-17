@@ -247,9 +247,9 @@ export function plan(ops, state, { force = false, targets = [], owner = null, ro
         if (!cur.has(id)) details.push(`+ ${named(id, value)}`);
         else if (!equalData(cur.get(id), value)) details.push(`~ ${named(id, value)}`);
         if (!(cur.has(id) && equalData(cur.get(id), value))) cur.set(id, value);
-        asked.push(id);
         // The user has this same item more than once; all of those are theirs, so claim none.
         if (!isMap && !owned.has(id) && cur.has(`${id} #1`)) continue;
+        asked.push(id);
         record.push([id, uniq([...w.by, ...left])]);
       }
       let all = [...cur];

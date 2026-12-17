@@ -117,8 +117,8 @@ export function withoutClaudeHooks(profile, ctx, target, label, alsoHere) {
 export function shellRule(rule) {
   const m = /^shell\((.+)\)$/.exec(rule);
   if (!m) return null;
-  const prefix = m[1].replace(/(:| )\*$/, '');
-  return !prefix || /[*?]/.test(prefix) ? null : { prefix, exact: prefix === m[1] };
+  const prefix = m[1].replace(/(:| )\*$/, '').trim();
+  return !prefix || /[*?]/.test(prefix) ? null : { prefix, exact: prefix === m[1].trim() };
 }
 
 /** "mcp__github__list_issues" -> { server: 'github', tool: 'list_issues' }; tool "*" for a whole server. */
@@ -149,10 +149,11 @@ const fileRule = (rule) => /^(read|edit|write)\((.+)\)$/.exec(rule);
 export function reachesInto(limits, names) {
   // Only the plain words at the start of a limit are certain; a wildcard or quote after them
   // could be anything. "shell(git p*sh:*)" counts as "git", and "shell(*)" as everything.
+  const tidy = (p) => p.replace(/\s+/g, ' ').trim();
   const words = (rule) => {
     const text = (/^shell\((.+)\)$/.exec(rule)?.[1] || '').replace(/(:| )\*$/, '');
     const plain = text.split(/[*?"'\\$`]/)[0];
-    return (plain === text ? plain : plain.replace(/\S+$/, '')).trim();
+    return tidy(plain === text ? plain : plain.replace(/\S+$/, ''));
   };
   const shell = limits.filter((r) => /^shell\b/.test(r)).map(words);
   const mcp = limits.map((r) => mcpRule(r, names)).filter(Boolean);
@@ -161,7 +162,7 @@ export function reachesInto(limits, names) {
   const clean = (p) => p.replace(/^\.\//, '');
   return (rule) => {
     if (/^shell\b/.test(rule)) {
-      const p = shellRule(rule)?.prefix ?? '';
+      const p = tidy(shellRule(rule)?.prefix ?? '');
       return shell.some((l) => word(l, p) || word(p, l));
     }
     const tool = mcpRule(rule, names);
