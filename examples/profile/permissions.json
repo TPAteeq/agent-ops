@@ -1,0 +1,4 @@
+{
+  "allow": ["shell(npm test:*)", "mcp__github__list_issues"],
+  "deny": ["read(./.env)"]
+}

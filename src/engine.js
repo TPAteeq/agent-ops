@@ -1,0 +1,172 @@
+// Turns the operations adapters ask for into a plan, then applies it.
+// Three ways to own a target file:
+//   file       - agentops owns the whole file (AGENTS.md, a skill file, hooks.v1.json)
+//   json-map   - agentops owns some keys of one map inside a JSON file (mcpServers.github)
+//   json-list  - agentops owns some items of one array inside a JSON file (permissions.allow)
+//   toml-block - agentops owns one marked block of a TOML file (Codex)
+// Anything agentops did not write is left alone; a clash is reported, not overwritten,
+// unless --force.
+import fs from 'node:fs';
+import path from 'node:path';
+import { exists, readText, sha, writeText, json } from './fsutil.js';
+
+const BEGIN = '# >>> agentops managed (edit the profile, not this block) >>>';
+const END = '# <<< agentops managed <<<';
+
+const keyOf = (keyPath) => keyPath.join('.');
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+function getIn(obj, keyPath) {
+  return keyPath.reduce((o, k) => (o && typeof o === 'object' ? o[k] : undefined), obj);
+}
+function setIn(obj, keyPath, value) {
+  let o = obj;
+  for (const k of keyPath.slice(0, -1)) o = o[k] && typeof o[k] === 'object' ? o[k] : (o[k] = {});
+  o[keyPath.at(-1)] = value;
+}
+
+/**
+ * ops: [{ kind, path, target, ... }] from every adapter.
+ * Returns { changes: [{ path, action, detail, content|null }], conflicts, newState }.
+ */
+export function plan(ops, state, { force = false, targets = [] } = {}) {
+  const changes = [];
+  const conflicts = [];
+  const newState = structuredClone(state);
+  const byPath = new Map();
+  for (const op of ops) {
+    if (!byPath.has(op.path)) byPath.set(op.path, []);
+    byPath.get(op.path).push(op);
+  }
+
+  for (const [file, fileOps] of byPath) {
+    const current = readText(file);
+    const prev = state.files[file] || {};
+    const target = fileOps[0].target;
+    const whole = fileOps.find((o) => o.kind === 'file');
+
+    if (whole) {
+      const content = whole.content;
+      const desired = Buffer.from(content);
+      const currentBytes = current == null ? null : fs.readFileSync(file);
+      if (currentBytes && currentBytes.equals(desired)) {
+        newState.files[file] = { target, whole: true, hash: sha(desired) };
+        continue;
+      }
+      const ours = prev.whole && currentBytes && prev.hash === sha(currentBytes);
+      if (current != null && !ours && !force) {
+        conflicts.push({ path: file, reason: prev.whole ? 'edited by hand since agentops wrote it' : 'exists and was not written by agentops' });
+        continue;
+      }
+      changes.push({ path: file, action: current == null ? 'create' : 'update', content });
+      newState.files[file] = { target, whole: true, hash: sha(desired) };
+      continue;
+    }
+
+    if (fileOps[0].kind === 'toml-block') {
+      const block = fileOps.map((o) => o.block).join('\n');
+      const base = current || '';
+      const re = new RegExp(`${BEGIN.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}[\\s\\S]*?${END.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\n?`);
+      const outside = base.replace(re, '');
+      const clashes = fileOps.flatMap((o) => o.tables || []).filter((t) => outside.includes(`[${t}]`));
+      for (const t of clashes) conflicts.push({ path: file, reason: `[${t}] is already defined outside the agentops block` });
+      if (clashes.length && !force) continue;
+      const wrapped = block.trim() ? `${BEGIN}\n${block.trim()}\n${END}\n` : '';
+      const next = re.test(base) ? base.replace(re, wrapped) : (base && wrapped ? `${base.replace(/\n*$/, '\n\n')}${wrapped}` : base + wrapped);
+      if (next !== base) changes.push({ path: file, action: current == null ? 'create' : 'update', content: next });
+      newState.files[file] = { target, toml: true };
+      continue;
+    }
+
+    // json-map / json-list merges
+    let doc;
+    try { doc = current && current.trim() ? JSON.parse(current) : {}; } catch {
+      conflicts.push({ path: file, reason: 'is not valid JSON; fix it by hand first' });
+      continue;
+    }
+    const before = JSON.stringify(doc);
+    const managed = { maps: { ...(prev.maps || {}) }, lists: { ...(prev.lists || {}) } };
+    const details = [];
+
+    for (const op of fileOps.filter((o) => o.kind === 'json-map')) {
+      const k = keyOf(op.keyPath);
+      const map = { ...(getIn(doc, op.keyPath) || {}) };
+      const owned = new Set(prev.maps?.[k] || []);
+      const nowOwned = [];
+      for (const [name, value] of Object.entries(op.entries)) {
+        if (name in map && !owned.has(name) && !same(map[name], value) && !force) {
+          conflicts.push({ path: file, reason: `${k}.${name} already exists and was not written by agentops` });
+          continue;
+        }
+        if (!same(map[name], value)) details.push(`${name in map ? '~' : '+'} ${k}.${name}`);
+        map[name] = value;
+        nowOwned.push(name);
+      }
+      for (const name of owned) {
+        if (!(name in op.entries) && name in map) { delete map[name]; details.push(`- ${k}.${name}`); }
+      }
+      setIn(doc, op.keyPath, map);
+      managed.maps[k] = nowOwned;
+    }
+
+    for (const op of fileOps.filter((o) => o.kind === 'json-list')) {
+      const k = keyOf(op.keyPath);
+      const owned = new Set((prev.lists?.[k] || []).map((x) => JSON.stringify(x)));
+      let list = (getIn(doc, op.keyPath) || []).filter((x) => {
+        const drop = owned.has(JSON.stringify(x)) && !op.items.some((i) => same(i, x));
+        if (drop) details.push(`- ${k}: ${short(x)}`);
+        return !drop;
+      });
+      for (const item of op.items) {
+        if (!list.some((x) => same(x, item))) { list.push(item); details.push(`+ ${k}: ${short(item)}`); }
+      }
+      setIn(doc, op.keyPath, list);
+      managed.lists[k] = op.items;
+    }
+
+    if (current == null && !details.length) continue; // nothing to add: don't create an empty file
+    newState.files[file] = { target, ...managed };
+    if (JSON.stringify(doc) !== before) {
+      changes.push({ path: file, action: current == null ? 'create' : 'update', content: json(doc), detail: details });
+    }
+  }
+
+  // Files agentops owned before that no profile item asks for any more: remove them,
+  // but only for the targets in this run and only if nobody has edited them.
+  for (const [file, rec] of Object.entries(state.files)) {
+    if (byPath.has(file) || !targets.includes(rec.target)) continue;
+    if (rec.whole) {
+      if (exists(file) && sha(fs.readFileSync(file)) === rec.hash) changes.push({ path: file, action: 'delete' });
+      delete newState.files[file];
+    } else if (rec.maps || rec.lists) {
+      // Every managed entry dropped: re-run as an empty merge so they are removed.
+      const empty = [
+        ...Object.keys(rec.maps || {}).map((k) => ({ kind: 'json-map', path: file, target: rec.target, keyPath: k.split('.'), entries: {} })),
+        ...Object.keys(rec.lists || {}).map((k) => ({ kind: 'json-list', path: file, target: rec.target, keyPath: k.split('.'), items: [] })),
+      ];
+      const sub = plan(empty, { files: { [file]: rec } }, { force });
+      changes.push(...sub.changes);
+      delete newState.files[file];
+    }
+  }
+  return { changes, conflicts, newState };
+}
+
+const short = (x) => (typeof x === 'string' ? x : JSON.stringify(x)).slice(0, 80);
+
+export function applyChanges(changes) {
+  for (const c of changes) {
+    if (c.action === 'delete') {
+      fs.rmSync(c.path, { force: true });
+      // tidy empty folders inside a removed skill, never the skills folder itself
+      let dir = path.dirname(c.path);
+      while (path.basename(dir) !== 'skills' && dir.includes(`${path.sep}skills${path.sep}`)
+        && exists(dir) && fs.readdirSync(dir).length === 0) { fs.rmdirSync(dir); dir = path.dirname(dir); }
+    } else if (Buffer.isBuffer(c.content)) {
+      fs.mkdirSync(path.dirname(c.path), { recursive: true });
+      fs.writeFileSync(c.path, c.content);
+    } else {
+      writeText(c.path, c.content);
+    }
+  }
+}

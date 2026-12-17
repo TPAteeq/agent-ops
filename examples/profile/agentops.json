@@ -1,0 +1,5 @@
+{
+  "spec": "0.1",
+  "name": "example",
+  "targets": ["claude-code", "devin", "cursor", "codex"]
+}

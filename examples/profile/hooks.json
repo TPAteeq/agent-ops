@@ -1,0 +1,5 @@
+{
+  "PreToolUse": [
+    { "matcher": "shell", "command": "${AGENTOPS_PROFILE}/hooks/block-force-push.sh", "timeout": 10 }
+  ]
+}
