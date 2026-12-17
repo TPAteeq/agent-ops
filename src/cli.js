@@ -135,7 +135,9 @@ function buildPlan(opts) {
   };
   const ops = targets.flatMap((t) => ADAPTERS[t].plan(profile, runCtx));
   const state = loadState();
-  const result = makePlan(ops, state, { force: !!opts.force, targets });
+  const result = makePlan(ops, state, {
+    force: !!opts.force, targets, owner: ctx.scope === 'user' ? 'user' : ctx.root, root: ctx.scope === 'user' ? null : ctx.root,
+  });
   return { ctx, runCtx, targets, ...result };
 }
 
@@ -220,7 +222,7 @@ function cmdTargets() {
   const rows = [
     ['', 'rules', 'scoped rules', 'skills', 'MCP', 'secret refs', 'hooks', 'permissions'],
     ['claude-code', 'yes', 'yes', 'yes', 'yes', '${VAR}', 'yes', 'yes'],
-    ['devin', 'yes', 'yes', 'yes', 'yes', '${env:VAR} / --materialize', 'yes', 'MCP rules'],
+    ['devin', 'yes', 'yes', 'yes', 'yes', '${env:VAR}', 'yes', 'yes'],
     ['cursor', 'yes', 'yes (.mdc)', 'yes', 'yes', '${env:VAR}', 'no', 'no'],
     ['codex', 'yes', 'no', 'yes', 'yes', 'env_vars / bearer_token_env_var', 'no', 'no'],
   ];
