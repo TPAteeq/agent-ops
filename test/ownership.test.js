@@ -244,3 +244,15 @@ test('a rule the user has twice does not pile up', () => {
   for (let i = 0; i < 3; i++) s.apply('augment');
   assert.deepEqual(s.json('.augment/settings.json').toolPermissions, [r, r]);
 });
+
+test('a deny the user has twice still comes before a broader ask', () => {
+  const deny = { toolName: 'bash', shellInputRegex: '^git push(\\s|$)', permission: { type: 'deny' } };
+  const s = box({ permissions: { ask: ['shell(git:*)'], deny: ['shell(git push:*)'] } });
+  s.put('.augment/settings.json', { toolPermissions: [deny, deny] });
+  s.apply('augment');
+  assert.deepEqual(s.json('.augment/settings.json').toolPermissions.map((x) => x.permission.type), ['deny', 'deny', 'ask-user']);
+  assert.match(s.apply('augment'), /Everything already matches/);
+  s.set({ permissions: {} });
+  s.apply('augment');
+  assert.deepEqual(s.json('.augment/settings.json').toolPermissions, [deny, deny]);
+});
